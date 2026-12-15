@@ -66,6 +66,7 @@ export interface ToolItem {
 export const CATEGORIES: ToolCategory[] = ['agent', 'tools', 'assets']
 
 const CHECKED = '2026-11-16'
+const NEW_CHECKED = '2026-12-13'
 
 export const TOOLBOX: ToolItem[] = [
   // ---- Agent / AI workflows ----
@@ -130,6 +131,27 @@ export const TOOLBOX: ToolItem[] = [
     desc: 'toolbox.item.spritecook',
     price: { kind: 'paid', label: 'toolbox.price.spritecook' },
     checked: CHECKED,
+  },
+
+  {
+    id: 'sprite-stacking',
+    name: 'sprite-stacking',
+    url: 'https://github.com/danielwh2/sprite-stacking',
+    category: 'agent',
+    desc: 'toolbox.item.sprite-stacking',
+    price: { kind: 'open', label: 'toolbox.price.open', licence: 'MIT' },
+    repo: 'danielwh2/sprite-stacking',
+    checked: NEW_CHECKED,
+  },
+  {
+    id: 'codixel',
+    name: 'Codixel',
+    url: 'https://github.com/mankidev/codixel',
+    category: 'agent',
+    desc: 'toolbox.item.codixel',
+    price: { kind: 'open', label: 'toolbox.price.open', licence: 'MIT' },
+    repo: 'mankidev/codixel',
+    checked: NEW_CHECKED,
   },
 
   // ---- Tools ----
@@ -220,6 +242,56 @@ export const TOOLBOX: ToolItem[] = [
     checked: CHECKED,
   },
 
+  {
+    id: 'libresprite',
+    name: 'LibreSprite',
+    url: 'https://libresprite.github.io',
+    category: 'tools',
+    desc: 'toolbox.item.libresprite',
+    price: { kind: 'open', label: 'toolbox.price.freeOpen', licence: 'GPL-2.0' },
+    repo: 'LibreSprite/LibreSprite',
+    checked: NEW_CHECKED,
+  },
+  {
+    id: 'piskel',
+    name: 'Piskel',
+    url: 'https://www.piskelapp.com',
+    category: 'tools',
+    desc: 'toolbox.item.piskel',
+    price: { kind: 'open', label: 'toolbox.price.freeOpen', licence: 'Apache-2.0' },
+    repo: 'piskelapp/piskel',
+    checked: NEW_CHECKED,
+  },
+  {
+    id: 'ldtk',
+    name: 'LDtk',
+    url: 'https://ldtk.io',
+    category: 'tools',
+    desc: 'toolbox.item.ldtk',
+    price: { kind: 'open', label: 'toolbox.price.freeOpen', licence: 'MIT' },
+    repo: 'deepnight/ldtk',
+    checked: NEW_CHECKED,
+  },
+  {
+    id: 'tiled',
+    name: 'Tiled',
+    url: 'https://www.mapeditor.org',
+    category: 'tools',
+    desc: 'toolbox.item.tiled',
+    price: { kind: 'open', label: 'toolbox.price.freeOpen' },
+    repo: 'mapeditor/tiled',
+    checked: NEW_CHECKED,
+  },
+  {
+    id: 'pixelarthive-gif-sheet',
+    name: 'PixelArtHive GIF to Sprite Sheet',
+    url: 'https://pixelarthive.com/gif-to-sprite-sheet',
+    category: 'tools',
+    desc: 'toolbox.item.pixelarthive-gif-sheet',
+    price: { kind: 'free', label: 'toolbox.price.free' },
+    checked: '2026-12-15',
+  },
+
   // ---- Assets & inspiration ----
   {
     id: 'lospec-palettes',
@@ -272,6 +344,15 @@ export const TOOLBOX: ToolItem[] = [
     desc: 'toolbox.item.opengameart',
     price: { kind: 'free', label: 'toolbox.price.opengameart' },
     checked: CHECKED,
+  },
+  {
+    id: 'kenney',
+    name: 'Kenney',
+    url: 'https://kenney.nl/assets',
+    category: 'assets',
+    desc: 'toolbox.item.kenney',
+    price: { kind: 'free', label: 'toolbox.price.kenney' },
+    checked: NEW_CHECKED,
   },
 ]
 

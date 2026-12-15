@@ -10,7 +10,7 @@
   <a href="https://pixelatlas.org"><img alt="网站：pixelatlas.org" src="https://img.shields.io/badge/site-pixelatlas.org-ffcc4d?labelColor=07060c" /></a>
   <a href="https://pixelatlas.org"><img alt="1,409,404 张素材" src="https://img.shields.io/badge/%E7%B4%A0%E6%9D%90-1%2C409%2C404-ffd48a?labelColor=07060c" /></a>
   <a href="https://pixelatlas.org"><img alt="6,194 个可搜索主题" src="https://img.shields.io/badge/%E4%B8%BB%E9%A2%98-6%2C194-8ad1ff?labelColor=07060c" /></a>
-  <a href="https://pixelatlas.org/#toolbox"><img alt="工具箱收录 20 个社区工具" src="https://img.shields.io/badge/%E5%B7%A5%E5%85%B7%E7%AE%B1-20%20%E4%B8%AA-ffa86b?labelColor=07060c" /></a>
+  <a href="https://pixelatlas.org/#toolbox"><img alt="工具箱收录 28 个社区工具" src="https://img.shields.io/badge/%E5%B7%A5%E5%85%B7%E7%AE%B1-28%20%E4%B8%AA-ffa86b?labelColor=07060c" /></a>
   <a href="https://github.com/polang233/pixel-atlas/stargazers"><img alt="GitHub star 数" src="https://img.shields.io/github/stars/polang233/pixel-atlas?style=flat&label=stars&color=ffcc4d&labelColor=07060c" /></a>
   <a href="https://github.com/polang233/pixel-atlas/commits/main"><img alt="最近更新" src="https://img.shields.io/github/last-commit/polang233/pixel-atlas?label=updated&color=a6e98a&labelColor=07060c" /></a>
   <a href="https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m"><img alt="素材来源：Hugging Face 上的 Angais/pixel-art-atlas-1.4m" src="https://img.shields.io/badge/%F0%9F%A4%97%20sprites-pixel--art--atlas--1.4m-ffd21e" /></a>
@@ -37,7 +37,7 @@
 | **6,194** | 个主题可以搜，中英文都行，也能按颜色名或色值搜 |
 | **5** | 个主题世界，每个都有一款能直接在浏览器里玩的复古小游戏 |
 | **7** | 种工坊工具，自己的图片也能用，不用上传 |
-| **20** | 个社区工具和资源收在工具箱里，精选的还配了可以上手试的小演示 |
+| **28** | 个社区工具和资源收在工具箱里，精选的还配了可以上手试的小演示 |
 | **256** | 张一批打包下载，拼成一张精灵表，附清单 |
 
 ## 有什么

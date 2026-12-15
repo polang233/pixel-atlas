@@ -10,7 +10,7 @@ English · [简体中文](README.zh-CN.md)
   <a href="https://pixelatlas.org"><img alt="Website: pixelatlas.org" src="https://img.shields.io/badge/site-pixelatlas.org-ffcc4d?labelColor=07060c" /></a>
   <a href="https://pixelatlas.org/en/"><img alt="1,409,404 sprites" src="https://img.shields.io/badge/sprites-1%2C409%2C404-ffd48a?labelColor=07060c" /></a>
   <a href="https://pixelatlas.org/en/"><img alt="6,194 searchable subjects" src="https://img.shields.io/badge/subjects-6%2C194-8ad1ff?labelColor=07060c" /></a>
-  <a href="https://pixelatlas.org/en/#toolbox"><img alt="20 community tools" src="https://img.shields.io/badge/toolbox-20%20tools-ffa86b?labelColor=07060c" /></a>
+  <a href="https://pixelatlas.org/en/#toolbox"><img alt="28 community tools" src="https://img.shields.io/badge/toolbox-28%20tools-ffa86b?labelColor=07060c" /></a>
   <a href="https://github.com/polang233/pixel-atlas/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/polang233/pixel-atlas?style=flat&label=stars&color=ffcc4d&labelColor=07060c" /></a>
   <a href="https://github.com/polang233/pixel-atlas/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/polang233/pixel-atlas?label=updated&color=a6e98a&labelColor=07060c" /></a>
   <a href="https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m"><img alt="Sprites: Angais/pixel-art-atlas-1.4m on Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97%20sprites-pixel--art--atlas--1.4m-ffd21e" /></a>
@@ -37,7 +37,7 @@ Live at <https://pixelatlas.org> (Chinese) and <https://pixelatlas.org/en/> (Eng
 | **6,194** | subjects to search, in English or Chinese, plus any colour by name or hex |
 | **5** | worlds, each with a retro game you can play in the browser |
 | **7** | workshop tools, run on your own images without uploading them |
-| **20** | community tools and resources in the toolbox, with live demos of the ideas behind them |
+| **28** | community tools and resources in the toolbox, with live demos of the ideas behind them |
 | **256** | sprites per batch download, as one sprite sheet with a manifest |
 
 ## What is in it

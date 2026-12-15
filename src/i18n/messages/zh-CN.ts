@@ -492,6 +492,18 @@ export const zh = {
   'toolbox.item.pixel-joint': '开了很多年的像素画画廊和社区。',
   'toolbox.item.itch-pixel-art': 'itch.io 上带 pixel-art 标签的素材包，免费和付费的都有。',
   'toolbox.item.opengameart': '免费的游戏素材站，素材以开放许可发布。每个素材的许可不一样，用之前看一眼。',
+  'toolbox.price.kenney': '免费 · CC0',
+  'toolbox.item.sprite-stacking':
+    '一个 Agent 技能：给它四张像素视图（正面、背面、两侧），切成一层层叠起来，就能像 3D 模型一样转着看。能导出转台动图和直接放进 Godot 的图集；手边没有生图工具的话，Agent 会自己把视图画出来。2026 年 11 月发布，三周内过了 2000 星。',
+  'toolbox.item.codixel':
+    '一个 Claude Code 技能，内容大多是踩坑换来的经验：从真实参考图开始，让 AI 加上骨骼好让各部分能动，抖动只用在两种颜色交界的地方，每一帧都要自己看。它那组火焰的前后对比图，最能说明为什么要这样做。',
+  'toolbox.item.libresprite': '从 Aseprite 最后一个 GPL 版本分出来的免费开源版本，界面和快捷键都一样，一直有人在维护。',
+  'toolbox.item.piskel': '在浏览器标签页里就能用的精灵图和动画编辑器，不用安装，能导出 GIF 和精灵表。',
+  'toolbox.item.ldtk': '《死亡细胞》导演做的关卡编辑器，专为 2D 像素游戏设计：自动铺图块规则、实体，导出的 JSON 很干净，大多数引擎都读得了。',
+  'toolbox.item.tiled': '老牌的通用图块地图编辑器，几乎每个引擎都有它的导入插件。',
+  'toolbox.item.kenney': '上千套以 CC0 发布的游戏素材，其中不少是像素风。不署名也能用，署名的话作者会很高兴。',
+  'toolbox.item.pixelarthive-gif-sheet':
+    '把 GIF 动画的每一帧排进一张透明 PNG 精灵图，横条、竖条、网格都行，可以加间距和边距。打包前先还原出每一帧的完整画面，只存变化区域的 GIF 也不会错位、留残影；还会给出重新切图要用的格子大小和每帧时长。在浏览器里处理，不用注册。',
   'toolbox.example.dungeon-critters': 'Oddhatch 的作品：16 只会动的 32×32 小怪，有待机、行走和受击动画。底稿由 AI 辅助，再手工画完。',
   'toolbox.snap.kicker': '动手试试',
   'toolbox.snap.title': '把假像素吸回网格',

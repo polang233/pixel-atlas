@@ -511,6 +511,19 @@ export const en = defineMessages({
   'toolbox.item.pixel-joint': 'A long-running pixel-art gallery and community.',
   'toolbox.item.itch-pixel-art': 'Asset packs tagged pixel-art on itch.io, free and paid.',
   'toolbox.item.opengameart': 'Free game assets under open licences. Each asset states its own, so check before you use it.',
+  'toolbox.price.kenney': 'Free · CC0',
+  'toolbox.item.sprite-stacking':
+    'An agent skill that turns four pixel-art views (front, back, sides) into a stack of slices you can spin like a 3D model. Outputs turntables and Godot-ready sheets; if you have no image generator, the agent draws the views itself. Passed 2,000 stars within three weeks of its November 2026 release.',
+  'toolbox.item.codixel':
+    'A Claude Code skill that is mostly hard-won advice: start from a real reference, ask for bones so the parts can move, use dither only where two colours meet, and check every frame yourself. Its before-and-after fire comparison is the quickest way to see why that matters.',
+  'toolbox.item.libresprite': 'The free, open-source fork of Aseprite’s last GPL release. Same layout and shortcuts, still maintained.',
+  'toolbox.item.piskel': 'A sprite and animation editor that runs in a browser tab. Nothing to install; exports GIFs and sprite sheets.',
+  'toolbox.item.ldtk':
+    'A level editor from the director of Dead Cells, built for 2D pixel games: auto-tiling rules, entities, and clean JSON that most engines can read.',
+  'toolbox.item.tiled': 'The long-standing general-purpose tile-map editor. Almost every engine has an importer for its files.',
+  'toolbox.item.kenney': 'Thousands of game assets released under CC0, many of them pixel art. No credit required, though it is appreciated.',
+  'toolbox.item.pixelarthive-gif-sheet':
+    'Turns an animated GIF into one transparent PNG sprite sheet, as a strip or a grid, with spacing and margins. It rebuilds every full frame before packing, so GIFs that only store the changed parts come out clean, and it gives you the cell size and frame delays you need to slice the sheet again. Runs in the browser; no sign-up.',
   'toolbox.example.dungeon-critters':
     'By Oddhatch: 16 animated 32×32 monsters with idle, walk and hit animations. The base drawings were AI-assisted and finished by hand.',
   'toolbox.snap.kicker': 'Try it',
