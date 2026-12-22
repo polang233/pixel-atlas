@@ -1,0 +1,44 @@
+{"id":"game-001","en":"crossbow","zh":"弩弓","category":"synonym","foil":"slingshot"}
+{"id":"game-002","en":"nunchaku","zh":"双截棍","category":"synonym","foil":"chain whip"}
+{"id":"game-003","en":"shuriken","zh":"手裏劍","category":"traditional","foil":"boomerang"}
+{"id":"game-004","en":"katana","zh":"日本打刀","category":"synonym","foil":"wakizashi"}
+{"id":"game-005","en":"bastard sword","zh":"一手半剑","category":"synonym","foil":"rapier"}
+{"id":"game-006","en":"boomerang","zh":"回力鏢","category":"regional","foil":"rope dart"}
+{"id":"game-007","en":"shotgun","zh":"散彈槍","category":"regional","foil":"submachine gun"}
+{"id":"game-008","en":"revolver","zh":"转轮手枪","category":"synonym","foil":"pistol crossbow"}
+{"id":"game-009","en":"revolver","zh":"左轮","category":"colloquial","foil":"flare gun"}
+{"id":"game-010","en":"flashbang","zh":"震爆弹","category":"synonym","foil":"smoke bomb"}
+{"id":"game-011","en":"grenade","zh":"手雷","category":"synonym","foil":"landmine"}
+{"id":"game-012","en":"caltrop","zh":"鐵蒺藜","category":"traditional","foil":"bear trap"}
+{"id":"game-013","en":"ghost","zh":"鬼魂","category":"synonym","foil":"skeleton"}
+{"id":"game-014","en":"zombie","zh":"丧尸","category":"synonym","foil":"ghost"}
+{"id":"game-015","en":"griffin","zh":"獅鷲","category":"traditional","foil":"pegasus"}
+{"id":"game-016","en":"phoenix","zh":"不死鸟","category":"synonym","foil":"griffin"}
+{"id":"game-017","en":"chimera","zh":"喀迈拉","category":"synonym","foil":"griffin"}
+{"id":"game-018","en":"kraken","zh":"克拉肯","category":"synonym","foil":"sea serpent"}
+{"id":"game-019","en":"cerberus","zh":"刻耳柏洛斯","category":"synonym","foil":"hydra"}
+{"id":"game-020","en":"hydra","zh":"海德拉","category":"synonym","foil":"cerberus"}
+{"id":"game-021","en":"pegasus","zh":"飞马","category":"synonym","foil":"griffin"}
+{"id":"game-022","en":"werewolf","zh":"人狼","category":"synonym","foil":"vampire"}
+{"id":"game-023","en":"valkyrie","zh":"瓦尔基里","category":"synonym","foil":"harpy"}
+{"id":"game-024","en":"yeti","zh":"喜马拉雅雪人","category":"synonym","foil":"sasquatch"}
+{"id":"game-025","en":"skeleton","zh":"骷髏","category":"traditional","foil":"ghost"}
+{"id":"game-026","en":"magic mirror","zh":"魔鏡","category":"traditional","foil":"crystal ball"}
+{"id":"game-027","en":"mimic chest","zh":"寶箱怪","category":"traditional","foil":"treasure chest"}
+{"id":"game-028","en":"runestone","zh":"卢恩石","category":"synonym","foil":"soul gem"}
+{"id":"game-029","en":"spell scroll","zh":"法術卷軸","category":"traditional","foil":"spellbook"}
+{"id":"game-030","en":"adhesive bandage","zh":"OK繃","category":"regional","foil":"arm sling"}
+{"id":"game-031","en":"first aid kit","zh":"急救藥箱","category":"regional","foil":"toolbox"}
+{"id":"game-032","en":"quiver","zh":"箭囊","category":"synonym","foil":"gun holster"}
+{"id":"game-033","en":"gas mask","zh":"防毒面罩","category":"synonym","foil":"night vision goggles"}
+{"id":"game-034","en":"bulletproof vest","zh":"避彈衣","category":"regional","foil":"riot shield"}
+{"id":"game-035","en":"keycard","zh":"门卡","category":"colloquial","foil":"skeleton key"}
+{"id":"game-036","en":"flashlight","zh":"電筒","category":"regional","foil":"camping lantern"}
+{"id":"game-037","en":"laser sword","zh":"雷射劍","category":"regional","foil":"stun baton"}
+{"id":"game-038","en":"cyborg","zh":"半机械人","category":"synonym","foil":"humanoid robot"}
+{"id":"game-039","en":"jetpack","zh":"噴射背包","category":"regional","foil":"parachute"}
+{"id":"game-040","en":"space station","zh":"太空站","category":"regional","foil":"space shuttle"}
+{"id":"game-041","en":"space shuttle","zh":"太空梭","category":"regional","foil":"starfighter"}
+{"id":"game-042","en":"railgun","zh":"電磁軌道砲","category":"regional","foil":"plasma cannon"}
+{"id":"game-043","en":"lunar lander","zh":"月球着陆器","category":"synonym","foil":"planet rover"}
+{"id":"game-044","en":"hover bike","zh":"懸浮機車","category":"regional","foil":"hover car"}

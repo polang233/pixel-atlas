@@ -1,0 +1,14 @@
+{
+  "name": "pixel-atlas-cli",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "sharp": "0.35.5"
+  },
+  "scripts": {
+    "test": "node --test test/commands.test.mjs"
+  }
+}

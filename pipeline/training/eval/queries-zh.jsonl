@@ -1,0 +1,148 @@
+{"id": "q001", "zh": "武器", "en": "weapon", "category": "broad"}
+{"id": "q002", "zh": "动物", "en": "animal", "category": "broad"}
+{"id": "q003", "zh": "食物", "en": "food", "category": "broad"}
+{"id": "q004", "zh": "植物", "en": "plant", "category": "broad"}
+{"id": "q005", "zh": "怪物", "en": "monster", "category": "broad"}
+{"id": "q006", "zh": "建筑", "en": "building", "category": "broad"}
+{"id": "q007", "zh": "交通工具", "en": "vehicle", "category": "broad"}
+{"id": "q008", "zh": "家具", "en": "furniture", "category": "broad"}
+{"id": "q009", "zh": "衣服", "en": "clothing", "category": "broad"}
+{"id": "q010", "zh": "工具", "en": "tool", "category": "broad"}
+{"id": "q011", "zh": "宝石", "en": "gemstone", "category": "broad"}
+{"id": "q012", "zh": "水果", "en": "fruit", "category": "broad"}
+{"id": "q013", "zh": "鱼", "en": "fish", "category": "broad"}
+{"id": "q014", "zh": "鸟", "en": "bird", "category": "broad"}
+{"id": "q015", "zh": "树", "en": "tree", "category": "broad"}
+{"id": "q016", "zh": "花", "en": "flower", "category": "broad"}
+{"id": "q017", "zh": "药水", "en": "potion", "category": "broad"}
+{"id": "q018", "zh": "盔甲", "en": "armor", "category": "broad"}
+{"id": "q019", "zh": "图标", "en": "icon", "category": "broad"}
+{"id": "q020", "zh": "角色", "en": "character", "category": "broad"}
+{"id": "q021", "zh": "史莱姆", "en": "slime", "category": "object"}
+{"id": "q022", "zh": "宝箱", "en": "treasure chest", "category": "object"}
+{"id": "q023", "zh": "魔像", "en": "golem", "category": "object"}
+{"id": "q024", "zh": "骷髅", "en": "skeleton", "category": "object"}
+{"id": "q025", "zh": "蘑菇", "en": "mushroom", "category": "object"}
+{"id": "q026", "zh": "南瓜", "en": "pumpkin", "category": "object"}
+{"id": "q027", "zh": "剑", "en": "sword", "category": "object"}
+{"id": "q028", "zh": "弓箭", "en": "bow and arrow", "category": "object"}
+{"id": "q029", "zh": "法杖", "en": "magic staff", "category": "object"}
+{"id": "q030", "zh": "盾牌", "en": "shield", "category": "object"}
+{"id": "q031", "zh": "钥匙", "en": "key", "category": "object"}
+{"id": "q032", "zh": "金币", "en": "gold coin", "category": "object"}
+{"id": "q033", "zh": "爱心", "en": "heart", "category": "object"}
+{"id": "q034", "zh": "火把", "en": "torch", "category": "object"}
+{"id": "q035", "zh": "炸弹", "en": "bomb", "category": "object"}
+{"id": "q036", "zh": "卷轴", "en": "scroll", "category": "object"}
+{"id": "q037", "zh": "王冠", "en": "crown", "category": "object"}
+{"id": "q038", "zh": "戒指", "en": "ring", "category": "object"}
+{"id": "q039", "zh": "骰子", "en": "dice", "category": "object"}
+{"id": "q040", "zh": "蛋糕", "en": "cake", "category": "object"}
+{"id": "q041", "zh": "寿司", "en": "sushi", "category": "object"}
+{"id": "q042", "zh": "披萨", "en": "pizza", "category": "object"}
+{"id": "q043", "zh": "咖啡", "en": "cup of coffee", "category": "object"}
+{"id": "q044", "zh": "猫", "en": "cat", "category": "object"}
+{"id": "q045", "zh": "狗", "en": "dog", "category": "object"}
+{"id": "q046", "zh": "章鱼", "en": "octopus", "category": "rare"}
+{"id": "q047", "zh": "仙人掌", "en": "cactus", "category": "rare"}
+{"id": "q048", "zh": "蜗牛", "en": "snail", "category": "rare"}
+{"id": "q049", "zh": "刺猬", "en": "hedgehog", "category": "rare"}
+{"id": "q050", "zh": "灯塔", "en": "lighthouse", "category": "rare"}
+{"id": "q051", "zh": "风车", "en": "windmill", "category": "rare"}
+{"id": "q052", "zh": "潜水艇", "en": "submarine", "category": "rare"}
+{"id": "q053", "zh": "热气球", "en": "hot air balloon", "category": "rare"}
+{"id": "q054", "zh": "沙漏", "en": "hourglass", "category": "rare"}
+{"id": "q055", "zh": "望远镜", "en": "telescope", "category": "rare"}
+{"id": "q056", "zh": "算盘", "en": "abacus", "category": "rare"}
+{"id": "q057", "zh": "灯笼", "en": "lantern", "category": "rare"}
+{"id": "q058", "zh": "风铃", "en": "wind chime", "category": "rare"}
+{"id": "q059", "zh": "竹子", "en": "bamboo", "category": "rare"}
+{"id": "q060", "zh": "熊猫", "en": "panda", "category": "rare"}
+{"id": "q061", "zh": "红色药水", "en": "red potion", "category": "color"}
+{"id": "q062", "zh": "蓝色史莱姆", "en": "blue slime", "category": "color"}
+{"id": "q063", "zh": "金色钥匙", "en": "golden key", "category": "color"}
+{"id": "q064", "zh": "紫色水晶", "en": "purple crystal", "category": "color"}
+{"id": "q065", "zh": "绿色青蛙", "en": "green frog", "category": "color"}
+{"id": "q066", "zh": "白色骷髅头", "en": "white skull", "category": "color"}
+{"id": "q067", "zh": "黑猫", "en": "black cat", "category": "color"}
+{"id": "q068", "zh": "粉色的花", "en": "pink flower", "category": "color"}
+{"id": "q069", "zh": "橙色狐狸", "en": "orange fox", "category": "color"}
+{"id": "q070", "zh": "银色盔甲", "en": "silver armor", "category": "color"}
+{"id": "q071", "zh": "黄色星星", "en": "yellow star", "category": "color"}
+{"id": "q072", "zh": "棕色木桶", "en": "brown wooden barrel", "category": "color"}
+{"id": "q073", "zh": "冰蓝色的剑", "en": "ice blue sword", "category": "color"}
+{"id": "q074", "zh": "彩虹色", "en": "rainbow colored", "category": "color"}
+{"id": "q075", "zh": "黑白", "en": "black and white", "category": "color"}
+{"id": "q076", "zh": "着火的剑", "en": "flaming sword", "category": "phrase"}
+{"id": "q077", "zh": "戴帽子的青蛙", "en": "frog wearing a hat", "category": "phrase"}
+{"id": "q078", "zh": "长翅膀的猪", "en": "pig with wings", "category": "phrase"}
+{"id": "q079", "zh": "发光的蘑菇", "en": "glowing mushroom", "category": "phrase"}
+{"id": "q080", "zh": "破碎的盾牌", "en": "broken shield", "category": "phrase"}
+{"id": "q081", "zh": "装满金币的宝箱", "en": "chest full of gold coins", "category": "phrase"}
+{"id": "q082", "zh": "骑扫帚的女巫", "en": "witch riding a broom", "category": "phrase"}
+{"id": "q083", "zh": "拿着剑的骑士", "en": "knight holding a sword", "category": "phrase"}
+{"id": "q084", "zh": "冒热气的咖啡", "en": "steaming cup of coffee", "category": "phrase"}
+{"id": "q085", "zh": "睡觉的猫", "en": "sleeping cat", "category": "phrase"}
+{"id": "q086", "zh": "冰冻的心", "en": "frozen heart", "category": "phrase"}
+{"id": "q087", "zh": "上锁的门", "en": "locked door", "category": "phrase"}
+{"id": "q088", "zh": "打开的书", "en": "open book", "category": "phrase"}
+{"id": "q089", "zh": "漂浮的岛", "en": "floating island", "category": "phrase"}
+{"id": "q090", "zh": "下雨的云", "en": "rain cloud", "category": "phrase"}
+{"id": "q091", "zh": "克苏鲁", "en": "cthulhu", "category": "style"}
+{"id": "q092", "zh": "不可名状的触手怪", "en": "eldritch tentacle monster", "category": "style"}
+{"id": "q093", "zh": "地牢墙砖", "en": "dungeon wall tile", "category": "style"}
+{"id": "q094", "zh": "地牢陷阱", "en": "dungeon trap", "category": "style"}
+{"id": "q095", "zh": "田园农场", "en": "farm", "category": "style"}
+{"id": "q096", "zh": "农作物", "en": "crops", "category": "style"}
+{"id": "q097", "zh": "恐怖", "en": "creepy horror", "category": "style"}
+{"id": "q098", "zh": "血迹", "en": "blood stain", "category": "style"}
+{"id": "q099", "zh": "现代废墟", "en": "modern ruins", "category": "style"}
+{"id": "q100", "zh": "废弃的汽车", "en": "abandoned rusty car", "category": "style"}
+{"id": "q101", "zh": "丧尸", "en": "zombie", "category": "style"}
+{"id": "q102", "zh": "丧尸的手", "en": "zombie hand", "category": "style"}
+{"id": "q103", "zh": "仙侠修仙", "en": "xianxia immortal cultivator", "category": "style"}
+{"id": "q104", "zh": "武侠剑客", "en": "wuxia swordsman", "category": "style"}
+{"id": "q105", "zh": "赛博朋克", "en": "cyberpunk neon", "category": "style"}
+{"id": "q106", "zh": "机械义肢", "en": "cybernetic arm", "category": "style"}
+{"id": "q107", "zh": "蒸汽朋克齿轮", "en": "steampunk gears", "category": "style"}
+{"id": "q108", "zh": "蒸汽朋克飞艇", "en": "steampunk airship", "category": "style"}
+{"id": "q109", "zh": "西部牛仔", "en": "cowboy", "category": "style"}
+{"id": "q110", "zh": "左轮手枪", "en": "revolver", "category": "style"}
+{"id": "q111", "zh": "太空科幻", "en": "sci-fi space", "category": "style"}
+{"id": "q112", "zh": "外星人", "en": "alien", "category": "style"}
+{"id": "q113", "zh": "中世纪城堡", "en": "medieval castle", "category": "style"}
+{"id": "q114", "zh": "中世纪骑士", "en": "medieval knight", "category": "style"}
+{"id": "q115", "zh": "和风", "en": "japanese style", "category": "style"}
+{"id": "q116", "zh": "武士刀", "en": "katana", "category": "style"}
+{"id": "q117", "zh": "糖果", "en": "candy", "category": "style"}
+{"id": "q118", "zh": "棒棒糖", "en": "lollipop", "category": "style"}
+{"id": "q119", "zh": "草方块材质", "en": "grass block texture", "category": "style"}
+{"id": "q120", "zh": "石砖材质", "en": "stone brick texture", "category": "style"}
+{"id": "q121", "zh": "像素游戏物品图标", "en": "pixel game item icon", "category": "style"}
+{"id": "q122", "zh": "16x16 材质包", "en": "16x16 texture pack", "category": "style"}
+{"id": "q123", "zh": "史莱姆 boss", "en": "slime boss", "category": "slang"}
+{"id": "q124", "zh": "神装", "en": "legendary gear", "category": "slang"}
+{"id": "q125", "zh": "血瓶", "en": "health potion", "category": "slang"}
+{"id": "q126", "zh": "蓝瓶", "en": "mana potion", "category": "slang"}
+{"id": "q127", "zh": "回城卷轴", "en": "teleport scroll", "category": "slang"}
+{"id": "q128", "zh": "小怪", "en": "small enemy", "category": "slang"}
+{"id": "q129", "zh": "萌萌的小猫", "en": "cute kitten", "category": "slang"}
+{"id": "q130", "zh": "赛博城市", "en": "neon city", "category": "slang"}
+{"id": "q131", "zh": "mc 草方块", "en": "minecraft grass block", "category": "slang"}
+{"id": "q132", "zh": "npc 村民", "en": "villager npc", "category": "slang"}
+{"id": "q133", "zh": "hp 爱心", "en": "heart health", "category": "slang"}
+{"id": "q134", "zh": "rpg 宝箱", "en": "rpg treasure chest", "category": "slang"}
+{"id": "q135", "zh": "二次元少女", "en": "anime girl", "category": "slang"}
+{"id": "q136", "zh": "吃鸡平底锅", "en": "frying pan", "category": "slang"}
+{"id": "q137", "zh": "打怪掉落", "en": "loot drop", "category": "slang"}
+{"id": "q138", "zh": "ufo 飞碟", "en": "flying saucer", "category": "slang"}
+{"id": "q139", "zh": "森林", "en": "forest", "category": "scene"}
+{"id": "q140", "zh": "沙漠", "en": "desert", "category": "scene"}
+{"id": "q141", "zh": "雪地", "en": "snow", "category": "scene"}
+{"id": "q142", "zh": "海洋", "en": "ocean", "category": "scene"}
+{"id": "q143", "zh": "火山", "en": "volcano", "category": "scene"}
+{"id": "q144", "zh": "洞穴", "en": "cave", "category": "scene"}
+{"id": "q145", "zh": "夜空", "en": "night sky", "category": "scene"}
+{"id": "q146", "zh": "城市", "en": "city", "category": "scene"}
+{"id": "q147", "zh": "村庄", "en": "village", "category": "scene"}
+{"id": "q148", "zh": "墓地", "en": "graveyard", "category": "scene"}

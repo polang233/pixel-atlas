@@ -17,42 +17,87 @@ English · [简体中文](README.zh-CN.md)
   <a href="https://x.com/polang233"><img alt="X: @polang233" src="https://img.shields.io/badge/X-%40polang233-000000?logo=x" /></a>
 </p>
 
-**Millions of pixel-art resources, in one place.**
+**Pixel Atlas turns 1.4 million 16×16 pixel sprites into a searchable browser atlas for indie game developers, pixel artists, tool builders, and retrieval researchers.**
 
-It starts with every 16×16 sprite of [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m) laid out on one zoomable map and sorted by colour, so you can fly from orbit down to a single sprite. Around it are themed worlds with small playable retro games and short pieces on pixel art: colour depth, palettes, squash and stretch. A workshop lets you try pixel-art techniques on any sprite, and a toolbox collects the community's best pixel tools.
+Find sprites by subject, color, or visual meaning, pin a subject to compare 17 automated style prompts or visually similar matches, and export a PNG sprite sheet with `manifest.json` directly in your browser.
 
-<a href="https://x.com/polang233/status/2121321754799038615"><img src="docs/screenshots/video-cover-en.png" alt="Pixel Atlas trailer: 1,409,404 sprites, sorted by colour" width="100%" /></a>
+- **Two atlas views:** **Color Planet** (sprites laid out by average color, with five playable retro worlds, a browser-local workshop, and a community toolbox) and **Semantic Landscape** (five continents and 24 bilingual regions, via the home switcher or at `/explore/` and `/en/explore/`).
+- **Local-first search:** Defaults to built-in bilingual vocabulary search in **Precise** mode; the optional V3 INT8 encoder runs client-side from local files or a configured, user-initiated download.
+- **Separate artifact distribution:** This repository ships the Pixel Atlas v1.0.0 source code, data pipelines, CLI, agent skills, and packagers. Generated data artifacts (base color atlas, semantic dataset, and its separate machine-translated `captions` config), static Space builds, and optional V3 INT8 encoder files are distributed separately from this repository and can also be built locally from upstream inputs.
+
+**Three things to try**
+1. **Color and subject search** in Color Planet: search `slime`, `blue chest`, or `#ff4d6d`, jump to their home on the map, and export a batch sprite sheet.
+2. **Subject pinning and style comparison** in Semantic Landscape: search `dungeon chest` or `地牢宝箱`, pin the subject, then switch across 17 automated style prompts or run image-to-image similarity.
+3. **Scene kits and descriptive queries** in Explore (`/explore/` or `/en/explore/`): search `abandoned mine` for one of six curated scene kits, or load the optional V3 INT8 encoder and try `glowing blue mushroom`.
+
+<a href="https://x.com/polang233/status/2121321754799038615"><img src="docs/screenshots/video-cover-en.png" alt="Pixel Atlas trailer: 1,409,404 sprites, sorted by color" width="100%" /></a>
 <p align="center"><a href="https://x.com/polang233/status/2121321754799038615">▶ Watch the 43-second trailer on X</a></p>
 
-Live at <https://pixelatlas.org> (Chinese) and <https://pixelatlas.org/en/> (English). Still a work in progress.
+**Release channels:** This GitHub repository distributes the Pixel Atlas v1.0.0 source code. The public site at <https://pixelatlas.org> (Chinese) and <https://pixelatlas.org/en/> (English) and any Hugging Face packages (semantic dataset, optional `captions` config, static Space, and V3 encoder files) are published independently. Check each release channel for current availability and downloadable packages, or build the data artifacts locally from upstream inputs.
 
-> Pixel Atlas is an independent project. It is not made by, or affiliated with, the author of the original dataset.
+> Pixel Atlas is an independent project built on upstream sprites from [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m) with no affiliation to the original dataset author.
 
 ## By the numbers
 
 | | |
 |---:|---|
-| **1,409,404** | 16×16 sprites, every one of them on a single 1,344 × 1,344 map |
-| **8** | lands, one per colour family; zoom out and they close up into a planet |
-| **6,194** | subjects to search, in English or Chinese, plus any colour by name or hex |
-| **5** | worlds, each with a retro game you can play in the browser |
-| **7** | workshop tools, run on your own images without uploading them |
-| **28** | community tools and resources in the toolbox, with live demos of the ideas behind them |
-| **256** | sprites per batch download, as one sprite sheet with a manifest |
+| **1,409,404** | 16×16 sprites from `Angais/pixel-art-atlas-1.4m`, all mapped without omissions |
+| **2 views** | Color Planet (8 color lands on a 1,344 × 1,344 map) and Semantic Landscape (5 continents, 24 bilingual regions) |
+| **6,194** | searchable bilingual subjects in English and Chinese, plus color names and hex codes |
+| **17 + 6** | 17 automated style prompts and 6 curated scene kits |
+| **5** | themed worlds, each with a retro game playable in the browser |
+| **7** | workshop tools running locally on any sprite or your own image |
+| **28** | community tools and resources in the toolbox, with live demos |
+| **256** | sprites per Color Planet batch export, packed as one PNG sprite sheet with `manifest.json` |
 
 ## What is in it
 
 ### The map
 
-All 1,409,404 sprites on one zoomable world, split into eight lands by average colour. Zoom out and the lands close up into a planet; zoom in and the atlas streams in tile by tile.
+All 1,409,404 sprites sit on one zoomable world split into eight lands by average color. Zoom out and the lands fold into a planet. Zoom in and tiles stream in on demand.
 
-<img src="docs/screenshots/en-map.png" alt="The atlas: eight coloured lands ringed around a grey island, with the search panel on the left" width="100%" />
+<img src="docs/screenshots/en-map.png" alt="The atlas: eight colored lands ringed around a grey island, with the search panel on the left" width="100%" />
 
 ### Search
 
-Type a subject or a colour, in English or Chinese (`slime`, `blue chest`, `#ff4d6d`). The matches gather in front of you, gold dots mark where they live on the map, and any of them can fly you there. Up to 256 at a time download as a sprite sheet.
+Type a subject or a color in English or Chinese (`slime`, `blue chest`, `#ff4d6d`). Matches gather in front of you, gold dots mark where they live on the map, and any match can fly you there. Up to 256 at a time download as a sprite sheet.
 
 <img src="docs/screenshots/en-search.png" alt="Searching for slime: 6,779 slimes gathered over the planet" width="100%" />
+
+### Explore by meaning (Semantic Landscape)
+
+Switch to Semantic Landscape from the homepage, or open `/en/explore/`, to browse five continents and 24 named regions. Hover to view region borders. Click land to zoom in one level at a time, a sprite for details, or a region name to search its sprites. Try searching for `dungeon chest` and `地牢宝箱`. Pin a subject to compare results across 17 automated style prompts, run image-to-image similarity from any sprite, and export a ranked sprite sheet. Any sprite can jump straight to the Color Planet or the workshop. Search `abandoned mine` to try one of the six curated scene kits covering carts, ores, miners, lamps, and cave creatures.
+
+<img src="docs/screenshots/en-explore.png" alt="Explore five continents and 24 regions by subject" width="100%" />
+
+#### Search modes and optional V3 encoder
+
+The browser defaults to built-in bilingual vocabulary search in **Precise** mode. When a full query matches a dataset subject or recognized alias (such as `slime` or `史莱姆`), results stay locked to that subject. A chosen style can rerank within those matches, and loading the optional encoder leaves exact subject hits intact. Switch to **Explore · more variety** for broader semantic matches across related subjects, or pin a subject manually to keep that filter in either mode.
+
+The results bar labels the active method (**Exact subject**, **Vocabulary search**, or **Model search**). When new results arrive while you inspect the current list, choose **Apply new results** once ready (disabled during a sheet export).
+
+For descriptive English and Chinese phrases, you can opt into the **V3 INT8** encoder (**124.1 MB across five files**). V3 is a self-trained bilingual retrieval text encoder adapted from IBM Granite Embedding 97M Multilingual R2, outputting 256-dimensional vectors aligned to Tom Aarsen's TinyCLIP PixelArt image space. In an Explore build paired with the matching semantic atlas, open **Model & licences → Load local model** and select the five files from one verified V3 INT8 export (`model.int8.onnx`, `model.json`, `config.json`, `tokenizer.json`, `tokenizer_config.json`), or configure a hosted encoder directory at build time for user-initiated downloads. Try `glowing blue mushroom` and check the method badge. Local files stay in the current tab, and vocabulary search remains available whenever the encoder is unloaded or fails. V3 weights are distributed separately from this repository; check the model release channel, model card, and `NOTICE` for availability and distribution terms.
+
+#### Retrieval evaluation (240-query frozen benchmark)
+
+<img src="docs/figures/search-results-en.svg" alt="Full-gallery retrieval comparison across Vocabulary Precise, Pure V3, Web V3 Precise, and Web V3 Explore on 240 bilingual queries" width="100%" />
+
+Measured on a frozen v1.0.0 set of 240 independent queries (120 English and 120 Chinese across common, paraphrase, regional, gaming, polysemous, and style/scene categories) over all 1,409,404 sprites:
+
+| Mode | Top-1 hits (/240) | Hit@20 (/240) | P@20 |
+| --- | ---: | ---: | ---: |
+| Vocabulary Precise (default) | 103 | 125 | 40.33% |
+| Pure V3 (full-gallery exact cosine) | 107 | 173 | 36.69% |
+| Web V3 Precise | 114 | 174 | 41.83% |
+| Web V3 Explore | 107 | 189 | 13.83% |
+
+**Hit@20** counts queries that place at least one target-subject sprite in the top 20 results. **P@20** measures the share of relevant sprites across 20 slots per query, counting unfilled slots as misses.
+
+- **Pure V3 vs. web modes:** Pure V3 ranks all 1,409,404 vectors by raw cosine similarity with no subject rules. Web V3 Precise pairs V3 with exact-subject protection and web reranking, yielding 38 top-1 improvements and 27 regressions relative to Vocabulary Precise (both score 37/40 on common queries). Web V3 Explore widens candidate recall for higher Hit@20 at lower P@20.
+- **Latency and limitations:** Measured locally on Windows Chrome, Web V3 Precise end-to-end retrieval ran at **p50 445 ms** and **p95 526 ms** (excluding model download, and separate from raw encoder-only runtime). All metrics reflect this fixed 240-query benchmark rather than general performance on arbitrary queries; complex style combinations and gaming jargon remain known limitations.
+- **Bilingual captions (`captions` config):** Full 1,409,404-ID bilingual captions (upstream English from Angais paired with status-tagged Simplified Chinese machine translations from Pixel Atlas) are packaged separately as an optional `captions` config (`data/captions.jsonl.gz`) in the semantic dataset distribution for retrieval and research—separate from the V3 training set and from the `default` map config (which adds no extra columns and packages on its own). Rows are not human-reviewed across the full dataset, a non-null Chinese translation is not guaranteed for every sprite (exact status counts live in `caption-stats.json`), and upstream English captions can also mismatch the sprite. Static Space builds omit these candidates, while the web app can optionally load screened `candidate` items locally.
+
+**Technical documentation:** [V3 model card](hf/model/ROUND3.md) · [Retrieval engine](pipeline/retrieval/README.md) · [Style prompts](pipeline/styles/README.md) · [Semantic dataset card](hf/dataset/README.md) · [Space card](hf/space/README.md)
 
 ### Worlds
 
@@ -62,9 +107,9 @@ Themed chapters, each a short piece on pixel-art craft with a small game to play
 
 ### Workshop
 
-Try colour depth, lighting, outlines, palette swaps, upscaling (Scale2x), rotation (RotSprite) and hit effects on any sprite, or on an image of your own. Stack the effects, undo them, and save the result as a PNG. Nothing leaves your browser.
+Try color depth, lighting, outlines, palette swaps, upscaling (Scale2x), rotation (RotSprite) and hit effects on any sprite, or on an image of your own. Stack the effects, undo them, and save the result as a PNG. Nothing leaves your browser.
 
-<img src="docs/screenshots/en-workshop.png" alt="The workshop: an apple sprite reduced to 16 colours" width="100%" />
+<img src="docs/screenshots/en-workshop.png" alt="The workshop: an apple sprite reduced to 16 colors" width="100%" />
 
 ### Toolbox
 
@@ -87,16 +132,37 @@ sprites = load_dataset("Angais/pixel-art-atlas-1.4m", split="train")
 
 The *dataset index* shown on the site is the sprite's row in the dataset ZIP (`tokens.npy`, `captions.json`, `objects.json`).
 
-Coming next: our additions (the colour layout, search index and Chinese subject names) as a dataset of their own on Hugging Face, a command-line tool and a dsh skill.
+### CLI and agent tools
+
+```sh
+npm ci --prefix cli
+node cli/pixel-atlas.mjs search "slime" --base public/atlas --limit 12
+node cli/pixel-atlas.mjs sheet "地牢宝箱" --base public/atlas --out chests.png
+```
+
+See the [CLI reference](cli/README.md), [agent skill](skills/README.md) and [DeepSeek Harness instructions](dsh/README.md). With a semantic atlas, the CLI defaults to vocabulary search. Use `--subject` to lock a label and `--encoder /path/to/web` to opt into V3 for a text search or sheet.
+
+[Build and package dataset, model and Space locally](hf/README.md) · [Translation queue](pipeline/translation/README.md) · [Style labels](pipeline/styles/README.md)
 
 ## Run it locally
 
-```bash
-npm install
+This repository ships source code only and does not bundle generated atlas tiles, semantic search shards, machine-translated caption files, or V3 model weights. Place compatible packages from their respective release channels under `public/atlas/`, or build them locally from upstream inputs below.
+
+Use Node.js 24 or newer and run these commands from the repository root.
+
+```sh
+npm ci
 npm run dev
 ```
 
-The streaming atlas under `public/atlas/` (about 340 MB) is not in the repo. Generate it with `pipeline/build_atlas.py`, which reads the Hugging Face dataset; its Python dependencies are in `pipeline/requirements.txt`.
+For a local atlas, extract the [upstream dataset ZIP](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m) and run the following in a Python environment. The roughly 340 MB color atlas goes into `public/atlas/`; the final argument keeps generated chapter strips separate from the tracked copies.
+
+```sh
+python -m pip install -r pipeline/requirements.txt
+python pipeline/build_atlas.py "path/to/extracted-zip" public/atlas .local/chapter-strips
+```
+
+Keep `pipeline/.cache/layout.npz` for the semantic build. In a checkout using a different source ZIP revision, start with a fresh cache. The color map can run on its own. For Explore, follow the [asset build order](hf/README.md#local-builds) to add the semantic map, search and styles for that same layout.
 
 Before sending a change, run `npm run ci`: it checks formatting and lint with [Biome](https://biomejs.dev), type-checks and builds.
 
@@ -104,13 +170,17 @@ Before sending a change, run `npm run ci`: it checks formatting and lint with [B
 
 | What | Licence |
 |---|---|
-| Code in this repo (site and pipeline) | [MPL-2.0](LICENSE) |
-| Data we add on top of the dataset: layout, colour index, translations, sprite sheets | CC BY 4.0 |
-| The sprites themselves | CC0, as released by the dataset author, to the extent of the rights they can waive |
+| Code in this repo (site, pipelines, CLI and skills) | [MPL-2.0](LICENSE) |
+| Original Pixel Atlas contributions to the data, including layout, color index, translations and sprite-sheet arrangements | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| TinyCLIP image vectors by [Tom Aarsen](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt/discussions/1), including reorganized and quantized copies | [Apache-2.0](public/licenses/Apache-2.0.txt) · [Notices](public/licenses/NOTICE.txt) |
+| Upstream sprites and captions | CC0, as released by the dataset author, to the extent of the rights they can waive |
+| Optional V3 encoder weights | Licensed and distributed separately from this repository's MPL-2.0 source code. Exact distribution terms are governed by the model card and `NOTICE` accompanying the model package (see [model provenance](hf/model/ROUND3.md#provenance) and [`NOTICE.txt`](hf/model/NOTICE.txt)); availability depends on its own release channel. |
 
 The sprites were generated with Krea 2. CC0 does not override the Krea 2 Community License or the Krea Acceptable Use Policy. Some sprites may resemble existing characters or trademarks, so check before using them commercially.
 
 ## Credits
+
+- Pixel-art image and text embeddings by [Tom Aarsen](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt). [Pixel Search by cfahlgren1](https://huggingface.co/spaces/cfahlgren1/pixel-search) inspired the instant preview interaction.
 
 - Sprites: [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m)
 - Pixel fonts: Fusion Pixel (OFL-1.1, see `public/fonts/OFL-fusion-pixel.txt`), Press Start 2P (OFL-1.1, via Fontsource)
@@ -129,7 +199,7 @@ If Pixel Atlas helps your work, please cite it. GitHub's "Cite this repository" 
 }
 ```
 
-Please also credit the sprites' source, [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m).
+Please also credit the sprites' source, [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m). For retrieval results, record the search index generation and whether you used vocabulary search or the [V3 INT8 export](hf/model/ROUND3.md).
 
 ## Feedback
 

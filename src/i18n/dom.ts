@@ -49,7 +49,7 @@ export function applyMessages(root: Document | Element, locale: Locale): void {
   }
   if ('documentElement' in root) {
     root.documentElement.lang = locale
-    const url = SITE_URL + LOCALES[locale].path
+    const url = SITE_URL + LOCALES[locale].path + (root.getElementById('expedition') ? 'explore/' : '')
     root.querySelector('link[rel="canonical"]')?.setAttribute('href', url)
     root.querySelector('meta[property="og:url"]')?.setAttribute('content', url)
     root.querySelector('meta[property="og:locale"]')?.setAttribute('content', LOCALES[locale].og)

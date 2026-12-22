@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="864" viewBox="0 0 800 864" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">像素星图 · 检索效果对比</title>
+  <desc id="description">上一版离线评测共 240 题。网页两种模式都结合词表和 V3。依次列出首位命中题数、前 20 条内命中题数和 P@20。词表精准为 103、125、40.33%。纯 V3 全库精确余弦检索为 107、173、36.69%。网页精准为 114、174、41.83%。网页探索为 107、189、13.83%。</desc>
+  <style>
+    text { font-family: Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #fff5dc; font-size: 28px }
+    .heading { font-size: 44px; font-weight: 700 }
+    .muted { fill: #bbced8 }
+    .gold { fill: #ffce69 }
+    .sea { fill: #62d3e4 }
+    .label { font-weight: 700; font-size: 31px }
+    .count { font-weight: 700; font-size: 32px; font-variant-numeric: tabular-nums }
+  </style>
+  <rect width="800" height="864" fill="#091c30"/>
+  <path class="gold" d="M42 30h12v12H42zM56 44h12v12H56zM42 58h12v12H42z"/>
+  <path class="sea" d="M70 30h12v12H70zM70 58h12v12H70z"/>
+  <text class="heading" x="103" y="65">检索效果对比</text>
+  <text class="label" x="760" y="62" text-anchor="end">Pixel Atlas 像素星图</text>
+  <text x="40" y="115">独立评测集共 240 题 · 中英文各 120 题</text>
+  <path stroke="#395268" stroke-width="2" d="M40 140H760M40 770H760"/>
+  <rect class="gold" x="40" y="163" width="22" height="22"/>
+  <text x="74" y="184">首位命中题数</text>
+  <rect class="sea" x="302" y="163" width="22" height="22"/>
+  <text x="336" y="184">前 20 条命中题数</text>
+  <text class="label" x="760" y="184" text-anchor="end">P@20</text>
+  <!-- Both bars use three units per query. Ticks mark 0, 60, 120, 180 and 240. -->
+  <defs>
+    <path id="ticks" stroke="#314960" stroke-width="2" d="M0 15V91M180 15V91M360 15V91M540 15V91M720 15V91"/>
+  </defs>
+  <g transform="translate(40 240)">
+    <text class="label">双语词表 · 精准</text>
+    <text class="count" x="720" text-anchor="end">40.33%</text>
+    <use href="#ticks"/>
+    <rect class="gold" y="21" width="309" height="24"/>
+    <rect class="sea" y="61" width="375" height="24"/>
+    <text class="count gold" x="323" y="44">103</text>
+    <text class="count sea" x="389" y="84">125</text>
+  </g>
+  <g transform="translate(40 380)">
+    <text class="label">纯 V3 · 全库精确余弦检索</text>
+    <text class="count" x="720" text-anchor="end">36.69%</text>
+    <use href="#ticks"/>
+    <rect class="gold" y="21" width="321" height="24"/>
+    <rect class="sea" y="61" width="519" height="24"/>
+    <text class="count gold" x="335" y="44">107</text>
+    <text class="count sea" x="533" y="84">173</text>
+  </g>
+  <g transform="translate(40 520)">
+    <text class="label">网页 · 精准</text>
+    <text class="muted" x="195">词表 + V3</text>
+    <text class="count" x="720" text-anchor="end">41.83%</text>
+    <use href="#ticks"/>
+    <rect class="gold" y="21" width="342" height="24"/>
+    <rect class="sea" y="61" width="522" height="24"/>
+    <text class="count gold" x="356" y="44">114</text>
+    <text class="count sea" x="536" y="84">174</text>
+  </g>
+  <g transform="translate(40 660)">
+    <text class="label">网页 · 探索</text>
+    <text class="muted" x="195">词表 + V3</text>
+    <text class="count" x="720" text-anchor="end">13.83%</text>
+    <use href="#ticks"/>
+    <rect class="gold" y="21" width="321" height="24"/>
+    <rect class="sea" y="61" width="567" height="24"/>
+    <text class="count gold" x="335" y="44">107</text>
+    <text class="count sea" x="581" y="84">189</text>
+  </g>
+  <text x="40" y="808">网页版中，探索模式的 Hit@20 更高，P@20 更低。</text>
+  <text class="muted" x="40" y="846">上一版离线评测 · 全库 1,409,404 张素材</text>
+</svg>

@@ -1,0 +1,17 @@
+Pixel Atlas bilingual retrieval encoder, round 4
+https://github.com/polang233/pixel-atlas
+
+Adapted from Sentence Transformers paraphrase-multilingual-MiniLM-L12-v2
+https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+Upstream model license: Apache License 2.0.
+
+Modifications include English-Chinese distillation, projection into a
+256-dimensional image embedding space, normalization and ONNX conversion.
+
+Teacher and target image vectors by Tom Aarsen, Apache License 2.0
+https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt
+https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt-Text
+
+Source data by Angais
+https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m
+See the original dataset card for provenance and limitations.

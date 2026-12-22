@@ -1,8 +1,7 @@
-/**
- * Tiny Chinese → English query helper. The dataset subjects are English;
- * this covers the common game-asset words so 中文搜索 works in the prototype.
- */
+import terms from '../pipeline/retrieval/terms.json' with { type: 'json' }
+import subjectNames from './i18n/messages/subjects.zh-CN.json' with { type: 'json' }
 
+// Canonical display names and extra query aliases have different jobs.
 export interface ColorWord {
   label: string
   en: string
@@ -317,17 +316,30 @@ const DICT: Record<string, string> = {
   万圣节: 'halloween',
 }
 
-const ZH_TERMS = Object.keys(DICT).sort((a, b) => b.length - a.length)
+const REVERSE = new Map(Object.entries(subjectNames))
+// Keep the planet and the offline fallback aligned with the subject aliases
+// in the semantic index. Descriptive prompts need the full search engine.
+for (const [alias, subject] of Object.entries(terms.aliases)) {
+  if (REVERSE.has(subject)) DICT[alias.toLowerCase()] = subject
+}
+for (const [en, zh] of REVERSE) DICT[zh.toLowerCase()] = en
+export const subjectTerms = Object.entries(DICT).filter(([, subject]) => REVERSE.has(subject))
+const ZH_TERMS = new Map<string, string[]>()
+for (const term of Object.keys(DICT).sort((a, b) => b.length - a.length)) {
+  const list = ZH_TERMS.get(term[0]) ?? []
+  list.push(term)
+  ZH_TERMS.set(term[0], list)
+}
 const ZH_COLORS = Object.keys(COLORS)
 
 export function translateQuery(q: string): { english: string; color: ColorWord | null } {
   let color: ColorWord | null = null
-  let s = q
+  let s = q.toLowerCase()
   // dictionary words first so 金币 doesn't become 金 + 币
   const parts: string[] = []
   let rest = ''
   for (let i = 0; i < s.length; ) {
-    const term = ZH_TERMS.find((t) => s.startsWith(t, i))
+    const term = ZH_TERMS.get(s[i])?.find((t) => s.startsWith(t, i))
     if (term) {
       parts.push(DICT[term])
       rest += ' '
@@ -358,7 +370,6 @@ export function translateQuery(q: string): { english: string; color: ColorWord |
 }
 
 /** best-effort Chinese label for a subject, for display */
-const REVERSE = new Map<string, string>()
 for (const [zh, en] of Object.entries(DICT)) if (!REVERSE.has(en)) REVERSE.set(en, zh)
 export function zhLabel(subject: string): string {
   const exact = REVERSE.get(subject)

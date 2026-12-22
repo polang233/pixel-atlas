@@ -1,6 +1,6 @@
 export type TransitionKind = 'dither' | 'slash' | 'crt' | 'iris' | 'wave' | 'glitch' | 'melt' | 'fade'
 
-export type AmbienceName = 'space' | 'crt' | 'cart' | 'dungeon' | 'ocean' | 'neon' | 'cthulhu' | 'outro' | 'workshop' | 'depth'
+export type AmbienceName = 'space' | 'explore' | 'crt' | 'cart' | 'dungeon' | 'ocean' | 'neon' | 'cthulhu' | 'outro' | 'workshop' | 'depth'
 
 export interface Chapter {
   id: string

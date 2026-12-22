@@ -1,0 +1,44 @@
+{"id":"food-001","en":"tomato","zh":"番茄","category":"synonym","foil":"persimmon"}
+{"id":"food-002","en":"potato","zh":"马铃薯","category":"synonym","foil":"sweet potato"}
+{"id":"food-003","en":"sweet potato","zh":"甘薯","category":"synonym","foil":"potato"}
+{"id":"food-004","en":"cucumber","zh":"拿来拍着凉拌的青瓜","category":"regional","foil":"zucchini"}
+{"id":"food-005","en":"cabbage","zh":"包菜","category":"regional","foil":"head of lettuce"}
+{"id":"food-006","en":"cabbage","zh":"高麗菜","category":"regional","foil":"head of lettuce"}
+{"id":"food-007","en":"broccoli","zh":"青花菜","category":"regional","foil":"cauliflower"}
+{"id":"food-008","en":"cauliflower","zh":"椰菜花","category":"regional","foil":"broccoli"}
+{"id":"food-009","en":"ginger root","zh":"生薑","category":"traditional","foil":"garlic bulb"}
+{"id":"food-010","en":"onion","zh":"圆葱","category":"regional","foil":"garlic bulb"}
+{"id":"food-011","en":"daikon radish","zh":"台式菜头粿用的菜头","category":"regional","foil":"turnip"}
+{"id":"food-012","en":"turnip","zh":"蕪菁","category":"traditional","foil":"daikon radish"}
+{"id":"food-013","en":"carrot","zh":"臺灣紅蘿蔔","category":"regional","foil":"daikon radish"}
+{"id":"food-014","en":"avocado","zh":"酪梨","category":"regional","foil":"pear"}
+{"id":"food-015","en":"pineapple","zh":"鳳梨","category":"regional","foil":"jackfruit"}
+{"id":"food-016","en":"guava","zh":"芭樂","category":"regional","foil":"pear"}
+{"id":"food-017","en":"kiwi fruit","zh":"奇異果","category":"regional","foil":"passion fruit"}
+{"id":"food-018","en":"sweet potato","zh":"台灣地瓜","category":"regional","foil":"potato"}
+{"id":"food-019","en":"grapefruit","zh":"葡萄柚","category":"synonym","foil":"orange"}
+{"id":"food-020","en":"dragon fruit","zh":"紅龍果","category":"regional","foil":"pomegranate"}
+{"id":"food-021","en":"jackfruit","zh":"大树菠萝","category":"regional","foil":"durian"}
+{"id":"food-022","en":"star fruit","zh":"楊桃","category":"traditional","foil":"pear"}
+{"id":"food-023","en":"strawberry","zh":"士多啤梨","category":"regional","foil":"raspberry"}
+{"id":"food-024","en":"fig","zh":"無花果","category":"traditional","foil":"plum"}
+{"id":"food-025","en":"durian","zh":"榴槤","category":"traditional","foil":"jackfruit"}
+{"id":"food-026","en":"potato","zh":"洋芋","category":"regional","foil":"sweet potato"}
+{"id":"food-027","en":"corn stalk","zh":"苞米秆","category":"regional","foil":"wheat plant"}
+{"id":"food-028","en":"ear of corn","zh":"苞米棒子","category":"regional","foil":"pea pod"}
+{"id":"food-029","en":"bunch of cilantro","zh":"一把芫荽","category":"synonym","foil":"bunch of parsley"}
+{"id":"food-030","en":"bunch of parsley","zh":"一把荷蘭芹","category":"synonym","foil":"bunch of cilantro"}
+{"id":"food-031","en":"colander","zh":"洗菜後用的瀝水籃","category":"synonym","foil":"mixing bowl"}
+{"id":"food-032","en":"ladle","zh":"舀湯用的大湯勺","category":"colloquial","foil":"spatula"}
+{"id":"food-033","en":"spatula","zh":"鑊鏟","category":"regional","foil":"ladle"}
+{"id":"food-034","en":"wok","zh":"粵菜師傅用來拋炒的鑊","category":"regional","foil":"stock pot"}
+{"id":"food-035","en":"cutting board","zh":"切菜用的案板","category":"colloquial","foil":"baking tray"}
+{"id":"food-036","en":"rice cooker","zh":"電子鍋","category":"regional","foil":"microwave oven"}
+{"id":"food-037","en":"whisk","zh":"手打蛋液用的蛋抽","category":"colloquial","foil":"spatula"}
+{"id":"food-038","en":"vegetable peeler","zh":"刨皮刀","category":"synonym","foil":"cheese grater"}
+{"id":"food-039","en":"mortar and pestle","zh":"舂香料用的臼和杵","category":"synonym","foil":"pepper mill"}
+{"id":"food-040","en":"instant noodle cup","zh":"杯麵","category":"regional","foil":"bowl of miso soup"}
+{"id":"food-041","en":"bowl of ice cream","zh":"一碗雪糕","category":"regional","foil":"bowl of rice pudding"}
+{"id":"food-042","en":"potato chip","zh":"洋芋片","category":"regional","foil":"tortilla chip"}
+{"id":"food-043","en":"soy sauce bottle","zh":"豉油樽","category":"regional","foil":"vinegar cruet"}
+{"id":"food-044","en":"bowl of white rice","zh":"一碗白飯","category":"colloquial","foil":"bowl of rice pudding"}

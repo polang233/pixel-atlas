@@ -1,5 +1,5 @@
 /**
- * 08 · Take them with you: one sprite, a batch, or the original dataset.
+ * 08 · Sprite resources and developer tools.
  */
 import gsap from 'gsap'
 import { sound } from '../audio'
@@ -8,24 +8,26 @@ import type { Sprite } from '../sprites'
 import type { Chapter } from '../types'
 import { reducedMotion } from '../types'
 
-export function createOutro(el: HTMLElement, sprites: Sprite[], toSearch: () => Promise<void>): Chapter {
+export function createOutro(el: HTMLElement, sprites: Sprite[], toSearch: (query?: string) => Promise<void>): Chapter {
   const rain = el.querySelector<HTMLElement>('.outro-rain')!
   let tweens: gsap.core.Tween[] = []
 
   el.querySelectorAll('.outro-search, [data-outro-search]').forEach((button) => {
     button.addEventListener('click', () => {
       sound.click()
-      toSearch()
+      void toSearch()
     })
   })
-  el.querySelector('[data-outro-batch]')!.addEventListener('click', async () => {
+  el.querySelector('[data-outro-example]')!.addEventListener('click', () => {
     sound.click()
-    await toSearch()
-    const input = document.querySelector<HTMLInputElement>('[data-id="hero"] input[name="q"]')!
-    input.value = t('outro.batch.query')
-    input.form?.requestSubmit()
-    // Submit browses existing results; input also schedules a fresh query in that case.
-    input.dispatchEvent(new Event('input', { bubbles: true }))
+    void toSearch(t('outro.one.query'))
+  })
+  for (const link of el.querySelectorAll('[data-outro-kit]')) {
+    link.addEventListener('click', () => sound.click())
+  }
+  el.querySelector('[data-outro-batch]')!.addEventListener('click', () => {
+    sound.click()
+    void toSearch(t('outro.batch.query'))
   })
 
   el.querySelectorAll('.outro-card').forEach((card, i) => {
@@ -90,43 +92,50 @@ export function createOutro(el: HTMLElement, sprites: Sprite[], toSearch: () => 
   })
 
   const snippet = el.querySelector<HTMLElement>('#outro-snippet')!
-  const copied = el.querySelector<HTMLElement>('.outro-copied')!
-  let copyState: 'outro.copied' | 'outro.copyFailed' | null = null
-  let copyTimer = 0
-  let copyJob = 0
-  const renderCopy = () => {
-    copied.textContent = copyState ? t(copyState) : ''
-    copied.classList.toggle('is-visible', copyState !== null)
-  }
-  el.querySelector('.outro-actions button')!.addEventListener('click', async () => {
-    const job = ++copyJob
-    clearTimeout(copyTimer)
-    copyState = null
-    renderCopy()
-    try {
-      // biome-ignore lint/performance/useDomNodeTextContent: Copy the rendered Python snippet exactly as shown.
-      await navigator.clipboard.writeText(snippet.innerText.trim())
-      if (job !== copyJob) return
-      copyState = 'outro.copied'
-      sound.select()
-    } catch {
-      if (job !== copyJob) return
-      copyState = 'outro.copyFailed'
+  function copyFeedback(label: HTMLElement) {
+    let timer = 0
+    let job = 0
+    let state: 'outro.copied' | 'outro.copyFailed' | null = null
+    function render() {
+      label.textContent = state ? t(state) : ''
+      label.classList.toggle('is-visible', state !== null)
     }
-    renderCopy()
-    copyTimer = window.setTimeout(() => {
-      copyState = null
-      renderCopy()
-    }, 1600)
-  })
-  onLocaleChange(renderCopy)
+    function reset() {
+      job++
+      clearTimeout(timer)
+      state = null
+      render()
+    }
+    onLocaleChange(render)
+    return {
+      reset,
+      async copy(code: HTMLElement) {
+        reset()
+        const id = job
+        try {
+          await navigator.clipboard.writeText(code.textContent!.trim())
+          if (id !== job) return
+          state = 'outro.copied'
+          sound.select()
+        } catch {
+          if (id !== job) return
+          state = 'outro.copyFailed'
+        }
+        render()
+        timer = window.setTimeout(reset, 1600)
+      },
+    }
+  }
+  const copy = copyFeedback(el.querySelector<HTMLElement>('.outro-actions .outro-copied')!)
+  el.querySelector('.outro-actions button')!.addEventListener('click', () => copy.copy(snippet))
 
   const snippets = {
     python: snippet.textContent!,
     zip: `import json, numpy as np
-tokens = np.load("tokens.npy", mmap_mode="r")    # 256 palette indices per sprite
-palette = np.load("palette.npy")                  # index 0 is transparent
-captions = json.load(open("captions.json"))`,
+tokens = np.load("tokens.npy", "r")
+palette = np.load("palette.npy")
+with open("captions.json", "rb") as f:
+    captions = json.load(f)`,
   }
   const formats = el.querySelectorAll<HTMLButtonElement>('[data-outro-format]')
   formats.forEach((button) => {
@@ -137,13 +146,28 @@ captions = json.load(open("captions.json"))`,
       formats.forEach((other) => {
         other.setAttribute('aria-pressed', String(other === button))
       })
-      ++copyJob
-      clearTimeout(copyTimer)
-      copyState = null
-      renderCopy()
+      copy.reset()
       sound.click()
     })
   })
+
+  const guide = copyFeedback(el.querySelector<HTMLElement>('.outro-guide-copied')!)
+  const tabs = el.querySelectorAll<HTMLButtonElement>('[data-guide]')
+  const panels = el.querySelectorAll<HTMLElement>('[data-guide-panel]')
+  for (const tab of tabs) {
+    const panel = el.querySelector<HTMLElement>(`[data-guide-panel="${tab.dataset.guide}"]`)!
+    panel.id = `outro-guide-${tab.dataset.guide}`
+    tab.setAttribute('aria-controls', panel.id)
+    tab.addEventListener('click', () => {
+      guide.reset()
+      for (const item of tabs) item.setAttribute('aria-pressed', String(tab === item))
+      for (const panel of panels) panel.hidden = panel.dataset.guidePanel !== tab.dataset.guide
+      sound.click()
+    })
+  }
+  for (const button of el.querySelectorAll<HTMLButtonElement>('[data-copy-command]')) {
+    button.addEventListener('click', () => guide.copy(button.parentElement!.querySelector('code')!))
+  }
 
   function start() {
     active = true
@@ -186,6 +210,8 @@ captions = json.load(open("captions.json"))`,
     enter: start,
     leave() {
       active = false
+      copy.reset()
+      guide.reset()
       hovering = false
       stopSheet()
       squash?.cancel()

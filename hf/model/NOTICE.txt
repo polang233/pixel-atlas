@@ -1,0 +1,29 @@
+Pixel Atlas bilingual retrieval encoder
+https://github.com/polang233/pixel-atlas
+
+Adapted from IBM Granite Embedding 97M Multilingual R2, Apache License 2.0
+https://huggingface.co/ibm-granite/granite-embedding-97m-multilingual-r2
+
+Modifications include English-Chinese distillation, an output projection,
+normalization and ONNX conversion. The compact export stores token embeddings
+and linear weights as INT8 with per-row and per-channel scales.
+
+V3 uses IBM Granite revision d0638e6c9b1f30388df3fd3187951b547c422883.
+IBM pruned OpenAI's GPT-OSS tokenizer from about 200,000 to 180,000 tokens.
+The upstream tokenizer is distributed under Apache License 2.0.
+https://huggingface.co/ibm-granite/granite-embedding-97m-multilingual-r2/blob/d0638e6c9b1f30388df3fd3187951b547c422883/README.md#tokenizer-attribution
+https://huggingface.co/openai/gpt-oss-120b/tree/b5c939de8f754692c1647ca79fbf85e8c1e70f8a
+https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/LICENSE
+
+For V3, Pixel Atlas re-exports IBM's fast tokenizer as tokenizer.json and
+tokenizer_config.json, writes the adapted encoder configuration to config.json,
+and adds model.json to describe the web runtime settings.
+
+Teacher and target image vectors by Tom Aarsen, Apache License 2.0
+https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt
+https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt-Text
+https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt/discussions/1
+
+Source data by Angais
+https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m
+See the original dataset card for provenance and limitations.

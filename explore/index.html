@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0e214d">
+    <link rel="icon" href="/favicon.svg">
+    <title data-i18n="explore.title">Pixel Atlas</title>
+    <meta name="description" data-i18n-attr="content:explore.description">
+    <link rel="canonical" href="https://pixelatlas.org/explore/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Pixel Atlas">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:url" content="https://pixelatlas.org/explore/">
+    <meta property="og:title" data-i18n-attr="content:explore.title">
+    <meta property="og:description" data-i18n-attr="content:explore.description">
+    <meta property="og:image" content="https://pixelatlas.org/social-card.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta property="og:image:alt" data-i18n-attr="content:meta.imageAlt">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="alternate" hreflang="zh-CN" href="https://pixelatlas.org/explore/">
+    <link rel="alternate" hreflang="en" href="https://pixelatlas.org/en/explore/">
+    <link rel="alternate" hreflang="x-default" href="https://pixelatlas.org/explore/">
+  </head>
+  <body>
+    <main id="expedition">
+      <canvas id="world" tabindex="0" data-i18n-attr="aria-label:explore.map"></canvas>
+      <div id="places"></div>
+      <div id="tooltip" hidden></div>
+      <header>
+        <div class="identity">
+          <a class="brand" id="atlas-link" href="/" data-i18n-attr="aria-label:brand.label"><img src="/logo.svg" alt="" width="36" height="36"><span data-i18n="brand.name">PIXEL·ATLAS</span></a>
+          <nav id="views" data-i18n-attr="aria-label:hero.view">
+            <a data-world="planet" href="/?v=planet#hero" data-i18n-attr="aria-label:hero.planetFull"><span data-i18n="hero.planetFull"></span><span data-i18n="hero.planet"></span></a>
+            <a data-world="continent" href="/?v=continent#hero" data-i18n-attr="aria-label:hero.continentFull"><span data-i18n="hero.continentFull"></span><span data-i18n="hero.continent"></span></a>
+          </nav>
+        </div>
+        <div id="tools">
+          <button id="model-settings" type="button" aria-haspopup="dialog" aria-controls="about" data-i18n="explore.models"></button>
+          <button id="saved" type="button" aria-haspopup="dialog" aria-controls="library" data-i18n-attr="aria-label:explore.saved; title:explore.saved">☆</button>
+          <button id="sound" type="button"></button>
+          <a id="language" href="/en/explore/">EN</a>
+        </div>
+        <form id="find" role="search" autocomplete="off">
+          <div class="field">
+            <button class="glass" type="submit" data-i18n-attr="aria-label:hero.searchLabel"></button>
+            <input name="q" type="search" data-i18n-attr="placeholder:explore.placeholder; aria-label:hero.searchLabel" enterkeyhint="search" maxlength="180" spellcheck="false">
+            <button id="clear" type="button" data-i18n-attr="aria-label:explore.reset" hidden>×</button>
+            <select id="style" data-i18n-attr="aria-label:explore.style"></select>
+          </div>
+          <div class="line">
+            <label class="ranking">
+              <span data-i18n="explore.ranking"></span>
+              <select id="mode">
+                <option value="precise" data-i18n="explore.precise"></option>
+                <option value="explore" data-i18n="explore.diverse"></option>
+              </select>
+            </label>
+            <button id="lock" type="button" hidden></button>
+            <button type="button" id="kit" hidden></button>
+            <span id="retrieval" hidden></span>
+            <output id="status" aria-live="polite"></output>
+            <button id="retry" type="button" data-i18n="explore.retry" hidden></button>
+            <button id="apply-results" type="button" data-i18n="explore.applyResults" hidden></button>
+          </div>
+        </form>
+      </header>
+      <div id="preview-state" hidden>
+        <span role="status"></span>
+        <button type="button" id="preview-retry" data-i18n="explore.retry"></button>
+        <button type="button" id="preview-close" data-i18n-attr="aria-label:explore.close">×</button>
+      </div>
+      <div id="zoom">
+        <button type="button" data-zoom="1" data-i18n-attr="aria-label:explore.in">+</button>
+        <button type="button" data-zoom="0" data-i18n-attr="aria-label:hero.home">⌖</button>
+        <button type="button" data-zoom="-1" data-i18n-attr="aria-label:explore.out">−</button>
+      </div>
+      <section id="results" hidden data-i18n-attr="aria-label:hero.results">
+        <div id="groups"></div>
+        <div id="matches" role="group" data-i18n-attr="aria-label:explore.navigation"></div>
+        <div id="pager">
+          <button id="prev" type="button" data-i18n-attr="aria-label:explore.prev">‹</button>
+          <span id="page" aria-live="polite"></span>
+          <button id="next" type="button" data-i18n-attr="aria-label:explore.next">›</button>
+          <button id="select" type="button" aria-pressed="false" data-i18n="explore.select" data-i18n-attr="title:explore.selectHint"></button>
+          <button id="clear-selection" type="button" hidden data-i18n="explore.clearSelection"></button>
+          <button id="export" type="button" class="primary"></button>
+        </div>
+      </section>
+      <div id="samples" data-i18n-attr="aria-label:explore.samples" role="group"></div>
+      <footer>
+        <span id="count"></span>
+        <span data-i18n="explore.hint"></span>
+        <button type="button" id="credits" data-i18n="explore.credits"></button>
+      </footer>
+      <dialog id="library" aria-labelledby="library-title">
+        <button type="button" data-close data-i18n-attr="aria-label:explore.close">×</button>
+        <h2 id="library-title" data-i18n="explore.saved"></h2>
+        <p id="library-status"></p>
+        <div id="saved-items"></div>
+        <button type="button" id="more-saved" data-i18n="explore.moreSaved" hidden></button>
+      </dialog>
+      <dialog id="detail" aria-labelledby="detail-title">
+        <button type="button" data-close data-i18n-attr="aria-label:explore.close">×</button>
+        <div class="specimen"><canvas width="16" height="16"></canvas></div>
+        <h2 id="detail-title"></h2>
+        <p id="caption"></p>
+        <details id="translation" hidden>
+          <summary></summary>
+          <p></p>
+        </details>
+        <p id="location"></p>
+        <div class="detail-links">
+          <a id="continent" data-i18n="hero.continentFull"></a>
+          <button id="share" type="button" data-i18n="explore.share" hidden></button>
+          <a id="detail-language" data-i18n="explore.other"></a>
+        </div>
+        <div id="style-hints" hidden></div>
+        <div class="actions">
+          <button id="similar" type="button" class="primary" data-i18n="explore.similar"></button>
+          <button id="pin" type="button" data-i18n="explore.pin"></button>
+          <button id="locate" type="button" data-i18n="explore.locate"></button>
+          <a id="planet" data-i18n="hero.planetFull"></a>
+          <button id="favorite" type="button" aria-pressed="false"></button>
+          <button id="copy-link" type="button" data-i18n="explore.copy"></button>
+          <a id="workshop" data-i18n="hero.edit"></a>
+          <a id="download" download data-i18n="explore.save"></a>
+        </div>
+        <p id="detail-status" role="status"></p>
+        <input type="text" id="share-url" readonly hidden data-i18n-attr="aria-label:explore.linkLabel">
+      </dialog>
+      <dialog id="about" aria-labelledby="about-title">
+        <button type="button" data-close data-i18n-attr="aria-label:explore.close">×</button>
+        <h2 id="about-title" data-i18n="explore.credits"></h2>
+        <p data-i18n="explore.description"></p>
+        <section class="model-loader">
+          <p id="model-info" role="status" data-i18n="explore.modelNone"></p>
+          <div id="model-download" hidden></div>
+          <button id="choose-model" class="primary" type="button" data-i18n="explore.choose"></button>
+          <button id="unload-model" type="button" data-i18n="explore.unload" hidden></button>
+          <input id="model-files" type="file" multiple hidden accept=".json,.onnx">
+          <p id="model-state" role="status" data-i18n="explore.files"></p>
+        </section>
+        <p data-i18n="explore.license"></p>
+        <a href="https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m" target="_blank" rel="noopener">Angais · Pixel Art Atlas ↗</a>
+        <a href="https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt/discussions/1" target="_blank" rel="noopener">Tom Aarsen · TinyCLIP ↗</a>
+        <a href="https://github.com/polang233/pixel-atlas#licences" target="_blank" rel="noopener">Pixel Atlas · GitHub ↗</a>
+      </dialog>
+      <noscript data-i18n="explore.noScript">Enable JavaScript to explore the atlas.</noscript>
+    </main>
+    <script type="module" src="/src/semantic/main.ts"></script>
+  </body>
+</html>

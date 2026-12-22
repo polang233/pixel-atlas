@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use Pixel Atlas, please cite it as below, and credit the sprites' source dataset."
+message: "If you use Pixel Atlas, please cite it as below, credit the sprites' source dataset, and record the index generation and encoder version when reporting retrieval results."
 title: "Pixel Atlas: millions of pixel-art resources, in one place"
 type: software
 authors:
@@ -7,12 +7,14 @@ authors:
 url: "https://pixelatlas.org"
 repository-code: "https://github.com/polang233/pixel-atlas"
 license: MPL-2.0
-date-released: 2026-11-11
+version: "1.0.0"
+date-released: 2026-12-22
 keywords:
   - pixel art
   - sprites
   - game assets
   - data visualization
+  - bilingual image retrieval
 references:
   - type: dataset
     title: "pixel-art-atlas-1.4m"

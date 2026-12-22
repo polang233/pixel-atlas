@@ -26,17 +26,17 @@ export function storedPreference(): Locale | null {
     return null
   }
 }
-function apply(locale: Locale) {
+function apply(locale: Locale, keepPath = false) {
   integerFormat = new Intl.NumberFormat(locale)
   applyMessages(document, locale)
-  history.replaceState(history.state, '', LOCALES[locale].path + location.search + location.hash)
+  if (!keepPath) history.replaceState(history.state, '', LOCALES[locale].path + location.search + location.hash)
 }
-export function initLocale(): void {
+export function initLocale(options?: { locale: Locale; keepPath: boolean }): void {
   // The path decides; on the default path a saved choice may override it.
   const dir = `${location.pathname.replace(/\/+$/, '')}/`
   const fromPath = (Object.keys(LOCALES) as Locale[]).find((l) => LOCALES[l].path === dir)
-  locale = fromPath && fromPath !== 'zh-CN' ? fromPath : (storedPreference() ?? 'zh-CN')
-  apply(locale)
+  locale = options?.locale ?? (fromPath && fromPath !== 'zh-CN' ? fromPath : (storedPreference() ?? 'zh-CN'))
+  apply(locale, options?.keepPath)
 }
 export function setLocale(next: Locale): void {
   if (next === locale) return

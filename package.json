@@ -19,6 +19,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:space": "node scripts/build-space.mjs",
     "preview": "vite preview",
     "deploy": "VITE_ATLAS_BASE=${VITE_ATLAS_BASE:-https://cdn.pixelatlas.org/atlas/v1} npm run build && rm -rf dist/atlas && wrangler deploy --config deploy/wrangler.jsonc",
     "typecheck": "tsc",
@@ -26,15 +27,25 @@
     "format": "biome format --write .",
     "check": "biome check .",
     "ci": "biome ci . && npm run check:i18n && npm run build",
-    "check:i18n": "node scripts/check-i18n.mjs"
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "test:explore": "node scripts/check-glossary.mjs && node scripts/test-explore.mjs",
+    "test:product": "node scripts/test-product.mjs",
+    "test:islands": "node scripts/test-islands.mjs",
+    "test:collection": "node scripts/test-collection.mjs",
+    "test:model-cache": "node scripts/test-model-cache.mjs",
+    "test:space": "node scripts/test-explore.mjs --space",
+    "test:cli": "npm test --prefix cli"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.0",
-    "gsap": "^3.15.1"
+    "@huggingface/tokenizers": "^0.2.0",
+    "gsap": "^3.15.1",
+    "onnxruntime-web": "^1.31.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.4",
     "linkedom": "0.18.14",
+    "playwright-core": "^1.64.0",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
     "wrangler": "4.160.0"

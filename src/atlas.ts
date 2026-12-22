@@ -2,7 +2,7 @@
  * Access to the streaming atlas built by pipeline/build_atlas.py.
  * A "cell" (y * side + x) is the id of a sprite on the colour-wheel disc.
  */
-import { type ColorWord, translateQuery } from './search-zh'
+import { type ColorWord, translateQuery } from './search-zh.ts'
 
 export interface LevelMeta {
   cells: number
@@ -21,7 +21,7 @@ export interface AtlasMeta {
  * public/atlas; set VITE_ATLAS_BASE (see .env.example) to stream it from another
  * origin, such as an R2 bucket behind a custom domain.
  */
-const envBase: string | undefined = import.meta.env.VITE_ATLAS_BASE
+const envBase: string | undefined = import.meta.env?.VITE_ATLAS_BASE
 export const ATLAS = (envBase?.trim() || '/atlas').replace(/\/+$/, '')
 
 /**
@@ -32,10 +32,21 @@ export const ATLAS = (envBase?.trim() || '/atlas').replace(/\/+$/, '')
 const CORS: RequestInit = { mode: 'cors', credentials: 'omit' }
 
 /** Fetch a file of the atlas by its path under the base, e.g. `overview.png`. */
-export const atlasFetch = (path: string): Promise<Response> => fetch(`${ATLAS}/${path}`, CORS)
+export const atlasFetch = (path: string): Promise<Response> => fetch(`${ATLAS}/${path}`, { ...CORS, signal: AbortSignal.timeout(20000) })
 
 let metaP: Promise<AtlasMeta> | null = null
-export const loadMeta = (): Promise<AtlasMeta> => (metaP ??= atlasFetch('meta.json').then((r) => r.json()))
+export const loadMeta = (): Promise<AtlasMeta> => {
+  metaP ??= atlasFetch('meta.json')
+    .then((r) => {
+      if (!r.ok) throw new Error('Atlas metadata unavailable')
+      return r.json()
+    })
+    .catch((error) => {
+      metaP = null
+      throw error
+    })
+  return metaP
+}
 
 // ---- tile bitmaps (shared by the hero renderer and sprite crops) -------------
 
@@ -56,7 +67,7 @@ export function tileBitmap(level: 1 | 2, tx: number, ty: number, keep = level ==
     bitmapCache.set(url, hit)
     return hit
   }
-  const p = fetch(url, CORS)
+  const p = fetch(url, { ...CORS, signal: AbortSignal.timeout(15000) })
     .then((r) => (r.ok ? r.blob() : null))
     .then((b) => {
       if (!b) return null
@@ -66,6 +77,9 @@ export function tileBitmap(level: 1 | 2, tx: number, ty: number, keep = level ==
     .catch(() => null)
   if (keep) {
     bitmapCache.set(url, p)
+    p.then((image) => {
+      if (!image && bitmapCache.get(url) === p) bitmapCache.delete(url)
+    })
     while (bitmapCache.size > 48) {
       const [k, v] = bitmapCache.entries().next().value!
       bitmapCache.delete(k)
@@ -96,11 +110,66 @@ export interface CellInfo {
   id: number
   subject: string
   caption: string
+  captionZh?: string
+  captionZhStatus?: 'candidate' | 'reviewed'
 }
 type CapRow = [number, number, string] | null
 const capChunks = new Map<string, Promise<CapRow[]>>()
 
-export async function cellInfo(cell: number): Promise<CellInfo | null> {
+// Keep local captions independent of the atlas CDN and the static Space.
+const zhBase = import.meta.env?.VITE_CAP_ZH_BASE?.trim().replace(/\/+$/, '')
+export const hasChineseCaptions = !!zhBase && import.meta.env?.VITE_SPACE !== '1'
+export function useChineseCaptions() {
+  return hasChineseCaptions && typeof document !== 'undefined' && document.documentElement.lang === 'zh-CN'
+}
+
+export function displayCaption(info: CellInfo) {
+  return useChineseCaptions() && info.captionZh ? info.captionZh : info.caption
+}
+
+let retryAfter = 0
+async function readOptional(path: string) {
+  try {
+    const response = await fetch(`${zhBase}/${path}.json`, { ...CORS, headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(600) })
+    if (response.ok) return await response.json()
+  } catch (error) {
+    // Avoid paying another timeout per tile in a large sheet export.
+    if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) retryAfter = Date.now() + 5000
+  }
+  return null
+}
+
+let zhIndex: Promise<boolean> | undefined
+const zhChunks = new Map<string, Promise<unknown[] | null>>()
+
+async function addChinese(info: CellInfo, key: string, slot: number, meta: AtlasMeta) {
+  if (Date.now() < retryAfter) return
+  zhIndex ??= readOptional('manifest').then((index) => {
+    if (index?.version === 1 && index.count === meta.count && index.cells === meta.l2.cells) return true
+    retryAfter = Date.now() + 30000
+    zhIndex = undefined
+    return false
+  })
+  if (!(await zhIndex)) return
+  let chunk = zhChunks.get(key)
+  if (!chunk) {
+    chunk = readOptional(key).then((rows) => {
+      if (Array.isArray(rows) && rows.length === meta.l2.cells ** 2) return rows
+      if (zhChunks.get(key) === chunk) zhChunks.delete(key)
+      return null
+    })
+    zhChunks.set(key, chunk)
+    if (zhChunks.size > 32) zhChunks.delete(zhChunks.keys().next().value!)
+  }
+  const row = (await chunk)?.[slot]
+  if (!Array.isArray(row) || row.length !== 4) return
+  const [id, en, zh, status] = row
+  if (id !== info.id || en !== info.caption || typeof zh !== 'string' || !zh.trim() || (status !== 'candidate' && status !== 'reviewed')) return
+  info.captionZh = zh.trim()
+  info.captionZhStatus = status
+}
+
+export async function cellInfo(cell: number, includeZh = useChineseCaptions()): Promise<CellInfo | null> {
   const m = await loadMeta()
   const x = cell % m.side
   const y = Math.floor(cell / m.side)
@@ -108,20 +177,39 @@ export async function cellInfo(cell: number): Promise<CellInfo | null> {
   const key = `${Math.floor(x / n)}_${Math.floor(y / n)}`
   let p = capChunks.get(key)
   if (!p) {
-    p = atlasFetch(`cap/${key}.json`).then((r) => (r.ok ? r.json() : []))
+    p = atlasFetch(`cap/${key}.json`)
+      .then((r) => (r.ok ? r.json() : []))
+      .catch(() => [])
+    p.then((rows) => {
+      if (!rows.length && capChunks.get(key) === p) capChunks.delete(key)
+    })
     capChunks.set(key, p)
     if (capChunks.size > 64) capChunks.delete(capChunks.keys().next().value!)
   }
   const [rows, subjects] = await Promise.all([p, loadSubjects()])
-  const row = rows[(y % n) * n + (x % n)]
+  const slot = (y % n) * n + (x % n)
+  const row = rows[slot]
   if (!row) return null
-  return { cell, id: row[0], subject: subjects[row[1]][0], caption: row[2] }
+  const info: CellInfo = { cell, id: row[0], subject: subjects[row[1]][0], caption: row[2] }
+  if (includeZh && hasChineseCaptions) await addChinese(info, key, slot, m)
+  return info
 }
 
 // ---- search ---------------------------------------------------------------------
 
 let subjectsP: Promise<[string, number][]> | null = null
-const loadSubjects = (): Promise<[string, number][]> => (subjectsP ??= atlasFetch('subjects.json').then((r) => r.json()))
+const loadSubjects = (): Promise<[string, number][]> => {
+  subjectsP ??= atlasFetch('subjects.json')
+    .then((r) => {
+      if (!r.ok) throw new Error('Subject list unavailable')
+      return r.json()
+    })
+    .catch((error) => {
+      subjectsP = null
+      throw error
+    })
+  return subjectsP
+}
 
 interface Index {
   subjects: [string, number][]
@@ -131,14 +219,26 @@ interface Index {
 }
 let indexP: Promise<Index> | null = null
 export function loadIndex(): Promise<Index> {
-  indexP ??= Promise.all([loadSubjects(), atlasFetch('cells.bin').then((r) => r.arrayBuffer())]).then(([subjects, buf]) => {
-    downloaded += buf.byteLength
-    const offsets = new Uint32Array(subjects.length + 1)
-    subjects.forEach(([, n], i) => {
-      offsets[i + 1] = offsets[i] + n
+  indexP ??= Promise.all([
+    loadSubjects(),
+    atlasFetch('cells.bin').then((r) => {
+      if (!r.ok) throw new Error('Cell index unavailable')
+      return r.arrayBuffer()
+    }),
+  ])
+    .then(([subjects, buf]) => {
+      downloaded += buf.byteLength
+      const offsets = new Uint32Array(subjects.length + 1)
+      subjects.forEach(([, n], i) => {
+        offsets[i + 1] = offsets[i] + n
+      })
+      if (buf.byteLength !== offsets[subjects.length] * 4) throw new Error('Invalid subject index length')
+      return { subjects, offsets, cells: new Uint32Array(buf), words: subjects.map(([s]) => s.split(/[\s-]+/)) }
     })
-    return { subjects, offsets, cells: new Uint32Array(buf), words: subjects.map(([s]) => s.split(/[\s-]+/)) }
-  })
+    .catch((error) => {
+      indexP = null
+      throw error
+    })
   return indexP
 }
 

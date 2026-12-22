@@ -25,3 +25,21 @@ jobs:
       - run: npx biome ci .
       - run: npm run check:i18n
       - run: npm run build
+      - run: npm ci --prefix cli
+      - run: npm run test:cli
+      - run: python3 -B -m unittest discover -s pipeline/translation
+      - run: python3 -B -m unittest discover -s pipeline/captions
+      - run: python3 -B -m unittest discover -s hf
+      - run: python3 -B -m unittest discover -s pipeline/training -p test_check_phrases.py
+
+  cli-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: cli/package-lock.json
+      - run: npm.cmd ci --prefix cli
+      - run: npm.cmd test --prefix cli

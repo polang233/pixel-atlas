@@ -1,0 +1,30 @@
+{"id":"zh-001","term":"弓","a":{"text":"已经搭上箭的弓","subjects":["bow and arrow"]},"b":{"text":"拉小提琴用的那根弓","subjects":["violin bow"]}}
+{"id":"zh-002","term":"键","a":{"text":"带字母键和空格键的电脑外设","subjects":["keyboard"]},"b":{"text":"立式琴上弹曲子用的黑白键","subjects":["upright piano"]}}
+{"id":"zh-003","term":"手柄","a":{"text":"双手握着按键打游戏的手柄","subjects":["game controller"]},"b":{"text":"井边水泵上往下压的手柄","subjects":["water pump handle"]}}
+{"id":"zh-004","term":"盘","a":{"text":"上菜前摆在桌上的空餐盘","subjects":["plate"]},"b":{"text":"装在台式机里存文件的机械硬盘","subjects":["hard drive"]}}
+{"id":"zh-005","term":"喇叭","a":{"text":"爵士乐队里按三个键吹的喇叭","subjects":["trumpet","flugelhorn"]},"b":{"text":"摆在电脑两边放歌的小喇叭","subjects":["computer speakers"]}}
+{"id":"zh-006","term":"卡带","a":{"text":"老随身听里能倒带听歌的卡带","subjects":["cassette tape"]},"b":{"text":"老游戏机上插着的卡带","subjects":["game cartridge"]}}
+{"id":"zh-007","term":"门","a":{"text":"足球场两头挂着网的门","subjects":["soccer goal"]},"b":{"text":"小地图上用漩涡表示的跨区传送门","subjects":["portal swirl marker"]}}
+{"id":"zh-008","term":"马","a":{"text":"草地上低头吃草的马","subjects":["horse"]},"b":{"text":"国际象棋里走日字的马","subjects":["chess knight"]}}
+{"id":"zh-009","term":"冠","a":{"text":"顶着红冠一早就打鸣的公鸡","subjects":["rooster"]},"b":{"text":"国王加冕戴的镶宝石金冠","subjects":["king's crown","crown"]}}
+{"id":"zh-010","term":"钟","a":{"text":"放床头早上响铃叫人起床的钟","subjects":["alarm clock","digital alarm clock"]},"b":{"text":"庙里挂着用木槌撞的大钟","subjects":["large hanging bell"]}}
+{"id":"zh-011","term":"包","a":{"text":"上学背着装课本的包","subjects":["school backpack"]},"b":{"text":"蒸笼里掰开有肉馅的包子","subjects":["steamed bun"]}}
+{"id":"zh-012","term":"伞","a":{"text":"下雨时手里撑的伞","subjects":["umbrella"]},"b":{"text":"跳下飞机后在头顶张开的伞","subjects":["parachute"]}}
+{"id":"zh-013","term":"牌","a":{"text":"手里摊开能看到红桃黑桃的牌","subjects":["fanned playing cards"]},"b":{"text":"红圆底中间一道白杠的路牌","subjects":["no entry sign"]}}
+{"id":"zh-014","term":"章","a":{"text":"蘸印泥盖在合同上的章","subjects":["seal stamp","rubber stamp"]},"b":{"text":"比赛完挂到脖子上的奖章","subjects":["medal on ribbon"]}}
+{"id":"zh-015","term":"杖","a":{"text":"老人走路撑地的手杖","subjects":["walking cane"]},"b":{"text":"法师念咒时举的长杖","subjects":["magic staff","wizard staff"]}}
+{"id":"zh-016","term":"线","a":{"text":"缝衣服用的那卷线","subjects":["spool of thread"]},"b":{"text":"手机接电脑传照片用的线","subjects":["usb cable"]}}
+{"id":"zh-017","term":"针","a":{"text":"织毛衣用的两根长针","subjects":["knitting needles"]},"b":{"text":"野外辨方向用的小圆盒，里面有根红针","subjects":["compass"]}}
+{"id":"zh-018","term":"杯","a":{"text":"餐桌上喝水用的空玻璃杯","subjects":["drinking glass"]},"b":{"text":"夺冠后举过头顶的双耳大杯","subjects":["two-handled trophy"]}}
+{"id":"zh-019","term":"枪","a":{"text":"古代士兵冲锋用的长杆尖头枪","subjects":["spear","lance"]},"b":{"text":"能装弹匣连发的突击步枪","subjects":["assault rifle"]}}
+{"id":"zh-020","term":"镜","a":{"text":"从包里拿出来补妆的小镜子","subjects":["hand mirror"]},"b":{"text":"架在三脚架上看月球坑的望远镜","subjects":["telescope"]}}
+{"id":"zh-021","term":"卡","a":{"text":"插在相机里存照片的小卡","subjects":["memory card"]},"b":{"text":"住酒店刷一下就能开门的卡","subjects":["keycard"]}}
+{"id":"zh-022","term":"网","a":{"text":"渔夫撒到水里捞鱼的网","subjects":["fishing net","throwing net"]},"b":{"text":"插上电给家里发无线网的路由器","subjects":["wireless router"]}}
+{"id":"zh-023","term":"桨","a":{"text":"在水里划木船的桨","subjects":["rowing oar"]},"b":{"text":"小飞机机头飞快打转的桨","subjects":["propeller"]}}
+{"id":"zh-024","term":"星星","a":{"text":"晴夜里抬头能看到的星星","subjects":["star"]},"b":{"text":"评分栏里还没点亮的星星","subjects":["empty star icon"]}}
+{"id":"zh-025","term":"钩","a":{"text":"钓鱼线上挂饵的小钩","subjects":["fishing hook"]},"b":{"text":"待办清单上表示已完成的钩","subjects":["check mark","checked checkbox"]}}
+{"id":"zh-026","term":"屏","a":{"text":"病床边拉开遮住视线的折叠屏风","subjects":["folding screen"]},"b":{"text":"后壳鼓出一大块的老电脑屏幕","subjects":["crt monitor"]}}
+{"id":"zh-027","term":"卷","a":{"text":"淋了糖霜的肉桂卷","subjects":["cinnamon roll"]},"b":{"text":"法师包里写着咒语的纸卷","subjects":["spell scroll"]}}
+{"id":"zh-028","term":"钻","a":{"text":"戒指中央嵌的那颗透明钻","subjects":["diamond"]},"b":{"text":"插电后用来在墙上打孔的钻","subjects":["power drill"]}}
+{"id":"zh-029","term":"扇","a":{"text":"展开后能扇风的纸折扇","subjects":["paper hand fan","folding hand fan"]},"b":{"text":"装在机箱里给电脑散热的小风扇","subjects":["cooling fan"]}}
+{"id":"zh-030","term":"符","a":{"text":"播放器里两个音符连在一起的图标","subjects":["double music note icon"]},"b":{"text":"折好揣身上辟邪的符纸","subjects":["talisman"]}}

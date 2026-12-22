@@ -35,6 +35,7 @@ echo "Uploading $SRC -> $DEST"
 rclone copy "$SRC" "$DEST" \
   --header-upload "Cache-Control: public, max-age=31536000, immutable" \
   --exclude ".DS_Store" \
+  --exclude "/cap-zh/**" \
   --checksum \
   --transfers 32 \
   --checkers 32 \

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="192" viewBox="0 0 288 192" shape-rendering="crispEdges">
+  <title>Pixel wave dashes on open water</title>
+  <!-- Pixel Atlas · atlas-sea: three-pixel wave dashes for the open water around the continents. -->
+  <g fill="#6fb4dc">
+    <path opacity=".3" d="M24 30h12v3H24zM36 27h9v3h-9zM156 18h9v3h-9zM165 15h12v3h-12zM177 18h6v3h-6zM93 87h12v3H93zM105 84h6v3h-6zM222 99h9v3h-9zM231 96h12v3h-12zM45 144h12v3H45zM57 141h9v3h-9zM66 144h6v3h-6zM168 162h12v3h-12zM180 159h6v3h-6z"/>
+    <path opacity=".16" d="M87 42h9v3h-9zM243 48h12v3h-12zM255 45h6v3h-6zM15 96h9v3h-9zM150 117h12v3h-12zM117 171h9v3h-9zM264 150h9v3h-9zM201 66h6v3h-6z"/>
+  </g>
+</svg>

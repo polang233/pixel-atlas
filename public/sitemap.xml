@@ -14,4 +14,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://pixelatlas.org/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pixelatlas.org/" />
   </url>
+  <url>
+    <loc>https://pixelatlas.org/explore/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pixelatlas.org/explore/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://pixelatlas.org/en/explore/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pixelatlas.org/explore/" />
+  </url>
+  <url>
+    <loc>https://pixelatlas.org/en/explore/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pixelatlas.org/explore/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://pixelatlas.org/en/explore/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pixelatlas.org/explore/" />
+  </url>
 </urlset>

@@ -6,10 +6,19 @@ import { applyMessages } from './src/i18n/dom.ts'
 import { LOCALES, type Locale } from './src/i18n/locales.ts'
 
 export default defineConfig({
+  build: { rollupOptions: { input: { site: resolve('index.html'), explore: resolve('explore/index.html') } } },
+  worker: { format: 'es' },
   plugins: [
     {
       name: 'locale-preview-paths',
       apply: 'serve',
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          const url = new URL(req.url ?? '/', 'http://localhost')
+          if (/^\/(en\/)?explore\/?$/.test(url.pathname)) req.url = `/explore/index.html${url.search}`
+          next()
+        })
+      },
       configurePreviewServer(server) {
         // Preview's SPA fallback would otherwise serve the Chinese entry at /en.
         server.middlewares.use((req, res, next) => {
@@ -27,6 +36,7 @@ export default defineConfig({
       async writeBundle(options) {
         const out = resolve(options.dir ?? 'dist')
         const source = await readFile(resolve(out, 'index.html'), 'utf8')
+        const explorer = await readFile(resolve(out, 'explore/index.html'), 'utf8')
         for (const locale of Object.keys(LOCALES) as Locale[]) {
           const { document } = parseHTML(source)
           const inline = [...document.querySelectorAll('[data-i18n], [data-i18n-html], [data-i18n-attr]')].map((el) => ({
@@ -52,6 +62,10 @@ export default defineConfig({
           const dir = resolve(out, `.${LOCALES[locale].path}`)
           await mkdir(dir, { recursive: true })
           await writeFile(resolve(dir, 'index.html'), document.toString())
+          const view = parseHTML(explorer).document
+          applyMessages(view, locale)
+          await mkdir(resolve(dir, 'explore'), { recursive: true })
+          await writeFile(resolve(dir, 'explore/index.html'), view.toString())
         }
       },
     },

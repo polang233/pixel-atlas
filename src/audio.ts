@@ -498,6 +498,21 @@ class Sound {
     this.noise(0.02, { f0: 3000, q: 1, vol: 0.12 })
     this.noise(0.18, { f0: 5000, type: 'highpass', vol: 0.025, at: 0.02 })
   }
+  private lastRegion = { id: -1, at: 0 }
+  /** a soft note for each land the pointer crosses, on a scale where any two neighbours agree */
+  region(id: number) {
+    const n = performance.now()
+    const quiet = id === this.lastRegion.id ? 1200 : 90
+    if (n - this.lastRegion.at < quiet) return
+    this.lastRegion = { id, at: n }
+    const step = [0, 2, 4, 7, 9][id % 5] + (id % 10 > 4 ? 12 : 0)
+    this.tone(523.25 * 2 ** (step / 12), 0.09, { type: 'triangle', vol: 0.022 })
+  }
+  /** the camera has landed: higher the closer it is */
+  arrive(level: number) {
+    const base = [392, 523, 659, 784][level] ?? 523
+    this.arp([base, base * 1.5], 0.05, { type: 'triangle', vol: 0.024, len: 0.14 })
+  }
   sparkle() {
     this.arp([1568, 2093], 0.035, { type: 'triangle', vol: 0.025 })
   }
@@ -614,13 +629,16 @@ class Sound {
     const T = () => ctx.currentTime
 
     switch (name) {
-      case 'space': {
+      case 'space':
+      case 'explore': {
+        // The search page stays open for longer and is often still, so its drone is about 12 dB lower.
+        const drone = name === 'explore' ? 0.25 : 1
         const lp = ctx.createBiquadFilter()
         lp.frequency.value = 520
         lp.connect(out)
-        osc('triangle', 110, 0.03, lp)
-        osc('triangle', 164.8, 0.022, lp).o.detune.value = 7
-        osc('sine', 55, 0.03, lp)
+        osc('triangle', 110, 0.03 * drone, lp)
+        osc('triangle', 164.8, 0.022 * drone, lp).o.detune.value = 7
+        osc('sine', 55, 0.03 * drone, lp)
         const lfo = osc('sine', 0.07, 180, lp.frequency as unknown as AudioNode)
         void lfo
         const wind = noiseLayer(false, 'bandpass', 500, 0, 0.9)

@@ -1,5 +1,6 @@
 import './styles/index.css'
 import gsap from 'gsap'
+import { cellInfo, loadMeta, spriteCanvas } from './atlas'
 import { sound } from './audio'
 import { createCart } from './chapters/cart'
 import { createCthulhu } from './chapters/cthulhu'
@@ -31,6 +32,8 @@ type Area = 'hero' | 'worlds' | 'workshop' | 'outro'
 if (new URLSearchParams(location.search).has('bare')) document.documentElement.classList.add('bare')
 
 async function boot() {
+  // Share the metadata request with the hero while the chapter sprites decode.
+  void loadMeta().catch(() => {})
   const names = ['depth', 'crt', 'workshop', 'dungeon', 'ocean', 'neon', 'cthulhu'] as const
   const strips = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await loadStrip(n)] as const))) as Record<(typeof names)[number], Sprite[]>
 
@@ -78,8 +81,11 @@ async function boot() {
     createNeon(section('neon'), strips.neon),
     createCthulhu(section('cthulhu'), strips.cthulhu),
   ]
-  const outro = createOutro(section('outro'), Object.values(strips).flat(), () => {
-    return goTo(0).then(() => hero.focusSearch?.())
+  const outro = createOutro(section('outro'), Object.values(strips).flat(), async (query) => {
+    if (busy) return
+    await goTo(0)
+    if (query !== undefined) hero.submitSearch(query)
+    hero.focusSearch?.()
   })
   const chapters: Chapter[] = [hero, ...worlds, workshop, outro]
   const areaOf = (c: Chapter): Area => (worlds.includes(c) ? 'worlds' : (c.id as Area))
@@ -382,7 +388,7 @@ async function boot() {
     (e) => {
       // let scrollable panels (workshop side, outro) scroll natively
       const t = e.target as HTMLElement
-      if (t.closest?.('[data-scroll]')) return
+      if (e.defaultPrevented || t.closest?.('[data-scroll]')) return
       e.preventDefault()
       const d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY
       input(Math.max(-220, Math.min(220, d)))
@@ -429,6 +435,7 @@ async function boot() {
   }
 
   window.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return
     const t = e.target as HTMLElement
     if (t instanceof HTMLInputElement && t.type !== 'checkbox') {
       if (e.key === 'Escape') t.blur()
@@ -443,6 +450,7 @@ async function boot() {
     }
     const area = areaOf(chapters[index])
     if (area === 'hero') return
+    if (area === 'outro' && t.closest('.outro-box') && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(e.key)) return
     if (['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && area === 'worlds' && !(t instanceof HTMLButtonElement))) {
       e.preventDefault()
       keyStep(1)
@@ -484,6 +492,16 @@ async function boot() {
   updateHud()
   reveal(chapters[start].el)
   document.body.classList.add('is-ready')
+  // The hero restores its own search and selection together. Only hydrate a direct workshop link here.
+  if (startLayer !== 'bench') return
+  const params = new URLSearchParams(location.search)
+  const cell = Number(params.get('cell'))
+  if (/^\d+$/.test(params.get('cell') ?? '') && Number.isSafeInteger(cell) && cell < (await loadMeta()).side ** 2) {
+    const info = await cellInfo(cell)
+    if (!info || chapters[index] !== chapters[start]) return
+    const image = await spriteCanvas(cell)
+    if (image && chapters[index] === chapters[start]) workshop.load(image, info.caption)
+  }
 }
 
 boot().catch((err) => {

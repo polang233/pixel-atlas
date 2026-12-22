@@ -33,21 +33,22 @@ for await (const path of tsFiles('src')) {
   })
 }
 
-const { document } = parseHTML(await readFile('index.html', 'utf8'))
-for (const el of document.querySelectorAll('*')) {
-  if (el.localName === 'script' || el.localName === 'style') continue
-  const tag = `<${el.localName}${el.className ? `.${String(el.className).trim().split(/\s+/).join('.')}` : ''}>`
-  const ownText = [...el.childNodes]
-    .filter((node) => node.nodeType === 3)
-    .map((node) => node.textContent)
-    .join('')
-  if (CJK.test(ownText) && !el.closest('[data-i18n-html]') && !el.hasAttribute('data-i18n')) report('index.html', `${tag} needs data-i18n or data-i18n-html.`)
-  const bound = new Set((el.getAttribute('data-i18n-attr') ?? '').split(';').map((pair) => pair.split(':')[0].trim()))
-  for (const attr of TRANSLATED_ATTRS) {
-    if (CJK.test(el.getAttribute(attr) ?? '') && !bound.has(attr)) report('index.html', `${tag} needs data-i18n-attr="${attr}:key".`)
+for (const filename of ['index.html', 'explore/index.html']) {
+  const { document } = parseHTML(await readFile(filename, 'utf8'))
+  for (const el of document.querySelectorAll('*')) {
+    if (el.localName === 'script' || el.localName === 'style') continue
+    const tag = `<${el.localName}${el.className ? `.${String(el.className).trim().split(/\s+/).join('.')}` : ''}>`
+    const ownText = [...el.childNodes]
+      .filter((node) => node.nodeType === 3)
+      .map((node) => node.textContent)
+      .join('')
+    if (CJK.test(ownText) && !el.closest('[data-i18n-html]') && !el.hasAttribute('data-i18n')) report(filename, `${tag} needs data-i18n or data-i18n-html.`)
+    const bound = new Set((el.getAttribute('data-i18n-attr') ?? '').split(';').map((pair) => pair.split(':')[0].trim()))
+    for (const attr of TRANSLATED_ATTRS) {
+      if (CJK.test(el.getAttribute(attr) ?? '') && !bound.has(attr)) report(filename, `${tag} needs data-i18n-attr="${attr}:key".`)
+    }
   }
 }
-
 let key = ''
 const english = (await readFile('src/i18n/messages/en.ts', 'utf8')).split('\n')
 english.forEach((line, i) => {

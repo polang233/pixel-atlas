@@ -1,4 +1,15 @@
+@import './atlas-sea.css';
+
 /* ===== hero as a world map: the title plate, legend, breadcrumb, place names ===== */
+.explore-link {
+  color: #8be7d8;
+  align-self: flex-start;
+  font-size: 14px;
+  text-decoration: none;
+}
+.explore-link:hover {
+  color: var(--gold);
+}
 .hero-panel {
   left: 20px;
   top: 68px;
@@ -173,5 +184,407 @@ html.bare .hero-labels {
   }
   .hero-labels small {
     display: none;
+  }
+}
+
+/* Shared controls and the embedded, canvas-only landscape. */
+.ch-hero {
+  --sea: #13547a;
+  --deep: #0b0f26;
+  --coast: #94e6ef;
+  --map-top: 62px;
+  --map-right: 70px;
+  --map-bottom: 50px;
+  --map-left: 436px;
+}
+/* Difference blending turns the light coast into noise behind the type. */
+body:has(.ch-hero.is-active.is-continent) :is(.topbar, .hud-bottom) {
+  color: var(--paper);
+  mix-blend-mode: normal;
+}
+body:has(.ch-hero.is-active.is-continent) .topbar :is(.topnav, .lang-switch, .gh-link, .snd-btn) {
+  background: #0b0f26;
+}
+@media (max-width: 420px) {
+  body:has(.ch-hero.is-active.is-continent) :is(.topbar, .topbar-tools) {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  body:has(.ch-hero.is-active.is-continent) .topnav {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  body:has(.ch-hero.is-active.is-continent) .topnav button {
+    padding-inline: 2px;
+    white-space: nowrap;
+  }
+}
+.ch-hero .hero-panel {
+  z-index: 4;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.hero-panel > * {
+  flex-shrink: 0;
+}
+.ch-hero .hero-panel .hero-intro,
+.ch-hero .hero-panel .hero-status,
+.ch-hero .hero-panel .hero-crumb,
+.ch-hero .hero-card .meta,
+.ch-hero .hero-original p {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ch-hero .hero-panel .eyebrow {
+  font-size: 12px;
+}
+.hero-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: 14px;
+  background: #080d1c;
+}
+.hero-switch button {
+  color: var(--coast);
+  background: transparent;
+  border: 2px solid #334864;
+  padding: 8px 2px;
+  cursor: pointer;
+  line-height: 1.25;
+}
+.hero-switch button[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--sea);
+  border-color: var(--paper);
+  box-shadow:
+    inset 0 0 0 2px var(--deep),
+    inset 0 -5px 0 var(--paper);
+}
+html[lang='en'] .hero-switch {
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+.hero-switch button:hover {
+  border-color: var(--coast);
+  color: white;
+}
+.hero-switch span + span,
+.hero-drawer,
+.ch-hero:not(.is-continent) [data-act='planet'],
+.ch-hero.is-continent :is(.hero-gl, .hero-flat, .hero-labels, .hero-reticle, .hero-hover, .hero-loupe, .hero-gather, .hero-lod, .hero-hint),
+.ch-hero.is-continent :is(.hero-legend, .hero-crumb, [data-gather], [data-q^='#']),
+.ch-hero.is-flat :is(.hero-legend, .hero-crumb),
+.ch-hero .hero-notice[hidden],
+.ch-hero .hero-notice button[hidden] {
+  display: none;
+}
+.hero-flat,
+.hero-world,
+.hero-world canvas {
+  position: absolute;
+  inset: 0;
+}
+.hero-world {
+  overflow: hidden;
+  isolation: isolate;
+}
+/* The sea fills the page. Names stay clear of the panels, and world.ts centres the map on this box. */
+.hero-regions {
+  position: absolute;
+  inset: var(--map-top) var(--map-right) var(--map-bottom) var(--map-left);
+}
+.hero-flat,
+.hero-world canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.hero-flat,
+.hero-regions {
+  pointer-events: none;
+}
+.hero-world canvas {
+  touch-action: none;
+  cursor: grab;
+}
+.hero-gl:focus-visible,
+.hero-world canvas:focus-visible {
+  outline-offset: -3px;
+}
+.hero-world canvas:active {
+  cursor: grabbing !important;
+}
+.ch-hero .hero-notice {
+  position: absolute;
+  z-index: 3;
+  top: 64px;
+  right: 76px;
+  max-width: calc(100% - 516px);
+  padding: 8px 12px;
+  border: 2px solid var(--coast);
+  color: var(--paper);
+  background: var(--deep);
+  font-size: 13px;
+}
+.ch-hero:not(.is-continent) .hero-notice {
+  top: 146px;
+  pointer-events: none;
+}
+.hero-notice button {
+  margin-left: 8px;
+}
+.ch-hero .hero-card {
+  max-height: calc(100% - 150px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  background: var(--deep);
+}
+.hero-card > * {
+  flex-shrink: 0;
+}
+.hero-card .card-x {
+  color: var(--paper);
+  background: var(--deep);
+  width: 32px;
+  height: 32px;
+}
+.hero-original {
+  width: 100%;
+  font-size: 13px;
+}
+.hero-original summary {
+  cursor: pointer;
+  color: var(--coast);
+}
+.hero-original p {
+  padding-top: 6px;
+}
+.ch-hero .hero-tray {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.ch-hero .tray-item {
+  min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ch-hero.is-continent .hero-world,
+  .ch-hero:not(.is-continent, .is-flat) .hero-gl,
+  .ch-hero:not(.is-continent) .hero-flat {
+    animation: hero-arrive 230ms ease-out;
+  }
+}
+@keyframes hero-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@media (min-width: 821px) and (max-width: 1100px) {
+  .ch-hero .hero-panel {
+    width: 344px;
+  }
+  html[lang='en'] .hero-switch {
+    font-size: 12px;
+  }
+  .ch-hero {
+    --map-left: 376px;
+  }
+  .ch-hero .hero-card {
+    width: 214px;
+    padding: 12px;
+    gap: 8px;
+  }
+  .ch-hero.is-continent .hero-card {
+    left: 32px;
+    top: auto;
+    bottom: 34px;
+    translate: none;
+    width: 320px;
+    max-height: max(40%, calc(100% - 238px));
+  }
+  .ch-hero.is-continent .hero-card canvas {
+    width: 96px;
+  }
+}
+@media (min-width: 821px) and (max-height: 520px) {
+  .ch-hero .hero-hint {
+    display: none;
+  }
+  .ch-hero .hero-panel > :is(.hero-lock, .eyebrow, .hero-sub, .hero-intro, .hero-suggest) {
+    display: none;
+  }
+  .ch-hero .hero-panel {
+    padding-block: 10px;
+    gap: 8px;
+  }
+  .ch-hero .hero-panel > .explore-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
+@media (max-width: 820px) {
+  .ch-hero {
+    --drawer-bottom: max(12px, env(safe-area-inset-bottom));
+    --map-top: 104px;
+    --map-right: 8px;
+    --map-bottom: calc(var(--drawer-bottom) + 84px);
+    --map-left: 8px;
+  }
+  .ch-hero .hero-panel,
+  .ch-hero.is-exploring .hero-panel,
+  .ch-hero.is-deep .hero-panel {
+    top: auto;
+    bottom: var(--drawer-bottom);
+    left: 10px;
+    width: calc(100% - 20px);
+    max-height: min(60%, calc(100% - var(--drawer-bottom) - 106px));
+    padding: 8px;
+    gap: 8px;
+  }
+  .hero-switch {
+    position: fixed;
+    top: 54px;
+    right: 10px;
+    width: min(178px, calc(100% - 168px));
+    font-size: 13px;
+  }
+  html[lang='en'] .hero-switch {
+    grid-template-columns: 2fr 3fr;
+  }
+  .hero-switch span:first-child,
+  .ch-hero:not(.drawer-open) .hero-panel > :not(.hero-switch, .hero-drawer, .hero-search) {
+    display: none;
+  }
+  .hero-switch span + span {
+    display: inline;
+  }
+  .ch-hero :is(.hero-switch, .hero-zoom, .hero-panel, .hero-card) button,
+  .ch-hero .hero-search input,
+  .ch-hero .hero-original summary {
+    min-height: 44px;
+  }
+  .ch-hero :is(.hero-zoom, .hero-panel, .hero-card) button {
+    min-width: 44px;
+  }
+  .ch-hero .hero-tray {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  }
+  .ch-hero .hero-legend,
+  .ch-hero.is-exploring .hero-legend {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ch-hero .hero-legend button {
+    overflow-wrap: anywhere;
+  }
+  .ch-hero .hero-legend i {
+    margin-left: 2px;
+  }
+  .ch-hero .explore-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* Reuse the localized link and leave the card's bottom clearance unchanged. */
+  @media (min-width: 540px), (min-height: 521px) {
+    .ch-hero:not(.drawer-open):has(.hero-card[hidden]) .hero-panel > .explore-link {
+      display: flex;
+      align-self: center;
+      justify-content: center;
+      color: var(--gold);
+    }
+  }
+  @media (min-width: 540px) {
+    .ch-hero:not(.drawer-open) .explore-link {
+      position: fixed;
+      top: 54px;
+      left: 158px;
+      right: 196px;
+    }
+  }
+  @media (max-width: 539px) and (min-height: 521px) {
+    /* The camera resizes only on window resize. Keep its bounds stable across drawer and card toggles. */
+    .ch-hero {
+      --map-bottom: calc(var(--drawer-bottom) + 136px);
+    }
+  }
+  .ch-hero .hero-drawer {
+    display: block;
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 44px;
+    height: 54px;
+    font-size: 19px;
+    cursor: pointer;
+    background: var(--sea);
+    border: 2px solid var(--paper);
+  }
+  .ch-hero .hero-search {
+    order: -2;
+    margin-right: 52px;
+    padding: 2px 3px 2px 8px;
+    gap: 5px;
+    min-height: 48px;
+    box-shadow: none;
+  }
+  .ch-hero .hero-status,
+  .ch-hero .hero-tray,
+  .ch-hero .hero-step {
+    order: -1;
+  }
+  .ch-hero .hero-panel > :is(.hero-lock, .eyebrow, .hero-sub) {
+    display: none;
+  }
+  /* Keep all three targets outside the map, even with the drawer open. */
+  .ch-hero .hero-zoom {
+    flex-direction: row;
+    left: 10px;
+    right: auto;
+    top: 54px;
+    bottom: auto;
+  }
+  .ch-hero.drawer-open .hero-panel {
+    z-index: 5;
+  }
+  .ch-hero .hero-lod,
+  .ch-hero .hero-hint {
+    display: none;
+  }
+  .ch-hero .hero-card {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: max(94px, calc(env(safe-area-inset-bottom) + 82px));
+    translate: none;
+    max-height: calc(100% - var(--drawer-bottom) - 190px);
+    width: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+  }
+  .ch-hero .hero-card canvas {
+    width: 64px;
+    height: 64px;
+  }
+  .ch-hero .hero-card .cap {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    padding-right: 38px;
+    overflow-wrap: anywhere;
+  }
+  .ch-hero .hero-card .meta {
+    width: 100%;
+  }
+  .ch-hero.drawer-open .hero-card {
+    visibility: hidden;
+  }
+  .ch-hero .hero-notice {
+    top: 104px;
+    right: 10px;
+    max-width: calc(100% - 20px);
   }
 }

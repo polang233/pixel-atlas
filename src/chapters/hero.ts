@@ -16,6 +16,7 @@ import {
   bytesDownloaded,
   type CellInfo,
   cellInfo,
+  displayCaption,
   type LevelMeta,
   loadIndex,
   loadMeta,
@@ -28,9 +29,13 @@ import {
 import { sound } from '../audio'
 import { escapeHtml, formatCount, formatInt, getLocale, onLocaleChange, t } from '../i18n'
 import { zhLabel } from '../search-zh'
+import type { SearchHit } from '../semantic/engine/search'
+import { thumbnail } from '../semantic/thumbnails'
+import { ownTouches } from '../touch'
 import type { Chapter } from '../types'
 import { reducedMotion } from '../types'
 import { zip } from '../zip'
+import { cameraOf, createLandscape, initialView, saveSession } from './hero-world'
 
 export interface HeroHooks {
   toWorkshop(sprite: HTMLCanvasElement, info: CellInfo): void
@@ -448,8 +453,8 @@ const MAX_INFLIGHT = 6
 
 /** one streamed level: a texture array of tile slots + its page table */
 class TileLevel {
-  arr: WebGLTexture
-  pt: WebGLTexture
+  arr: WebGLTexture | null = null
+  pt: WebGLTexture | null = null
   owner: Int32Array
   used: Float64Array
   slotOf: Int16Array
@@ -458,20 +463,26 @@ class TileLevel {
   missing = new Set<number>()
   dirty = false
   loaded = 0
-  private gl: WebGL2RenderingContext
+  private gl: WebGL2RenderingContext | null
+  private images = new Map<number, HTMLCanvasElement>()
   level: 1 | 2
   m: LevelMeta
   slots: number
   private side: number
   private R: number
 
-  constructor(gl: WebGL2RenderingContext, level: 1 | 2, m: LevelMeta, slots: number, side: number, R: number) {
+  constructor(gl: WebGL2RenderingContext | null, level: 1 | 2, m: LevelMeta, slots: number, side: number, R: number) {
     this.gl = gl
     this.level = level
     this.m = m
     this.slots = slots
     this.side = side
     this.R = R
+    this.owner = new Int32Array(slots).fill(-1)
+    this.used = new Float64Array(slots)
+    this.slotOf = new Int16Array(m.tiles * m.tiles).fill(-1)
+    this.ptData = new Uint8Array(m.tiles * m.tiles)
+    if (!gl) return
     const size = m.cells * m.px
     this.arr = gl.createTexture()!
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.arr)
@@ -482,14 +493,10 @@ class TileLevel {
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     this.pt = gl.createTexture()!
     gl.bindTexture(gl.TEXTURE_2D, this.pt)
-    this.ptData = new Uint8Array(m.tiles * m.tiles)
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8UI, m.tiles, m.tiles, 0, gl.RED_INTEGER, gl.UNSIGNED_BYTE, this.ptData)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-    this.owner = new Int32Array(slots).fill(-1)
-    this.used = new Float64Array(slots)
-    this.slotOf = new Int16Array(m.tiles * m.tiles).fill(-1)
   }
 
   /** tiles that intersect the disc at all (corners of the square are empty) */
@@ -557,23 +564,41 @@ class TileLevel {
       }
     }
     if (slot < 0) return
-    const gl = this.gl
     const prev = this.owner[slot]
     if (prev >= 0) {
       this.slotOf[prev] = -1
-      this.ptData[prev] = 0
+      if (this.gl) this.ptData[prev] = 0
     } else this.loaded++
-    gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.arr)
-    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, slot, bm.width, bm.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, bm)
     this.owner[slot] = i
     this.slotOf[i] = slot
     this.used[slot] = performance.now()
+    const gl = this.gl
+    if (!gl) {
+      const image = this.images.get(slot) ?? document.createElement('canvas')
+      image.width = image.height = bm.width
+      image.getContext('2d')!.drawImage(bm, 0, 0)
+      this.images.set(slot, image)
+      return
+    }
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.arr)
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, slot, bm.width, bm.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, bm)
     this.ptData[i] = slot + 1
     this.dirty = true
   }
 
+  draw(ctx: CanvasRenderingContext2D) {
+    const { cells, tiles } = this.m
+    for (const [slot, image] of this.images) {
+      const i = this.owner[slot]
+      const x = (i % tiles) * cells
+      const y = Math.floor(i / tiles) * cells
+      ctx.clearRect(x, y, cells, cells)
+      ctx.drawImage(image, x, y, cells, cells)
+    }
+  }
+
   flush() {
-    if (!this.dirty) return
+    if (!this.dirty || !this.gl) return
     const gl = this.gl
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.arr)
     gl.generateMipmap(gl.TEXTURE_2D_ARRAY)
@@ -584,10 +609,50 @@ class TileLevel {
   }
 }
 
-export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Chapter> {
-  const meta: AtlasMeta = await loadMeta()
-  const ovBlob = await atlasFetch('overview.png').then((r) => r.blob())
-  const ovBm = await createImageBitmap(ovBlob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
+type Hero = Chapter & { submitSearch(query: string): void }
+
+// Keep chapter navigation and the independent search tool reachable if the atlas CDN is down.
+function unavailableHero(el: HTMLElement): Hero {
+  const panel = el.querySelector<HTMLElement>('.hero-panel')!
+  const link = panel.querySelector<HTMLAnchorElement>('.explore-link')!
+  const message = document.createElement('p')
+  const retry = document.createElement('button')
+  retry.className = 'chip'
+  retry.onclick = () => location.reload()
+  panel.replaceChildren(message, retry, link)
+  el.classList.add('drawer-open')
+  el.querySelector<HTMLElement>('.hero-zoom')!.style.display = 'none'
+  el.querySelector<HTMLElement>('.hero-lod')!.style.display = 'none'
+  const params = new URLSearchParams(location.search)
+  const update = () => {
+    message.textContent = t('hero.atlasError')
+    retry.textContent = t('hero.retry')
+    const search = new URLSearchParams()
+    for (const key of ['q', 'cell']) if (params.has(key)) search.set(key, params.get(key)!)
+    link.href = t('outro.guide.explorePath') + (search.size ? '?' + search : '')
+  }
+  update()
+  onLocaleChange(update)
+  return {
+    id: 'hero',
+    num: '00',
+    title: () => t('nav.atlas'),
+    color: '#07060c',
+    transition: 'dither',
+    el,
+    submitSearch(query) {
+      params.set('q', query)
+      params.delete('cell')
+      update()
+    },
+    focusSearch: () => link.focus(),
+  }
+}
+
+export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Hero> {
+  const loaded = await loadMeta().catch(() => null)
+  if (!loaded) return unavailableHero(el)
+  const meta: AtlasMeta = loaded
   const SIDE = meta.side
   const R = Math.sqrt(meta.count / Math.PI)
   const D = SIDE / 2
@@ -595,8 +660,28 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   const ovCanvas = document.createElement('canvas')
   ovCanvas.width = ovCanvas.height = SIDE
   const octx = ovCanvas.getContext('2d', { willReadFrequently: true })!
-  octx.drawImage(ovBm, 0, 0)
-  const overview: Overview = { side: SIDE, px: octx.getImageData(0, 0, SIDE, SIDE).data }
+  const overview: Overview = { side: SIDE, px: new Uint8ClampedArray() }
+  let overviewReady: Promise<void> | undefined
+  async function loadOverview() {
+    const response = await atlasFetch('overview.png')
+    if (!response.ok) throw new Error('Planet overview unavailable')
+    const bitmap = await createImageBitmap(await response.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
+    octx.drawImage(bitmap, 0, 0)
+    bitmap.close()
+    overview.px = octx.getImageData(0, 0, SIDE, SIDE).data
+    landInfo = sampleLands()
+    landText.forEach((update) => {
+      update()
+    })
+    if (gpu) {
+      const { gl, ovTex } = gpu
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D, ovTex)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ovCanvas)
+      gl.generateMipmap(gl.TEXTURE_2D)
+    }
+    landscape.overviewLoaded(true)
+  }
 
   const $ = <T extends HTMLElement>(s: string) => el.querySelector<T>(s)!
   const canvas = $<HTMLCanvasElement>('.hero-gl')
@@ -604,6 +689,37 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   const hoverBox = $('.hero-hover')
   const tip = $('.hero-tip')
   const input = $<HTMLInputElement>('.hero-search input')
+  const explore = $<HTMLAnchorElement>('.explore-link')
+  const initial = initialView(SIDE)
+  let continent = initial.continent
+  let active = false
+  let started = false
+  let selected = -1
+  const landscape = createLandscape(
+    el,
+    (cell) => flyToCell(cell),
+    (term) => {
+      input.value = term
+      drawer(true)
+      void runSearch()
+    },
+  )
+  const syncExplore = () => {
+    const params = new URLSearchParams()
+    if (input.value.trim()) params.set('q', input.value.trim())
+    if (selected >= 0) params.set('cell', String(selected))
+    explore.href = t('outro.guide.explorePath') + (params.size ? '?' + params : '')
+    if (!active || !started || document.documentElement.classList.contains('bare')) return
+    const url = new URL(location.href)
+    url.searchParams.set('v', continent ? 'continent' : 'planet')
+    for (const key of ['q', 'cell']) {
+      if (params.has(key)) url.searchParams.set(key, params.get(key)!)
+      else url.searchParams.delete(key)
+    }
+    url.hash = 'hero'
+    if (url.href !== location.href) history.replaceState(history.state, '', url)
+  }
+  explore.addEventListener('click', syncExplore)
   const form = $<HTMLFormElement>('.hero-search')
   const status = $('.hero-status')
   const subjectsEl = $('.hero-subjects')
@@ -614,6 +730,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   const card = $('.hero-card')
   const cardCanvas = card.querySelector('canvas')!
   const cardCap = card.querySelector<HTMLElement>('.cap')!
+  const original = $<HTMLDetailsElement>('.hero-original')
   const cardMeta = card.querySelector<HTMLElement>('.meta')!
   const lodButtons = [...el.querySelectorAll<HTMLButtonElement>('.hero-lod [data-lod]')]
   const viewButton = $<HTMLButtonElement>('[data-zoom="view"]')
@@ -649,70 +766,79 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   let lensHits: Set<number> | null = null
   let lensHitsVersion = 0
 
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
-  if (!gl) throw new Error(t('hero.webgl'))
-
-  // ---- GL setup ---------------------------------------------------------------
-  const prog = compile(gl, VERT, FRAG)
-  const hitProg = compile(gl, HIT_VERT, HIT_FRAG)
-  const vaoMain = gl.createVertexArray()!
-  gl.bindVertexArray(vaoMain)
-  const tri = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, tri)
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-  const pLoc = gl.getAttribLocation(prog, 'p')
-  gl.enableVertexAttribArray(pLoc)
-  gl.vertexAttribPointer(pLoc, 2, gl.FLOAT, false, 0, 0)
-
-  const vaoHit = gl.createVertexArray()!
-  gl.bindVertexArray(vaoHit)
-  const quad = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, quad)
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW)
-  const cLoc = gl.getAttribLocation(hitProg, 'aCorner')
-  gl.enableVertexAttribArray(cLoc)
-  gl.vertexAttribPointer(cLoc, 2, gl.FLOAT, false, 0, 0)
-  const hitBuf = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, hitBuf)
-  const hLoc = gl.getAttribLocation(hitProg, 'aCell')
-  gl.enableVertexAttribArray(hLoc)
-  gl.vertexAttribPointer(hLoc, 2, gl.FLOAT, false, 0, 0)
-  gl.vertexAttribDivisor(hLoc, 1)
-  gl.bindVertexArray(null)
   let hitCount = 0
+  let gpu: ReturnType<typeof setupGPU> | undefined
+  let flat: CanvasRenderingContext2D | undefined
+  let L1: TileLevel
+  let L2: TileLevel
 
-  const ovTex = gl.createTexture()!
-  gl.activeTexture(gl.TEXTURE0)
-  gl.bindTexture(gl.TEXTURE_2D, ovTex)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ovBm)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-  gl.generateMipmap(gl.TEXTURE_2D)
-  ovBm.close()
+  function setupGPU() {
+    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
+    if (!gl) throw new Error(t('hero.webgl'))
 
-  const L1 = new TileLevel(gl, 1, meta.l1, 56, SIDE, R)
-  const L2 = new TileLevel(gl, 2, meta.l2, 64, SIDE, R)
+    // ---- GL setup ---------------------------------------------------------------
+    const prog = compile(gl, VERT, FRAG)
+    const hitProg = compile(gl, HIT_VERT, HIT_FRAG)
+    const vaoMain = gl.createVertexArray()!
+    gl.bindVertexArray(vaoMain)
+    const tri = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, tri)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    const pLoc = gl.getAttribLocation(prog, 'p')
+    gl.enableVertexAttribArray(pLoc)
+    gl.vertexAttribPointer(pLoc, 2, gl.FLOAT, false, 0, 0)
 
-  gl.useProgram(prog)
-  const U = (n: string) => gl.getUniformLocation(prog, n)
-  gl.uniform1i(U('uOv'), 0)
-  gl.uniform1i(U('uA1'), 1)
-  gl.uniform1i(U('uA2'), 2)
-  gl.uniform1i(U('uP1'), 3)
-  gl.uniform1i(U('uP2'), 4)
-  gl.uniform1f(U('uSide'), SIDE)
-  gl.uniform1f(U('uR'), R)
-  gl.uniform2f(U('uN'), meta.l1.tiles, meta.l2.tiles)
-  const u = Object.fromEntries(
-    ['uRes', 'uW', 'uZoom', 'uAngle', 'uTime', 'uDim', 'uM1', 'uM2', 'uGrid', 'uCellGrid', 'uShade', 'uStyle', 'uBlock', 'uMap', 'uRc'].map((n) => [n, U(n)]),
-  )
-  gl.useProgram(hitProg)
-  const H = (n: string) => gl.getUniformLocation(hitProg, n)
-  const hu = Object.fromEntries(['uRes', 'uW', 'uZoom', 'uAngle', 'uTime', 'uMap', 'uRc'].map((n) => [n, H(n)]))
-  gl.uniform1f(H('uR'), R)
-  gl.uniform1f(H('uSide'), SIDE)
+    const vaoHit = gl.createVertexArray()!
+    gl.bindVertexArray(vaoHit)
+    const quad = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW)
+    const cLoc = gl.getAttribLocation(hitProg, 'aCorner')
+    gl.enableVertexAttribArray(cLoc)
+    gl.vertexAttribPointer(cLoc, 2, gl.FLOAT, false, 0, 0)
+    const hitBuf = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, hitBuf)
+    const hLoc = gl.getAttribLocation(hitProg, 'aCell')
+    gl.enableVertexAttribArray(hLoc)
+    gl.vertexAttribPointer(hLoc, 2, gl.FLOAT, false, 0, 0)
+    gl.vertexAttribDivisor(hLoc, 1)
+    gl.bindVertexArray(null)
+
+    const ovTex = gl.createTexture()!
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, ovTex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ovCanvas)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.generateMipmap(gl.TEXTURE_2D)
+
+    gl.useProgram(prog)
+    const U = (n: string) => gl.getUniformLocation(prog, n)
+    gl.uniform1i(U('uOv'), 0)
+    gl.uniform1i(U('uA1'), 1)
+    gl.uniform1i(U('uA2'), 2)
+    gl.uniform1i(U('uP1'), 3)
+    gl.uniform1i(U('uP2'), 4)
+    gl.uniform1f(U('uSide'), SIDE)
+    gl.uniform1f(U('uR'), R)
+    gl.uniform2f(U('uN'), meta.l1.tiles, meta.l2.tiles)
+    const u = Object.fromEntries(
+      ['uRes', 'uW', 'uZoom', 'uAngle', 'uTime', 'uDim', 'uM1', 'uM2', 'uGrid', 'uCellGrid', 'uShade', 'uStyle', 'uBlock', 'uMap', 'uRc'].map((n) => [n, U(n)]),
+    )
+    gl.useProgram(hitProg)
+    const H = (n: string) => gl.getUniformLocation(hitProg, n)
+    const hu = Object.fromEntries(['uRes', 'uW', 'uZoom', 'uAngle', 'uTime', 'uMap', 'uRc'].map((n) => [n, H(n)]))
+    gl.uniform1f(H('uR'), R)
+    gl.uniform1f(H('uSide'), SIDE)
+    for (const pr of [prog, hitProg]) {
+      gl.useProgram(pr)
+      gl.uniform4fv(gl.getUniformLocation(pr, 'uSec'), secData)
+      gl.uniform1f(gl.getUniformLocation(pr, 'uRc'), RC)
+    }
+    return { gl, prog, hitProg, vaoMain, vaoHit, hitBuf, ovTex, u, hu }
+  }
 
   // ---- the world map: the same disc, cut along its hue borders and pushed apart ------------
   // angles are measured on the disc (y down); the cuts sit where the dominant hue changes
@@ -736,15 +862,41 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   LANDS.slice(1).forEach((l, i) => {
     secData.set([l.mid, l.half, l.ox, l.oy], i * 4)
   })
-  for (const pr of [prog, hitProg]) {
-    gl.useProgram(pr)
-    gl.uniform4fv(gl.getUniformLocation(pr, 'uSec'), secData)
-    gl.uniform1f(gl.getUniformLocation(pr, 'uRc'), RC)
-  }
   /** how far the continents are pushed apart right now: 0 planet, 1 map */
   let mapE = 0
   let homed = false
-  const MAP_ON = RING.style === 0
+  let MAP_ON = RING.style === 0
+  function useFlatPlanet() {
+    if (flat) return
+    gpu = undefined
+    MAP_ON = false
+    const layer = document.createElement('canvas')
+    layer.className = 'hero-flat'
+    canvas.before(layer)
+    flat = layer.getContext('2d')!
+    canvas.style.opacity = '0'
+    L1 = new TileLevel(null, 1, meta.l1, 32, SIDE, R)
+    L2 = new TileLevel(null, 2, meta.l2, 36, SIDE, R)
+    legendEl.hidden = labelsEl.hidden = true
+    el.classList.add('is-flat')
+    homed = false
+    landscape.setFlat()
+  }
+  function initPlanet() {
+    overviewReady ??= loadOverview().catch(() => {
+      overviewReady = undefined
+      landscape.overviewLoaded(false)
+    })
+    if (gpu || flat) return
+    try {
+      gpu = setupGPU()
+      L1 = new TileLevel(gpu.gl, 1, meta.l1, 56, SIDE, R)
+      L2 = new TileLevel(gpu.gl, 2, meta.l2, 64, SIDE, R)
+      canvas.addEventListener('webglcontextlost', useFlatPlanet, { once: true })
+    } catch {
+      useFlatPlanet()
+    }
+  }
   const wobA = (r: number) => 0.075 * Math.sin(r * 0.027) + 0.04 * Math.sin(r * 0.011 + 2.0)
   const wobR = (a: number) => R * (0.045 * Math.sin(a * 5.0) + 0.022 * Math.sin(a * 11.0 + 1.0) + 0.012 * Math.sin(a * 23.0))
   // mirrors pieceDist() in the shader
@@ -795,7 +947,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   const cam = { x: D, y: D, z: 1, a: MAP_ON ? 0 : 0.9 }
   let tgtZ = 1
   let anchor: { sx: number; sy: number; wx: number; wy: number } | null = null
-  let flight: { t0: number; dur: number; f: (t: number) => [number, number, number]; a0: number; done?: () => void } | null = null
+  let flight: { t0: number; dur: number; f: (t: number) => [number, number, number]; a0: number } | null = null
   const vel = { x: 0, y: 0, a: 0 }
   let W = 1
   let Hh = 1
@@ -866,7 +1018,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   }
 
   /** van Wijk & Nuij smooth zoom-and-pan */
-  function flyTo(wx: number, wy: number, z1: number, done?: () => void, raw = false) {
+  function flyTo(wx: number, wy: number, z1: number, raw = false) {
     closeGather()
     z1 = Math.min(zMax(), Math.max(zMin(), z1))
     // callers pass disc cells; the camera lives on the map as it will be laid out at the target zoom
@@ -878,7 +1030,6 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
       cam.y = wy
       cam.z = tgtZ = z1
       cam.a = Math.round(cam.a / (2 * Math.PI)) * 2 * Math.PI
-      done?.()
       return
     }
     const rho = 1.42
@@ -909,7 +1060,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
       }
     }
     const dur = Math.min(2600, Math.max(650, Math.abs(S) * 520))
-    flight = { t0: performance.now(), dur, f, a0: cam.a, done }
+    flight = { t0: performance.now(), dur, f, a0: cam.a }
     sound.whoosh(dur / 1000, z1 > cam.z)
   }
 
@@ -918,31 +1069,35 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   const crumb = $('.hero-crumb')
   const legendEl = $('.hero-legend')
   const labelsEl = $('.hero-labels')
+  const lodEl = $('.hero-lod')
   /** where each land's name sits, in disc cells, and a representative colour sampled from the overview */
-  const landInfo = LANDS.map((l) => {
-    const cx = l.k ? D + Math.cos(l.mid) * R * 0.82 : D
-    const cy = l.k ? D + Math.sin(l.mid) * R * 0.82 : D
-    let r = 0,
-      g = 0,
-      b = 0,
-      n = 0,
-      cells = 0
-    for (let y = 4; y < SIDE; y += 8)
-      for (let x = 4; x < SIDE; x += 8) {
-        if (pieceDist(x - D, y - D, l.k) > 0) continue
-        cells += 64
-        const o = (y * SIDE + x) * 4
-        if (!overview.px[o + 3]) continue
-        r += overview.px[o]
-        g += overview.px[o + 1]
-        b += overview.px[o + 2]
-        n++
-      }
-    const m = (r + g + b) / 3 / Math.max(1, n)
-    // push the average away from grey so the swatch reads as the land's hue
-    const boost = (v: number) => Math.round(Math.max(0, Math.min(255, (m + (v / Math.max(1, n) - m) * 1.9) * 1.35)))
-    return { cx, cy, cells, color: l.k ? `rgb(${boost(r)},${boost(g)},${boost(b)})` : '#a9a7b2' }
-  })
+  const sampleLands = () =>
+    LANDS.map((l) => {
+      const cx = l.k ? D + Math.cos(l.mid) * R * 0.82 : D
+      const cy = l.k ? D + Math.sin(l.mid) * R * 0.82 : D
+      if (!overview.px.length) return { cx, cy, cells: 0, color: '#a9a7b2' }
+      let r = 0,
+        g = 0,
+        b = 0,
+        n = 0,
+        cells = 0
+      for (let y = 4; y < SIDE; y += 8)
+        for (let x = 4; x < SIDE; x += 8) {
+          if (pieceDist(x - D, y - D, l.k) > 0) continue
+          cells += 64
+          const o = (y * SIDE + x) * 4
+          if (!overview.px[o + 3]) continue
+          r += overview.px[o]
+          g += overview.px[o + 1]
+          b += overview.px[o + 2]
+          n++
+        }
+      const m = (r + g + b) / 3 / Math.max(1, n)
+      // push the average away from grey so the swatch reads as the land's hue
+      const boost = (v: number) => Math.round(Math.max(0, Math.min(255, (m + (v / Math.max(1, n) - m) * 1.9) * 1.35)))
+      return { cx, cy, cells, color: l.k ? `rgb(${boost(r)},${boost(g)},${boost(b)})` : '#a9a7b2' }
+    })
+  let landInfo = sampleLands()
   const flyLand = (k: number) => {
     deselect()
     flyTo(landInfo[k].cx, landInfo[k].cy, zHome() * (k ? 2.6 : 1.9))
@@ -953,13 +1108,13 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     const b = document.createElement('button')
     b.type = 'button'
     const swatch = document.createElement('i')
-    swatch.style.background = landInfo[k].color
     const name = document.createElement('span')
     const count = document.createElement('small')
     const update = () => {
+      swatch.style.background = landInfo[k].color
       b.title = `${l.name()} · ${l.note()}`
       name.textContent = l.name()
-      count.textContent = formatCount(landInfo[k].cells, 'short')
+      count.textContent = landInfo[k].cells ? formatCount(landInfo[k].cells, 'short') : '…'
     }
     landText.push(update)
     update()
@@ -969,10 +1124,10 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   })
   const labels = LANDS.map((l, k) => {
     const sp = document.createElement('span')
-    sp.style.color = landInfo[k].color
     const name = document.createTextNode('')
     const detail = document.createElement('small')
     const update = () => {
+      sp.style.color = landInfo[k].color
       name.textContent = l.name()
       detail.textContent = t('hero.landDetail', { note: l.note(), count: formatCount(landInfo[k].cells, 'short') })
     }
@@ -997,16 +1152,22 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   })
   $('.hero-logo').addEventListener('click', () => {
     deselect()
-    goHome()
+    if (continent) landscape.zoom(0)
+    else goHome()
   })
   let crumbKey = ''
 
   /** on wide screens the map sits to the right of the title plate */
-  const homeX = () => D - (MAP_ON && W > 900 ? (W * 0.14) / zHome() : 0)
-  /** on phones the plate takes the top of the screen, so the map sits lower */
-  const homeY = () => D - (MAP_ON && W < 760 ? (Hh * 0.2) / zHome() : 0)
-  const goHome = () => flyTo(homeX(), homeY(), zHome(), undefined, true)
-  const goPlanet = () => flyTo(D, D, zMin(), undefined, true)
+  const shortPlanetLayout = () => W > 820 && W <= 900 && Hh <= 520
+  const homeX = () => {
+    if (!MAP_ON) return D
+    if (W > 900) return D - (W * 0.14) / zHome()
+    // The first frame still has the folded planet's one-radius clamp.
+    return shortPlanetLayout() ? D - Math.min((W * 0.17) / zHome(), R) : D
+  }
+  const homeY = () => D
+  const goHome = () => flyTo(homeX(), homeY(), zHome(), true)
+  const goPlanet = () => flyTo(D, D, zMin(), true)
   /** the view has left the opening one: zoomed, panned, or folded into the planet */
   const isAway = () => cam.z > zHome() * 1.22 || cam.z < zHome() * 0.9 || Math.hypot(cam.x - homeX(), cam.y - homeY()) > R * 0.2
   /** one button, two jobs: from the opening view it folds the planet, from anywhere else it comes back */
@@ -1058,44 +1219,73 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     flyTo(...landNear((Math.min(W, Hh) * 0.25) / z), z)
   }
   const cellXY = (cell: number): [number, number] => [(cell % SIDE) + 0.5, Math.floor(cell / SIDE) + 0.5]
-  const flyToCell = (cell: number, z = 72) => {
+  function onDisc(cell: number) {
     const [x, y] = cellXY(cell)
-    flyTo(x, y, z, () => select(cell))
+    return Number.isSafeInteger(cell) && cell >= 0 && cell < SIDE ** 2 && Math.hypot(x - D, y - D) <= R + 1
+  }
+  const flyToCell = (cell: number, z = 72) => {
+    if (!active || !onDisc(cell)) return
+    if (continent) landscape.locate(cell)
+    else {
+      const [x, y] = cellXY(cell)
+      flyTo(x, y, z)
+    }
+    if (selected !== cell) void select(cell)
+    else drawer(false)
   }
 
   // ---- selection card ------------------------------------------------------------------
-  let selected = -1
+  let selectionSeq = 0
   let selInfo: CellInfo | null = null
   let cardReady = false
   let selSprite: HTMLCanvasElement | null = null
   const cctx = cardCanvas.getContext('2d')!
 
   async function select(cell: number) {
-    if (!Number.isFinite(cell) || cell < 0) return
-    if (cell < 0) return
-    const [x, y] = cellXY(cell)
-    if (Math.hypot(x - D, y - D) > R) return
+    if (!onDisc(cell)) return
+    const seq = ++selectionSeq
     selected = cell
+    syncExplore()
+    drawer(false)
     sound.select()
     card.hidden = false
     cardReady = false
     selInfo = null
     selSprite = null
     cardCap.textContent = '…'
+    original.open = false
+    original.hidden = true
+    card.scrollTop = 0
     cardMeta.textContent = ''
     cctx.clearRect(0, 0, 16, 16)
-    const [info, spr] = await Promise.all([cellInfo(cell), spriteCanvas(cell)])
-    if (selected !== cell) return
+    const locale = getLocale()
+    const [info, spr] = await Promise.all([cellInfo(cell).catch(() => null), spriteCanvas(cell).catch(() => null)])
+    if (seq !== selectionSeq) return
     selInfo = info
     cardReady = true
     selSprite = spr
     if (spr) cctx.drawImage(spr, 0, 0)
     renderCard()
+    if (locale !== getLocale()) refreshCaption()
+  }
+  function refreshCaption() {
+    if (!selInfo || selInfo.captionZh || getLocale() !== 'zh-CN') return
+    const id = selectionSeq
+    void cellInfo(selected)
+      .then((info) => {
+        if (id !== selectionSeq || !info) return
+        selInfo = info
+        renderCard()
+      })
+      .catch(() => {})
   }
   function renderCard() {
     const info = selInfo
     if (info) {
-      cardCap.textContent = info.caption
+      cardCap.textContent = displayCaption(info)
+      original.hidden = getLocale() !== 'zh-CN' || !info.captionZh
+      original.querySelector('summary')!.textContent = t(info.captionZhStatus === 'reviewed' ? 'hero.reviewedOriginal' : 'hero.original')
+      original.querySelector('p')!.textContent = info.caption
       const zh = getLocale() === 'zh-CN' ? zhLabel(info.subject) : ''
       cardMeta.innerHTML = t('hero.cardMetaHtml', {
         subject: escapeHtml(info.subject),
@@ -1106,8 +1296,12 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     } else cardCap.textContent = t('hero.empty')
   }
   function deselect() {
+    ++selectionSeq
     selected = -1
+    if (continent) landscape.deselect()
+    syncExplore()
     selInfo = null
+    selSprite = null
     card.hidden = true
   }
 
@@ -1116,9 +1310,14 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     if (!act) return
     sound.click()
     if (act === 'close') deselect()
+    if (act === 'planet') {
+      switchView(false)
+      canvas.focus({ preventScroll: true })
+    }
     if (act === 'workshop' && selSprite && selInfo) hooks.toWorkshop(selSprite, selInfo)
     if (act === 'same' && selInfo) {
       input.value = selInfo.subject
+      drawer(true)
       runSearch(true)
     }
     if ((act === 'png' || act === 'png-big') && selSprite && selInfo) {
@@ -1162,6 +1361,8 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   let tour: number[] = []
   let tourAt = -1
   let searchSeq = 0
+  let resultQuery: string | null = null
+  let deb = 0
   let indexLoaded = false
 
   let batchResult: { query: string; english: string; total: number; cells: Uint32Array } | null = null
@@ -1239,7 +1440,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
           const x = (i % columns) * 16
           const y = Math.floor(i / columns) * 16
           ctx.drawImage(sprite, x, y)
-          return { x, y, datasetIndex: info.id, subject: info.subject, caption: info.caption }
+          return { x, y, datasetIndex: info.id, subject: info.subject, caption: info.caption, captionZh: info.captionZh, captionZhStatus: info.captionZhStatus }
         }),
       }
       const png = await new Promise<Blob>((resolve, reject) => {
@@ -1271,13 +1472,17 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
 
   function setHits(cells: Uint32Array | null) {
     const n = cells?.length ?? 0
-    const data = new Float32Array(n * 2)
-    for (let i = 0; i < n; i++) {
-      data[i * 2] = cells![i] % SIDE
-      data[i * 2 + 1] = Math.floor(cells![i] / SIDE)
+    if (!n && !hitCount) return
+    if (gpu && cells && n) {
+      const data = new Float32Array(n * 2)
+      for (let i = 0; i < n; i++) {
+        data[i * 2] = cells[i] % SIDE
+        data[i * 2 + 1] = Math.floor(cells[i] / SIDE)
+      }
+      const { gl, hitBuf } = gpu
+      gl.bindBuffer(gl.ARRAY_BUFFER, hitBuf)
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
     }
-    gl!.bindBuffer(gl!.ARRAY_BUFFER, hitBuf)
-    gl!.bufferData(gl!.ARRAY_BUFFER, data, gl!.STATIC_DRAW)
     hitCount = n
     lensHits = n ? new Set(cells) : null
     lensHitsVersion++
@@ -1344,7 +1549,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   function gatherRect() {
     const pr = panelEl.getBoundingClientRect()
     const cr = canvas.getBoundingClientRect()
-    if (W < 760) return { x0: 8, x1: W - 56, y0: Math.min(Hh * 0.6, pr.bottom - cr.top + 10), y1: Hh - 64 }
+    if (W <= 820) return { x0: 8, x1: W - 56, y0: 94, y1: Math.max(170, pr.top - cr.top - 10) }
     return { x0: pr.right - cr.left + 24, x1: W - 76, y0: 120, y1: Hh - 96 }
   }
 
@@ -1386,6 +1591,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     return { x: sx - g.size / 2, y: sy - g.size / 2, scale: Math.max(cam.z, 4) / g.size }
   }
   function sendHome(g: GItem) {
+    g.el.setAttribute('inert', '')
     g.el.style.pointerEvents = 'none'
     if (reducedMotion || !g.ready) {
       g.el.remove()
@@ -1406,6 +1612,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   }
 
   function openGather(cells: number[]) {
+    if (!active || continent) return
     if (!cells.length) return closeGather()
     deselect()
     flight = null
@@ -1440,7 +1647,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
         tip.hidden = true
         cellInfo(cell).then((info) => {
           if (gHover !== item || !info) return
-          tip.textContent = info.caption
+          tip.textContent = displayCaption(info)
           tip.hidden = false
           tip.style.transform = `translate(${Math.max(8, Math.min(item.x, W - 300))}px, ${item.y + item.size + 10}px)`
         })
@@ -1462,33 +1669,43 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     for (const g of old.values()) sendHome(g)
   }
 
-  function closeGather() {
+  function closeGather(immediate = false) {
     if (!gathered) return
     gathered = false
     el.classList.remove('is-gathered')
     if (gHover) tip.hidden = true
     gHover = null
-    for (const g of gItems) sendHome(g)
+    for (const g of gItems) {
+      if (immediate) {
+        gsap.killTweensOf(g.el)
+        g.el.remove()
+      } else sendHome(g)
+    }
     gItems = []
   }
 
-  function renderTray(cells: number[]) {
+  function renderTray(cells: number[], hits?: SearchHit[]) {
     tray.replaceChildren()
     tour = cells
     tourAt = -1
     stepEl.hidden = cells.length < 1
-    cells.forEach((cell, i) => {
+    cells.slice(0, 12).forEach((cell, i) => {
       const b = document.createElement('button')
       b.type = 'button'
       b.className = 'tray-item'
       b.title = t('hero.fly')
+      b.setAttribute('aria-label', t('hero.resultLabel', { n: i + 1 }))
       b.addEventListener('click', () => {
         tourAt = i
         flyToCell(cell)
       })
       b.addEventListener('pointerenter', () => sound.tick(1800 + i * 60))
       tray.append(b)
-      spriteCanvas(cell).then((c) => c && b.append(c))
+      const image = hits ? thumbnail(hits[i]) : spriteCanvas(cell)
+      image.then((c) => {
+        if (c) b.append(c)
+        else b.textContent = String(i + 1)
+      })
     })
   }
 
@@ -1501,39 +1718,90 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   }
   let subjectText: (() => void)[] = []
 
-  async function runSearch(fly = false) {
-    const q = input.value
-    const seq = ++searchSeq
+  function clearSearch(keepSelection = false) {
+    ++searchSeq
+    landscape.reset()
+    resultQuery = null
     resetBatch()
-    el.classList.toggle('is-searching', !!q.trim())
-    if (!q.trim()) {
-      setHits(null)
-      closeGather()
-      gatherCells = []
+    if (!keepSelection) {
+      if (selected >= 0) flight = null
+      deselect()
+    }
+    setHits(null)
+    closeGather(true)
+    gatherCells = []
+    subjectText = []
+    subjectsEl.replaceChildren()
+    renderTray([])
+    showStatus(() => {
+      status.textContent = ''
+    })
+    const hasQuery = !!input.value.trim()
+    el.classList.toggle('is-searching', hasQuery)
+    suggest.hidden = hasQuery
+  }
+
+  async function runSearch(fly = false, restore = false) {
+    clearTimeout(deb)
+    clearSearch(restore)
+    syncExplore()
+    const q = input.value.trim()
+    if (!q) return
+    const seq = searchSeq
+    if (continent) {
       showStatus(() => {
-        status.textContent = ''
+        status.textContent = t('hero.searching')
       })
-      subjectsEl.replaceChildren()
-      tray.replaceChildren()
-      stepEl.hidden = true
-      suggest.hidden = false
+      // Better results can follow the first ones. Announce a search only once.
+      let announced = restore
+      await landscape.search(q, (hits, method) => {
+        if (seq !== searchSeq || !continent) return
+        const cells = hits.map((hit) => hit.cell)
+        if (!announced) {
+          announced = true
+          if (cells.length) sound.results(cells.length)
+          else sound.nothing()
+        }
+        resultQuery = q
+        renderTray(cells, hits)
+        showStatus(() => {
+          if (method === 'error') {
+            status.textContent = t('hero.status.retry')
+            return
+          }
+          const source = t(method === 'exact' ? 'explore.methodExact' : method === 'encoder' ? 'explore.methodModel' : 'explore.methodVocabulary')
+          const result = cells.length ? t('hero.matches', { n: cells.length }) : t('hero.status.none', { query: q, english: '' })
+          status.textContent = `${source} · ${result}`
+        })
+        if (fly && active && selected < 0 && cells.length && document.activeElement === input) step(1)
+      })
       return
     }
-    suggest.hidden = true
     if (!indexLoaded)
       showStatus(() => {
         status.textContent = t('hero.status.loading')
       })
-    const res = await search(q, overview)
-    indexLoaded = true
+    let res: Awaited<ReturnType<typeof search>>
+    try {
+      await overviewReady
+      if (seq !== searchSeq) return
+      res = await search(q, overview)
+    } catch {
+      if (seq === searchSeq) {
+        showStatus(() => {
+          status.textContent = t('hero.status.retry')
+        })
+      }
+      return
+    }
     if (seq !== searchSeq || !res) return
     if (res.kind === 'color') {
-      closeGather()
-      gatherCells = []
-      setHits(null)
-      subjectsEl.replaceChildren()
-      tray.replaceChildren()
-      stepEl.hidden = true
+      if (!overview.px.length) {
+        showStatus(() => {
+          status.textContent = t('hero.atlasError')
+        })
+        return
+      }
       const cell = nearestColorCell(overview, res.rgb)
       showStatus(() => {
         const swatch = document.createElement('i')
@@ -1541,22 +1809,17 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
         swatch.style.background = `rgb(${res.rgb.join(',')})`
         status.replaceChildren(swatch, t('hero.status.colour', { label: res.color && getLocale() === 'en' ? res.color.en : res.label }))
       })
-      if (fly || res.label.startsWith('#')) flyToCell(cell, 40)
+      if (!restore && selected < 0 && (fly || res.label.startsWith('#'))) flyToCell(cell, 40)
       return
     }
     if (res.kind === 'none') {
-      closeGather()
-      gatherCells = []
-      setHits(null)
-      subjectsEl.replaceChildren()
-      tray.replaceChildren()
-      stepEl.hidden = true
       showStatus(() => {
-        status.textContent = t('hero.status.none', { query: q.trim(), english: res.english ? t('hero.status.translation', { english: res.english }) : '' })
+        status.textContent = t('hero.status.none', { query: q, english: res.english ? t('hero.status.translation', { english: res.english }) : '' })
       })
       sound.nothing()
       return
     }
+    indexLoaded = true
     setHits(res.cells)
     if (res.total > 0 && res.cells.length) {
       batchResult = { query: q, english: res.english, total: res.total, cells: res.cells }
@@ -1567,7 +1830,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     showStatus(() => {
       const label = res.color
         ? t('hero.status.colourQuery', { colour: getLocale() === 'en' ? res.color.en : res.color.label, query: res.english })
-        : t('hero.status.query', { query: q.trim() })
+        : t('hero.status.query', { query: q })
       status.innerHTML = t('hero.status.hitsHtml', {
         label: escapeHtml(label),
         n: fmt(res.total),
@@ -1576,7 +1839,6 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
       })
     })
     sound.results(res.total)
-    subjectText = []
     subjectsEl.replaceChildren(
       ...res.subjects.slice(0, 6).map((s) => {
         const b = document.createElement('button')
@@ -1601,38 +1863,77 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
       }),
     )
     renderTray(gatherCells.slice(0, 12))
+    resultQuery = q
     // (the plate changes height with the new status line, and the gathering sits beside / under it)
-    requestAnimationFrame(() => seq === searchSeq && openGather(gatherCells))
+    if (!restore) requestAnimationFrame(() => seq === searchSeq && selected < 0 && openGather(gatherCells))
   }
 
-  let deb = 0
-  input.addEventListener('input', () => {
-    sound.key()
-    ++searchSeq
-    resetBatch()
+  let composing = false
+  let compositionEnter = false
+  function scheduleSearch() {
     clearTimeout(deb)
+    clearSearch()
     deb = window.setTimeout(() => runSearch(false), 160)
+  }
+  input.addEventListener('compositionstart', () => {
+    composing = true
+    clearTimeout(deb)
+    clearSearch()
+  })
+  input.addEventListener('compositionend', () => {
+    composing = false
+    scheduleSearch()
+  })
+  input.addEventListener('input', (e) => {
+    if (composing || (e as InputEvent).isComposing) return
+    sound.key()
+    scheduleSearch()
   })
   input.addEventListener('focus', () => {
-    loadIndex()
+    drawer(true)
+    if (continent) return
+    void loadIndex().then(
+      () => {
+        indexLoaded = true
+      },
+      () => {},
+    )
   })
+  input.addEventListener('click', () => drawer(true))
   form.addEventListener('submit', (e) => {
     e.preventDefault()
-    clearTimeout(deb)
-    if (gathered) return
-    if (tour.length && input.value.trim()) step(1)
-    else runSearch(true)
+    if (composing || compositionEnter) return
+    if (resultQuery !== input.value.trim() || !tour.length) {
+      void runSearch(true)
+    } else if (!gathered) step(1)
   })
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeGather()
+    if (composing || e.isComposing || e.keyCode === 229) {
+      e.stopPropagation()
+      if (e.key === 'Enter') {
+        // Some browsers end composition before dispatching the implicit submit.
+        compositionEnter = true
+        window.setTimeout(() => {
+          compositionEnter = false
+        }, 0)
+      }
+      return
+    }
+    if (e.key === 'Enter') compositionEnter = false
+    if (e.key === 'Escape') {
+      closeGather()
+      drawer(false)
+    }
   })
   stepEl.querySelector('[data-gather]')!.addEventListener('click', () => {
+    if (continent) return
+    drawer(false)
     openGather(gatherCells)
     sound.results(gatherCells.length)
   })
   const step = (d: number) => {
     if (!tour.length) return
-    tourAt = (tourAt + d + tour.length) % tour.length
+    tourAt = tourAt < 0 && d < 0 ? tour.length - 1 : (tourAt + d + tour.length) % tour.length
     flyToCell(tour[tourAt])
     sound.click()
   }
@@ -1657,7 +1958,10 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
   el.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) => {
     b.addEventListener('click', () => {
       const k = b.dataset.zoom
-      if (k === 'view') toggleView()
+      if (continent) {
+        if (k === 'view') deselect()
+        landscape.zoom(k === 'view' ? 0 : k === 'in' ? 1 : -1)
+      } else if (k === 'view') toggleView()
       else zoomAt(k === 'in' ? 2.2 : 1 / 2.2, W / 2, Hh / 2)
       sound.click()
     })
@@ -1669,8 +1973,40 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     })
   })
   window.addEventListener('keydown', (e) => {
-    if (!el.classList.contains('is-active') || e.target instanceof HTMLInputElement) return
-    if (e.key === 'Escape') closeGather()
+    if (!active || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return
+    if (e.key === 'Escape') {
+      if (selected >= 0) deselect()
+      else if (gathered) closeGather()
+      else drawer(false)
+      return
+    }
+    if (continent) {
+      if (e.key === '0') deselect()
+      if (['+', '=', '-', '_', '0'].includes(e.key)) {
+        e.preventDefault()
+        landscape.zoom(e.key === '0' ? 0 : e.key === '+' || e.key === '=' ? 1 : -1)
+      }
+      return
+    }
+    if (e.target === canvas) {
+      const dx = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')
+      const dy = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp')
+      if (dx || dy) {
+        e.preventDefault()
+        closeGather()
+        flight = anchor = null
+        vel.x = vel.y = vel.a = 0
+        const step = Math.max(48, cam.z)
+        const [x, y] = toMapPt(W / 2 + dx * step, Hh / 2 + dy * step)
+        cam.x = x
+        cam.y = y
+        lastInput = performance.now()
+      } else if (e.key === 'Enter') {
+        e.preventDefault()
+        closeGather()
+        clickAt(W / 2, Hh / 2)
+      }
+    }
     if (e.key === '+' || e.key === '=') zoomAt(1.8, W / 2, Hh / 2)
     else if (e.key === '-' || e.key === '_') zoomAt(1 / 1.8, W / 2, Hh / 2)
     else if (e.key === '0') toggleView()
@@ -1797,11 +2133,16 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     canvas.classList.remove('is-grabbing', 'is-rotating')
     if (!drag) return
     const p = local(e)
-    if (!drag.moved && !swallowClick && e.type === 'pointerup' && e.button === 0) clickAt(p.x, p.y)
+    if (!drag.moved && e.type === 'pointerup' && e.button === 0) {
+      // ownTouches() also cancels the focus that follows a tap. Take it here, which closes a phone's keyboard.
+      if (e.pointerType === 'touch') canvas.focus({ preventScroll: true })
+      if (!swallowClick) clickAt(p.x, p.y)
+    }
     if (performance.now() - drag.last > 80) vel.x = vel.y = vel.a = 0
     drag = null
   }
   canvas.addEventListener('pointerup', endPointer)
+  ownTouches(canvas)
   canvas.addEventListener('contextmenu', (e) => e.preventDefault())
   canvas.addEventListener('pointercancel', endPointer)
   canvas.addEventListener('pointerleave', () => {
@@ -1846,7 +2187,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
           const info = await cellInfo(cell)
           if (hoverCell !== cell || !info) return
           capFor = cell
-          tip.textContent = info.caption
+          tip.textContent = displayCaption(info)
           tip.hidden = false
         }, 90)
       }
@@ -2422,7 +2763,6 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
 
   // ---- frame ------------------------------------------------------------------------------
   let raf = 0
-  let active = false
   let last = performance.now()
   const t0 = last
   let readoutAt = 0
@@ -2457,11 +2797,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
       cam.z = tgtZ = W / w
       const full = Math.round(flight.a0 / (2 * Math.PI)) * 2 * Math.PI
       cam.a = flight.a0 + (full - flight.a0) * e
-      if (t >= 1) {
-        const done = flight.done
-        flight = null
-        done?.()
-      }
+      if (t >= 1) flight = null
     } else {
       // zoom eases toward its target, keeping the anchor under the cursor
       if (Math.abs(Math.log(tgtZ / cam.z)) > 1e-4) {
@@ -2522,57 +2858,92 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     L2.flush()
 
     // ---- draw
-    gl!.viewport(0, 0, W, Hh)
-    gl!.useProgram(prog)
-    gl!.bindVertexArray(vaoMain)
-    gl!.activeTexture(gl!.TEXTURE0)
-    gl!.bindTexture(gl!.TEXTURE_2D, ovTex)
-    gl!.activeTexture(gl!.TEXTURE1)
-    gl!.bindTexture(gl!.TEXTURE_2D_ARRAY, L1.arr)
-    gl!.activeTexture(gl!.TEXTURE2)
-    gl!.bindTexture(gl!.TEXTURE_2D_ARRAY, L2.arr)
-    gl!.activeTexture(gl!.TEXTURE3)
-    gl!.bindTexture(gl!.TEXTURE_2D, L1.pt)
-    gl!.activeTexture(gl!.TEXTURE4)
-    gl!.bindTexture(gl!.TEXTURE_2D, L2.pt)
-    const time = (now - t0) / 1000
-    gl!.uniform2f(u.uRes, W, Hh)
-    gl!.uniform2f(u.uW, cam.x, cam.y)
-    gl!.uniform1f(u.uZoom, z)
-    gl!.uniform1f(u.uAngle, cam.a)
-    gl!.uniform1f(u.uTime, time)
     gatherK += ((gathered ? 1 : 0) - gatherK) * Math.min(1, dt * 9)
     mapDim = Math.max(hitCount ? 0.5 * (1 - smooth(10, 30, z)) : 0, 0.74 * gatherK)
-    gl!.uniform1f(u.uDim, mapDim)
-    gl!.uniform1f(u.uM1, m1)
-    gl!.uniform1f(u.uM2, m2)
-    gl!.uniform1f(u.uGrid, smooth(40, 90, z))
-    gl!.uniform1f(u.uCellGrid, smooth(6, 16, z) * 0.6)
-    const shade = 1 - smooth(1.2, 4, z / zFit())
-    gl!.uniform1f(u.uShade, shade)
-    // blocks shrink as you fly in, so the mosaic resolves into the real sprites
-    // a negative block means “this many blocks across the planet”, whatever the screen size
-    const block = MAP_ON ? 1 + 2 * shade * (mapE > 0.001 ? 1 : 0) : (RING.block < 0 ? (2 * R * z) / -RING.block : RING.block) * (0.15 + 0.85 * shade)
-    gl!.uniform1f(u.uStyle, MAP_ON || block < 1.6 ? 0 : RING.style)
-    gl!.uniform1f(u.uBlock, block)
-    gl!.uniform1f(u.uMap, mapE)
-    gl!.drawArrays(gl!.TRIANGLES, 0, 3)
+    if (gpu) {
+      const { gl, prog, hitProg, vaoMain, vaoHit, ovTex, u, hu } = gpu
+      gl!.viewport(0, 0, W, Hh)
+      gl!.useProgram(prog)
+      gl!.bindVertexArray(vaoMain)
+      gl!.activeTexture(gl!.TEXTURE0)
+      gl!.bindTexture(gl!.TEXTURE_2D, ovTex)
+      gl!.activeTexture(gl!.TEXTURE1)
+      gl!.bindTexture(gl!.TEXTURE_2D_ARRAY, L1.arr)
+      gl!.activeTexture(gl!.TEXTURE2)
+      gl!.bindTexture(gl!.TEXTURE_2D_ARRAY, L2.arr)
+      gl!.activeTexture(gl!.TEXTURE3)
+      gl!.bindTexture(gl!.TEXTURE_2D, L1.pt)
+      gl!.activeTexture(gl!.TEXTURE4)
+      gl!.bindTexture(gl!.TEXTURE_2D, L2.pt)
+      const time = (now - t0) / 1000
+      gl!.uniform2f(u.uRes, W, Hh)
+      gl!.uniform2f(u.uW, cam.x, cam.y)
+      gl!.uniform1f(u.uZoom, z)
+      gl!.uniform1f(u.uAngle, cam.a)
+      gl!.uniform1f(u.uTime, time)
+      gl!.uniform1f(u.uDim, mapDim)
+      gl!.uniform1f(u.uM1, m1)
+      gl!.uniform1f(u.uM2, m2)
+      gl!.uniform1f(u.uGrid, smooth(40, 90, z))
+      gl!.uniform1f(u.uCellGrid, smooth(6, 16, z) * 0.6)
+      const shade = 1 - smooth(1.2, 4, z / zFit())
+      gl!.uniform1f(u.uShade, shade)
+      // blocks shrink as you fly in, so the mosaic resolves into the real sprites
+      // a negative block means “this many blocks across the planet”, whatever the screen size
+      const block = MAP_ON ? 1 + 2 * shade * (mapE > 0.001 ? 1 : 0) : (RING.block < 0 ? (2 * R * z) / -RING.block : RING.block) * (0.15 + 0.85 * shade)
+      gl!.uniform1f(u.uStyle, MAP_ON || block < 1.6 ? 0 : RING.style)
+      gl!.uniform1f(u.uBlock, block)
+      gl!.uniform1f(u.uMap, mapE)
+      gl!.drawArrays(gl!.TRIANGLES, 0, 3)
 
-    if (hitCount) {
-      gl!.useProgram(hitProg)
-      gl!.bindVertexArray(vaoHit)
-      gl!.enable(gl!.BLEND)
-      gl!.blendFunc(gl!.SRC_ALPHA, gl!.ONE_MINUS_SRC_ALPHA)
-      gl!.uniform2f(hu.uRes, W, Hh)
-      gl!.uniform2f(hu.uW, cam.x, cam.y)
-      gl!.uniform1f(hu.uZoom, z)
-      gl!.uniform1f(hu.uAngle, cam.a)
-      gl!.uniform1f(hu.uTime, time)
-      gl!.uniform1f(hu.uMap, mapE)
-      gl!.drawArraysInstanced(gl!.TRIANGLE_STRIP, 0, 4, hitCount)
-      gl!.disable(gl!.BLEND)
+      if (hitCount) {
+        gl!.useProgram(hitProg)
+        gl!.bindVertexArray(vaoHit)
+        gl!.enable(gl!.BLEND)
+        gl!.blendFunc(gl!.SRC_ALPHA, gl!.ONE_MINUS_SRC_ALPHA)
+        gl!.uniform2f(hu.uRes, W, Hh)
+        gl!.uniform2f(hu.uW, cam.x, cam.y)
+        gl!.uniform1f(hu.uZoom, z)
+        gl!.uniform1f(hu.uAngle, cam.a)
+        gl!.uniform1f(hu.uTime, time)
+        gl!.uniform1f(hu.uMap, mapE)
+        gl!.drawArraysInstanced(gl!.TRIANGLE_STRIP, 0, 4, hitCount)
+        gl!.disable(gl!.BLEND)
+      }
+      gl!.bindVertexArray(null)
+    } else if (flat) {
+      if (flat.canvas.width !== W || flat.canvas.height !== Hh) {
+        flat.canvas.width = W
+        flat.canvas.height = Hh
+      }
+      flat.clearRect(0, 0, W, Hh)
+      flat.save()
+      flat.translate(W / 2, Hh / 2)
+      flat.rotate(-cam.a)
+      flat.scale(z, z)
+      flat.translate(-cam.x, -cam.y)
+      flat.imageSmoothingEnabled = false
+      flat.drawImage(ovCanvas, 0, 0)
+      if (z >= 1.9) L1.draw(flat)
+      if (z >= 7) L2.draw(flat)
+      flat.restore()
+      flat.fillStyle = `rgba(0,0,0,${mapDim})`
+      flat.fillRect(0, 0, W, Hh)
+      flat.strokeStyle = '#ffd15d'
+      const size = Math.max(4, z)
+      if (lensHits) {
+        // Bound the CPU cost for very broad queries on machines without WebGL.
+        let remaining = 3000
+        flat.beginPath()
+        for (const cell of lensHits) {
+          const [x, y] = toScreen(...cellXY(cell))
+          if (x < -size || x > W + size || y < -size || y > Hh + size) continue
+          flat.rect(x - size / 2, y - size / 2, size, size)
+          if (--remaining === 0) break
+        }
+        flat.stroke()
+      }
     }
-    gl!.bindVertexArray(null)
 
     // ---- DOM overlays
     updateHover()
@@ -2608,17 +2979,32 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     }
 
     if (MAP_ON) {
-      const show = mapE > 0.7 && z < zHome() * 3.4 && !hitCount && !gathered
+      const show = overview.px.length > 0 && mapE > 0.7 && z < zHome() * 3.4 && !hitCount && !gathered
       const pr = show ? panelEl.getBoundingClientRect() : null
       const cr = show ? canvas.getBoundingClientRect() : null
+      const lodRect = show ? lodEl.getBoundingClientRect() : null
+      const lodLabelSizes =
+        lodRect?.width && lodRect.height ? labels.map((label) => ({ halfW: label.offsetWidth / 2 + 8, halfH: label.offsetHeight / 2 + 8 })) : []
+      const hideCentralLabel = show && shortPlanetLayout() && document.documentElement.lang === 'en'
       labels.forEach((sp, k) => {
-        let on = show
+        let on = show && !(hideCentralLabel && k === 0)
         if (pr && cr) {
           const [sx, sy] = toScreen(landInfo[k].cx, landInfo[k].cy)
           const px = sx + cr.left
           const py = sy + cr.top
           if (sx < 40 || sy < 70 || sx > W - 40 || sy > Hh - 60) on = false
           if (px > pr.left - 70 && px < pr.right + 70 && py > pr.top - 26 && py < pr.bottom + 26) on = false
+          const size = lodLabelSizes[k]
+          if (
+            lodRect &&
+            size &&
+            px + size.halfW > lodRect.left &&
+            px - size.halfW < lodRect.right &&
+            py + size.halfH > lodRect.top &&
+            py - size.halfH < lodRect.bottom
+          ) {
+            on = false
+          }
           sp.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px) translate(-50%, -50%)`
         }
         sp.style.opacity = on ? '1' : '0'
@@ -2714,7 +3100,10 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     landText.forEach((update) => {
       update()
     })
-    if (selected >= 0 && cardReady) renderCard()
+    if (selected >= 0 && cardReady) {
+      renderCard()
+      refreshCaption()
+    }
     statusCopy()
     renderBatch()
     subjectText.forEach((update) => {
@@ -2723,19 +3112,122 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     gItems.forEach((item, i) => {
       item.el.setAttribute('aria-label', t('hero.resultLabel', { n: i + 1 }))
     })
-    tray.querySelectorAll('button').forEach((button) => {
+    tray.querySelectorAll('button').forEach((button, i) => {
       button.title = t('hero.fly')
+      button.setAttribute('aria-label', t('hero.resultLabel', { n: i + 1 }))
     })
+    landscape.refresh()
+    syncExplore()
+    viewCopy()
     crumbKey = ''
     // (the static markup was just reset to its opening labels)
     viewShown = ''
-    updateReadout()
+    if (active && !continent) updateReadout()
   })
 
   const loop = () => {
+    if (!active || continent) return
     frame()
-    if (active) raf = requestAnimationFrame(loop)
+    raf = requestAnimationFrame(loop)
   }
+
+  const drawerButton = $<HTMLButtonElement>('.hero-drawer')
+  const switches = el.querySelectorAll<HTMLButtonElement>('[data-world]')
+  function drawer(open: boolean) {
+    if (el.classList.contains('drawer-open') === open) return
+    el.classList.toggle('drawer-open', open)
+    drawerButton.setAttribute('aria-expanded', String(open))
+    drawerButton.textContent = open ? '⌄' : '⌃'
+    panelEl.scrollTop = 0
+    if (gathered) requestAnimationFrame(() => gathered && openGather(gatherCells))
+  }
+  drawerButton.onclick = () => drawer(!el.classList.contains('drawer-open'))
+  for (const event of ['pointerover', 'pointerdown', 'focusin']) {
+    tray.addEventListener(event, landscape.lock)
+    stepEl.addEventListener(event, landscape.lock)
+  }
+  function viewCopy() {
+    intro.textContent = t(continent ? 'hero.continentIntro' : 'hero.planetIntro')
+    input.placeholder = t(continent ? 'hero.continentPlaceholder' : 'hero.searchPlaceholder')
+    if (continent) {
+      intro.style.opacity = '1'
+      viewButton.dataset.view = 'home'
+      viewButton.textContent = '◎'
+      viewButton.title = t('hero.toHomeTitle')
+      viewButton.setAttribute('aria-label', t('hero.toHome'))
+    }
+  }
+  function saveCamera() {
+    if (!active) return
+    if (continent) landscape.save()
+    else if (homed && !flight) saveSession('planet', JSON.stringify([cam.x, cam.y, cam.z / zHome(), cam.a]))
+  }
+  window.addEventListener('pagehide', saveCamera)
+  function pausePlanet() {
+    cancelAnimationFrame(raf)
+    flight = null
+    anchor = null
+    drag = null
+    pinch = null
+    pointers.clear()
+    vel.x = vel.y = vel.a = 0
+    tgtZ = cam.z
+    canvas.classList.remove('is-grabbing', 'is-rotating', 'is-rim')
+    mouse.inside = false
+    hoverCell = -1
+    clearTimeout(capTimer)
+    tip.hidden = true
+    hideLoupe()
+    sound.set('wind', 0)
+  }
+  function showView() {
+    el.classList.toggle('is-continent', continent)
+    switches.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.world === (continent ? 'continent' : 'planet')))
+    })
+    landscape.setActive(active, continent)
+    viewCopy()
+    if (continent) {
+      el.classList.remove('is-deep', 'is-exploring')
+      return
+    }
+    initPlanet()
+    last = performance.now()
+    W = canvas.clientWidth
+    Hh = canvas.clientHeight
+    if (!homed && W > 50 && Hh > 50) {
+      const camera = cameraOf('planet', 4)
+      if (camera && !document.documentElement.classList.contains('bare')) {
+        homed = true
+        cam.x = camera[0]
+        cam.y = camera[1]
+        cam.z = tgtZ = Math.max(zMin(), Math.min(zMax(), zHome() * camera[2]))
+        cam.a = camera[3]
+        mapE = mapAt(cam.z)
+      }
+    }
+    readoutAt = 0
+    viewShown = ''
+    cancelAnimationFrame(raf)
+    loop()
+  }
+  function switchView(next: boolean) {
+    if (!active || next === continent) return
+    sound.flip()
+    saveCamera()
+    closeGather(true)
+    pausePlanet()
+    landscape.deselect()
+    continent = next
+    saveSession('view', continent ? 'continent' : 'planet')
+    showView()
+    void runSearch(false, true)
+    if (selected >= 0) flyToCell(selected)
+    panelEl.scrollTop = 0
+  }
+  switches.forEach((b) => {
+    b.onclick = () => switchView(b.dataset.world === 'continent')
+  })
 
   cam.z = tgtZ = 0.0001
   return {
@@ -2747,29 +3239,38 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Cha
     ambience: 'space',
     el,
     consume(delta) {
+      if (continent) return true
       if (flight) flight = null
       zoomAt(Math.exp(-delta * 0.0026), mouse.inside ? mouse.x : W / 2, mouse.inside ? mouse.y : Hh / 2)
       return true
     },
     enter() {
       active = true
-      last = performance.now()
-      if (cam.z < 0.001) {
-        W = canvas.clientWidth
-        Hh = canvas.clientHeight
-        cam.z = tgtZ = zHome()
+      showView()
+      if (!started) {
+        started = true
+        input.value = initial.query
+        drawer(!!initial.query && initial.cell < 0)
+        void runSearch(false, initial.cell >= 0)
+        if (initial.cell >= 0) flyToCell(initial.cell)
       }
-      cancelAnimationFrame(raf)
-      loop()
+      syncExplore()
     },
     leave() {
+      if (!active) return
+      saveCamera()
       active = false
-      cancelAnimationFrame(raf)
-      mouse.inside = false
-      hideLoupe()
+      landscape.setActive(false, continent)
+      pausePlanet()
       input.blur()
     },
+    submitSearch(query: string) {
+      input.value = query
+      drawer(true)
+      void runSearch(true)
+    },
     focusSearch() {
+      drawer(true)
       input.focus()
       input.select()
     },

@@ -16,7 +16,7 @@ WRANGLER="$ROOT/node_modules/.bin/wrangler"
 [ -x "$WRANGLER" ] || { echo "run npm install first" >&2; exit 1; }
 cd "$ROOT/$SRC"
 export R2_BUCKET PREFIX WRANGLER
-find . -type f ! -name '.*' | sed 's#^\./##' | sort | xargs -P "$JOBS" -I{} sh -c '
+find . -path './cap-zh' -prune -o -type f ! -name '.*' -print | sed 's#^\./##' | sort | xargs -P "$JOBS" -I{} sh -c '
   f="$1"
   case "$f" in
     *.webp) t=image/webp ;;

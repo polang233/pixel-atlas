@@ -1,0 +1,144 @@
+{"id":"pair-01-zh-1","text":"婴儿手推车","category":"everyday-zh","family":"baby stroller"}
+{"id":"pair-01-zh-2","text":"娃娃車","category":"everyday-zh","family":"baby stroller"}
+{"id":"pair-01-en-1","text":"pushchair","category":"everyday-en","family":"baby stroller"}
+{"id":"pair-01-en-2","text":"baby buggy","category":"everyday-en","family":"baby stroller"}
+{"id":"pair-02-zh-1","text":"废物桶","category":"everyday-zh","family":"trash can"}
+{"id":"pair-02-zh-2","text":"廢物桶","category":"everyday-zh","family":"trash can"}
+{"id":"pair-02-en-1","text":"rubbish bin","category":"everyday-en","family":"trash can"}
+{"id":"pair-02-en-2","text":"garbage pail","category":"everyday-en","family":"trash can"}
+{"id":"pair-03-zh-1","text":"安抚奶嘴","category":"everyday-zh","family":"pacifier"}
+{"id":"pair-03-zh-2","text":"安撫乳嘴","category":"everyday-zh","family":"pacifier"}
+{"id":"pair-03-en-1","text":"baby dummy","category":"everyday-en","family":"pacifier"}
+{"id":"pair-03-en-2","text":"binky","category":"everyday-en","family":"pacifier"}
+{"id":"pair-04-zh-1","text":"五号干电池","category":"everyday-zh","family":"aa battery"}
+{"id":"pair-04-zh-2","text":"三號電池","category":"everyday-zh","family":"aa battery"}
+{"id":"pair-04-en-1","text":"double A cell","category":"everyday-en","family":"aa battery"}
+{"id":"pair-04-en-2","text":"AA alkaline cell","category":"everyday-en","family":"aa battery"}
+{"id":"pair-05-zh-1","text":"超市手推车","category":"everyday-zh","family":"shopping cart"}
+{"id":"pair-05-zh-2","text":"超市購物車","category":"everyday-zh","family":"shopping cart"}
+{"id":"pair-05-en-1","text":"shopping trolley","category":"everyday-en","family":"shopping cart"}
+{"id":"pair-05-en-2","text":"grocery buggy","category":"everyday-en","family":"shopping cart"}
+{"id":"pair-06-zh-1","text":"收垃圾的车","category":"everyday-zh","family":"garbage truck"}
+{"id":"pair-06-zh-2","text":"垃圾清運車","category":"everyday-zh","family":"garbage truck"}
+{"id":"pair-06-en-1","text":"dustcart","category":"everyday-en","family":"garbage truck"}
+{"id":"pair-06-en-2","text":"refuse lorry","category":"everyday-en","family":"garbage truck"}
+{"id":"pair-07-zh-1","text":"手电","category":"everyday-zh","family":"flashlight"}
+{"id":"pair-07-zh-2","text":"手提電筒","category":"everyday-zh","family":"flashlight"}
+{"id":"pair-07-en-1","text":"battery torch","category":"everyday-en","family":"flashlight"}
+{"id":"pair-07-en-2","text":"electric hand torch","category":"everyday-en","family":"flashlight"}
+{"id":"pair-08-zh-1","text":"框架眼镜","category":"everyday-zh","family":"eyeglasses"}
+{"id":"pair-08-zh-2","text":"近視眼鏡","category":"everyday-zh","family":"eyeglasses"}
+{"id":"pair-08-en-1","text":"spectacles","category":"everyday-en","family":"eyeglasses"}
+{"id":"pair-08-en-2","text":"a pair of specs","category":"everyday-en","family":"eyeglasses"}
+{"id":"pair-09-zh-1","text":"球鞋","category":"everyday-zh","family":"sneaker"}
+{"id":"pair-09-zh-2","text":"波鞋","category":"everyday-zh","family":"sneaker"}
+{"id":"pair-09-en-1","text":"lace up trainer","category":"everyday-en","family":"sneaker"}
+{"id":"pair-09-en-2","text":"tennis shoe","category":"everyday-en","family":"sneaker"}
+{"id":"pair-10-zh-1","text":"自来水开关","category":"everyday-zh","family":"faucet"}
+{"id":"pair-10-zh-2","text":"水喉龍頭","category":"everyday-zh","family":"faucet"}
+{"id":"pair-10-en-1","text":"water tap","category":"everyday-en","family":"faucet"}
+{"id":"pair-10-en-2","text":"spigot","category":"everyday-en","family":"faucet"}
+{"id":"pair-11-zh-1","text":"现拉的棉花糖","category":"everyday-zh","family":"cotton candy"}
+{"id":"pair-11-zh-2","text":"棉花糖（糖絲）","category":"everyday-zh","family":"cotton candy"}
+{"id":"pair-11-en-1","text":"candy floss","category":"everyday-en","family":"cotton candy"}
+{"id":"pair-11-en-2","text":"fairy floss","category":"everyday-en","family":"cotton candy"}
+{"id":"pair-12-zh-1","text":"曲别针","category":"everyday-zh","family":"paper clip"}
+{"id":"pair-12-zh-2","text":"萬字夾","category":"everyday-zh","family":"paper clip"}
+{"id":"pair-12-en-1","text":"gem clip","category":"everyday-en","family":"paper clip"}
+{"id":"pair-12-en-2","text":"wire clip for papers","category":"everyday-en","family":"paper clip"}
+{"id":"pair-13-zh-1","text":"紫茄","category":"nature-zh","family":"eggplant"}
+{"id":"pair-13-zh-2","text":"矮瓜","category":"nature-zh","family":"eggplant"}
+{"id":"pair-13-en-1","text":"aubergine","category":"nature-en","family":"eggplant"}
+{"id":"pair-13-en-2","text":"brinjal","category":"nature-en","family":"eggplant"}
+{"id":"pair-14-zh-1","text":"嫩西葫芦","category":"nature-zh","family":"zucchini"}
+{"id":"pair-14-zh-2","text":"櫛瓜","category":"nature-zh","family":"zucchini"}
+{"id":"pair-14-en-1","text":"courgette","category":"nature-en","family":"zucchini"}
+{"id":"pair-14-en-2","text":"green courgette","category":"nature-en","family":"zucchini"}
+{"id":"pair-15-zh-1","text":"一捆香菜","category":"nature-zh","family":"bunch of cilantro"}
+{"id":"pair-15-zh-2","text":"一束芫荽葉","category":"nature-zh","family":"bunch of cilantro"}
+{"id":"pair-15-en-1","text":"a bunch of fresh coriander","category":"nature-en","family":"bunch of cilantro"}
+{"id":"pair-15-en-2","text":"Chinese parsley bunch","category":"nature-en","family":"bunch of cilantro"}
+{"id":"pair-16-zh-1","text":"绿色灯笼椒","category":"nature-zh","family":"green bell pepper"}
+{"id":"pair-16-zh-2","text":"青色甜椒","category":"nature-zh","family":"green bell pepper"}
+{"id":"pair-16-en-1","text":"green capsicum","category":"nature-en","family":"green bell pepper"}
+{"id":"pair-16-en-2","text":"green sweet pepper","category":"nature-en","family":"green bell pepper"}
+{"id":"pair-17-zh-1","text":"凤梨","category":"nature-zh","family":"pineapple"}
+{"id":"pair-17-zh-2","text":"黃梨","category":"nature-zh","family":"pineapple"}
+{"id":"pair-17-en-1","text":"ananas fruit","category":"nature-en","family":"pineapple"}
+{"id":"pair-17-en-2","text":"tropical fruit with a spiky crown","category":"nature-en","family":"pineapple"}
+{"id":"pair-18-zh-1","text":"七星瓢虫","category":"nature-zh","family":"ladybug"}
+{"id":"pair-18-zh-2","text":"瓢蟲","category":"nature-zh","family":"ladybug"}
+{"id":"pair-18-en-1","text":"ladybird","category":"nature-en","family":"ladybug"}
+{"id":"pair-18-en-2","text":"lady beetle","category":"nature-en","family":"ladybug"}
+{"id":"pair-19-zh-1","text":"逆戟鲸","category":"nature-zh","family":"orca"}
+{"id":"pair-19-zh-2","text":"虎鯨","category":"nature-zh","family":"orca"}
+{"id":"pair-19-en-1","text":"killer whale","category":"nature-en","family":"orca"}
+{"id":"pair-19-en-2","text":"black and white killer whale","category":"nature-en","family":"orca"}
+{"id":"pair-20-zh-1","text":"八爪鱼","category":"nature-zh","family":"octopus"}
+{"id":"pair-20-zh-2","text":"章魚","category":"nature-zh","family":"octopus"}
+{"id":"pair-20-en-1","text":"eight armed octopod","category":"nature-en","family":"octopus"}
+{"id":"pair-20-en-2","text":"eight armed cephalopod","category":"nature-en","family":"octopus"}
+{"id":"pair-21-zh-1","text":"淡水小龙虾","category":"nature-zh","family":"crayfish"}
+{"id":"pair-21-zh-2","text":"淡水螯蝦","category":"nature-zh","family":"crayfish"}
+{"id":"pair-21-en-1","text":"crawfish","category":"nature-en","family":"crayfish"}
+{"id":"pair-21-en-2","text":"crawdad","category":"nature-en","family":"crayfish"}
+{"id":"pair-22-zh-1","text":"萤虫","category":"nature-zh","family":"firefly"}
+{"id":"pair-22-zh-2","text":"螢火蟲","category":"nature-zh","family":"firefly"}
+{"id":"pair-22-en-1","text":"lightning bug","category":"nature-en","family":"firefly"}
+{"id":"pair-22-en-2","text":"a beetle with a glowing tail","category":"nature-en","family":"firefly"}
+{"id":"pair-23-zh-1","text":"雄鸡","category":"nature-zh","family":"rooster"}
+{"id":"pair-23-zh-2","text":"公雞","category":"nature-zh","family":"rooster"}
+{"id":"pair-23-en-1","text":"cockerel","category":"nature-en","family":"rooster"}
+{"id":"pair-23-en-2","text":"male chicken","category":"nature-en","family":"rooster"}
+{"id":"pair-24-zh-1","text":"红心火龙果","category":"nature-zh","family":"dragon fruit"}
+{"id":"pair-24-zh-2","text":"紅肉火龍果","category":"nature-zh","family":"dragon fruit"}
+{"id":"pair-24-en-1","text":"pitaya","category":"nature-en","family":"dragon fruit"}
+{"id":"pair-24-en-2","text":"pitahaya","category":"nature-en","family":"dragon fruit"}
+{"id":"pair-25-zh-1","text":"队伍里的奶妈","category":"game-zh","family":"healer"}
+{"id":"pair-25-zh-2","text":"負責補血的補師","category":"game-zh","family":"healer"}
+{"id":"pair-25-en-1","text":"party healer","category":"game-en","family":"healer"}
+{"id":"pair-25-en-2","text":"HP restoring support character","category":"game-en","family":"healer"}
+{"id":"pair-26-zh-1","text":"补血草","category":"game-zh","family":"healing herb"}
+{"id":"pair-26-zh-2","text":"回血藥草","category":"game-zh","family":"healing herb"}
+{"id":"pair-26-en-1","text":"HP recovery herb","category":"game-en","family":"healing herb"}
+{"id":"pair-26-en-2","text":"herb that restores hit points","category":"game-en","family":"healing herb"}
+{"id":"pair-27-zh-1","text":"回蓝草","category":"game-zh","family":"mana herb"}
+{"id":"pair-27-zh-2","text":"補魔草","category":"game-zh","family":"mana herb"}
+{"id":"pair-27-en-1","text":"MP restoring plant","category":"game-en","family":"mana herb"}
+{"id":"pair-27-en-2","text":"mana regen herb","category":"game-en","family":"mana herb"}
+{"id":"pair-28-zh-1","text":"接任务的叹号","category":"game-zh","family":"quest exclamation marker"}
+{"id":"pair-28-zh-2","text":"接任務的驚嘆號","category":"game-zh","family":"quest exclamation marker"}
+{"id":"pair-28-en-1","text":"quest giver exclamation point","category":"game-en","family":"quest exclamation marker"}
+{"id":"pair-28-en-2","text":"bang over an NPC with a new quest","category":"game-en","family":"quest exclamation marker"}
+{"id":"pair-29-zh-1","text":"存盘点图标","category":"game-zh","family":"save point marker"}
+{"id":"pair-29-zh-2","text":"存檔位置標誌","category":"game-zh","family":"save point marker"}
+{"id":"pair-29-en-1","text":"save spot symbol","category":"game-en","family":"save point marker"}
+{"id":"pair-29-en-2","text":"marker for saving game progress","category":"game-en","family":"save point marker"}
+{"id":"pair-30-zh-1","text":"Boss头顶的皇冠标识","category":"game-zh","family":"boss crown marker"}
+{"id":"pair-30-zh-2","text":"頭目王冠圖示","category":"game-zh","family":"boss crown marker"}
+{"id":"pair-30-en-1","text":"crown marking the level boss","category":"game-en","family":"boss crown marker"}
+{"id":"pair-30-en-2","text":"boss crown indicator","category":"game-en","family":"boss crown marker"}
+{"id":"pair-31-zh-1","text":"游戏手把","category":"game-zh","family":"game controller"}
+{"id":"pair-31-zh-2","text":"電玩手把","category":"game-zh","family":"game controller"}
+{"id":"pair-31-en-1","text":"gamepad","category":"game-en","family":"game controller"}
+{"id":"pair-31-en-2","text":"joypad","category":"game-en","family":"game controller"}
+{"id":"pair-32-zh-1","text":"微冲","category":"game-zh","family":"submachine gun"}
+{"id":"pair-32-zh-2","text":"衝鋒槍","category":"game-zh","family":"submachine gun"}
+{"id":"pair-32-en-1","text":"SMG","category":"game-en","family":"submachine gun"}
+{"id":"pair-32-en-2","text":"machine carbine","category":"game-en","family":"submachine gun"}
+{"id":"pair-33-zh-1","text":"打远距离的狙","category":"game-zh","family":"sniper rifle"}
+{"id":"pair-33-zh-2","text":"狙擊槍","category":"game-zh","family":"sniper rifle"}
+{"id":"pair-33-en-1","text":"sniper gun","category":"game-en","family":"sniper rifle"}
+{"id":"pair-33-en-2","text":"long range sniping weapon","category":"game-en","family":"sniper rifle"}
+{"id":"pair-34-zh-1","text":"致盲投掷弹","category":"game-zh","family":"flashbang"}
+{"id":"pair-34-zh-2","text":"閃光震撼彈","category":"game-zh","family":"flashbang"}
+{"id":"pair-34-en-1","text":"stun grenade","category":"game-en","family":"flashbang"}
+{"id":"pair-34-en-2","text":"blinding tactical grenade","category":"game-en","family":"flashbang"}
+{"id":"pair-35-zh-1","text":"加血的十字标志","category":"game-zh","family":"healing plus icon"}
+{"id":"pair-35-zh-2","text":"補血加號圖案","category":"game-zh","family":"healing plus icon"}
+{"id":"pair-35-en-1","text":"HP restore plus sign","category":"game-en","family":"healing plus icon"}
+{"id":"pair-35-en-2","text":"medical cross HUD symbol","category":"game-en","family":"healing plus icon"}
+{"id":"pair-36-zh-1","text":"法力水晶","category":"game-zh","family":"mana crystal"}
+{"id":"pair-36-zh-2","text":"魔能晶體","category":"game-zh","family":"mana crystal"}
+{"id":"pair-36-en-1","text":"MP crystal","category":"game-en","family":"mana crystal"}
+{"id":"pair-36-en-2","text":"magical energy crystal","category":"game-en","family":"mana crystal"}
