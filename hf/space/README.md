@@ -21,6 +21,8 @@ datasets:
 
 Explore **1,409,404 sprites** across five continents and 24 bilingual regions. Try `tomato`, `potato`, or `dungeon chest`. Select a result to find visually similar sprites, pin a subject to compare styles, or search `abandoned mine` for a scene kit. Export individual sprites or a PNG sprite sheet with original dataset IDs.
 
+Try `drgaon` for `dragon`. You can switch back to your original spelling. Precise subject matches load a small sheet with the first 12 sprites ahead of the rest. A labeled subject preview can appear while a longer description is being matched.
+
 ![Top ten CLI vocabulary matches for each Chinese query, with English labels for 番茄 / tomato, 土豆 / potato, and 地牢宝箱 / dungeon chest](../../docs/figures/search-examples.png)
 
 ![Overview of the semantic landscape in the Pixel Atlas website](../../docs/screenshots/en-explore.png)
@@ -47,7 +49,7 @@ Pre-release full-gallery measurements on 240 independent bilingual queries (120 
 
 ## Assets and licences
 
-The public Space bundles sprite tiles, an overview map, and original English captions, which can disagree with the sprite. It fetches search indexes, previews, detailed map tiles, and style suggestions on demand from the [pinned dataset revision](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual/tree/fd3ddd76ef0f890a91b92d15cbfdfafaaa0ade50). Queries run in the browser. V3 weights and the machine-translated captions are separate downloads.
+The public Space bundles sprite tiles, an overview map, and original English captions, which can disagree with the sprite. It includes precomputed results for 6,194 subjects and fetches additional search shards, previews, detailed map tiles, and style suggestions on demand from the [pinned dataset revision](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual/tree/fd3ddd76ef0f890a91b92d15cbfdfafaaa0ade50). Queries run in the browser. V3 weights and the machine-translated captions are separate downloads.
 
 [Color Planet website](https://pixelatlas.org/en/) · [Source code](https://github.com/polang233/pixel-atlas) · [Licences](https://github.com/polang233/pixel-atlas#licences)
 

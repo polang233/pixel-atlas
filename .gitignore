@@ -19,6 +19,7 @@ dist
 
 # Generated atlas and pipeline cache
 public/atlas/
+public/quick/
 pipeline/.cache/
 
 # Local notes, previews and experiments

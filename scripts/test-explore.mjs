@@ -62,7 +62,7 @@ try {
       window.searchQueries = []
       const postMessage = Worker.prototype.postMessage
       Worker.prototype.postMessage = function (message, ...options) {
-        if (message?.base?.endsWith('/atlas/semantic/search')) window.searchQueries.push(message.query)
+        if (message?.limit !== 0 && message?.base?.endsWith('/atlas/semantic/search')) window.searchQueries.push(message.query)
         return postMessage.call(this, message, ...options)
       }
     })
@@ -97,6 +97,8 @@ try {
     await page.locator('[data-zoom="0"]').click()
     await page.waitForSelector('#places button:visible')
 
+    // Force worker coverage, including the second query for slime. Both languages share a cache.
+    await page.route('**/quick/**/*.json', (route) => route.fulfill({ status: 404 }))
     const params = new URLSearchParams({ q: 'slime', mode: 'explore' })
     if (space && !en) params.set('lang', 'zh')
     await page.goto(`${host}${view.split('?')[0]}?${params}`)
@@ -190,6 +192,7 @@ try {
     assert.equal(new URL(page.url()).searchParams.get('q'), '史莱姆')
     assert.deepEqual(new Set(await visibleSubjects()), new Set([en ? 'slime' : '史莱姆']))
     assert.deepEqual(new Set(await page.evaluate(() => window.searchQueries)), new Set(['史莱姆']))
+    await page.unroute('**/quick/**/*.json')
     await page.locator('#language').click()
     await page.waitForFunction((before) => document.documentElement.lang !== before, en ? 'en' : 'zh-CN')
     await ready()
@@ -277,7 +280,7 @@ try {
   await landscape.locator('#about [data-close]').tap()
   await landscape.waitForSelector('#about', { state: 'hidden' })
   console.log('Landscape model entry passed.')
-  const images = /\/atlas\/(?:l2|semantic\/search\/[^/]+\/previews)\/[^/]+\.webp$/
+  const images = /\/(?:atlas\/(?:l2|semantic\/search\/[^/]+\/previews)|quick\/[^/]+)\/[^/]+\.webp$/
   await landscape.route(images, (route) => route.abort('internetdisconnected'))
   await landscape.locator('[name=q]').fill('slime')
   const retryImage = landscape.locator('#matches button').first()

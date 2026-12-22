@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { parseHTML } from 'linkedom'
 import { build } from 'vite'
 import { applyMessages } from '../src/i18n/dom.ts'
+import { quickConfig } from './quick-config.mjs'
 
 const outDir = resolve('.local/semantic/space')
 const external = process.env.VITE_ATLAS_BASE?.trim()
@@ -16,6 +17,9 @@ const remote = 'https://huggingface.co/datasets/polang233/pixel-atlas-bilingual/
 const remoteGeneration = 'v1-f5da1fbf889d'
 const remoteIndexDigest = 'd0421c8ac3914a0b3ce986d03fec6f98bd04cc9ba67c85079e51f23eeda54350'
 if (lite && external) throw new Error('Use either PIXEL_ATLAS_SPACE_LITE or VITE_ATLAS_BASE')
+// Optional precomputed results from scripts/build-quick.mjs, served by the Space itself.
+const quick = process.env.VITE_QUICK_BASE?.trim()
+if (quick && external) throw new Error('VITE_QUICK_BASE needs local atlas assets to verify its generation')
 const mapFiles = ['grid.bin', 'grid.bin.gzip', 'meta.json', 'overview.png', 'regions.bin', 'regions.bin.gzip', 'samples.json', 'samples.webp']
 // Keep the search files in step with the list in src/semantic/engine/search.worker.ts.
 const searchFiles = ['words.json', 'words.bin', 'centroids.bin', 'locks']
@@ -60,6 +64,7 @@ await build({
     'import.meta.env.VITE_SPACE': JSON.stringify('1'),
     'import.meta.env.VITE_ATLAS_BASE': JSON.stringify(external || '/atlas'),
     'import.meta.env.VITE_SPACE_REMOTE_BASE': JSON.stringify(lite ? remote : ''),
+    ...quickConfig(quick),
   },
   worker: { format: 'es' },
   build: {
@@ -84,6 +89,10 @@ if (!external) {
   for (const path of ['meta.json', 'cells.bin', 'subjects.json', 'cap', 'l2', ...semantic]) {
     await cp(resolve(atlas, path), resolve(outDir, 'atlas', path), { recursive: true, filter: (file) => !file.endsWith('.DS_Store') })
   }
+}
+if (quick) {
+  const path = `quick/${generation}`
+  await cp(resolve('public', path), resolve(outDir, path), { recursive: true, filter: (file) => !file.endsWith('.DS_Store') })
 }
 let card = await readFile('hf/space/README.md', 'utf8')
 const examples = 'docs/figures/search-examples.png'

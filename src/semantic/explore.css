@@ -224,6 +224,19 @@
   background: rgb(8 10 28 / 0.84);
   padding: 2px 9px;
 }
+#correction {
+  max-width: 100%;
+  padding: 2px 9px;
+  overflow-wrap: anywhere;
+  background: rgb(8 10 28 / 0.84);
+}
+#expedition #literal {
+  min-height: 24px;
+  color: var(--gold);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 #retrieval {
   color: var(--paper);
   background: var(--panel);

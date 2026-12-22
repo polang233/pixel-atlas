@@ -53,7 +53,9 @@
 
 ![五片语义大陆、搜索栏和筛选入口](docs/screenshots/zh-explore.png)
 
-精准模式优先匹配主题和已收录的别名，探索模式会展示更多关联结果。可以搜 `glowing blue mushroom` 这样的英文描述。改换词序或拼错单词可能改变结果，不保证自动纠错。
+精准模式优先匹配主题和别名，探索模式会展示更多关联结果。试试把 `dragon` 拼成 [drgaon](https://pixelatlas.org/explore/?q=drgaon)，或搜 [purpel poiton](https://pixelatlas.org/explore/?q=purpel%20poiton)。网页会提示纠正后的英文，也可以点「仍搜」保留原词。有多种可能的拼法时会尽量保留原文。
+
+搜「番茄」这样的主题时，官网和 HF 演示优先加载前 12 张。搜 `glowing blue dragon` 等描述时，等待期间可能先出现标有「主题预览」的图片，再显示完整搜索结果。
 
 <details>
 <summary>查看全库评测图与数据</summary>

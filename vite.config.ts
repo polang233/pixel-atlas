@@ -2,10 +2,12 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { parseHTML } from 'linkedom'
 import { defineConfig } from 'vite'
+import { quickConfig } from './scripts/quick-config.mjs'
 import { applyMessages } from './src/i18n/dom.ts'
 import { LOCALES, type Locale } from './src/i18n/locales.ts'
 
 export default defineConfig({
+  define: quickConfig(process.env.VITE_QUICK_BASE?.trim()),
   build: { rollupOptions: { input: { site: resolve('index.html'), explore: resolve('explore/index.html') } } },
   worker: { format: 'es' },
   plugins: [

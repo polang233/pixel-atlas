@@ -198,11 +198,12 @@ export function createLandscape(el: HTMLElement, inspect: (cell: number) => void
       (hits) => {
         if (id === seq) receive(hits)
       },
-      { quick: true },
+      // The planet's own index has the last word, so show nothing here that it would not search.
+      { quick: true, literal: true },
     )
   }
 
-  async function search(text: string, receive: (hits: SearchHit[], method: Method) => void) {
+  async function search(text: string, receive: (hits: SearchHit[], method: Method, correction?: string) => void, literal = false) {
     const id = ++seq
     locked = false
     let delivered = false
@@ -214,20 +215,25 @@ export function createLandscape(el: HTMLElement, inspect: (cell: number) => void
       // A shared region name can arrive before the terrain. Keep ordinary searches independent of map loading.
       if (!placed)
         pendingRegion = () => {
-          if (id === seq && !locked && regionForText()) void search(text, receive)
+          if (id === seq && !locked && regionForText()) void search(text, receive, literal)
         }
-      engine.run({ query: region?.query ?? text, style: '', explore: false }, (hits, method) => {
-        if (id !== seq || (delivered && locked)) return
-        if (method === 'exact') pendingRegion = undefined
-        delivered = true
-        markers = hits.map((hit) => hit.cell)
-        map?.mark(markers)
-        if (method === 'fallback') {
-          fallback = true
-          banner()
-        }
-        receive(hits, method)
-      })
+      engine.run(
+        { query: region?.query ?? text, style: '', explore: false },
+        (hits, method, correction) => {
+          if (id !== seq || (delivered && locked)) return
+          // A corrected spelling may still turn out to be the name of a region.
+          if (method === 'exact' && !correction) pendingRegion = undefined
+          delivered = true
+          markers = hits.map((hit) => hit.cell)
+          map?.mark(markers)
+          if (method === 'fallback') {
+            fallback = true
+            banner()
+          }
+          receive(hits, method, correction)
+        },
+        { literal: literal || !!region },
+      )
     } catch {
       if (id === seq) receive([], 'error')
     }
@@ -237,6 +243,10 @@ export function createLandscape(el: HTMLElement, inspect: (cell: number) => void
     save,
     search,
     glimpse,
+    /** Fetch the search code before the first query needs it. */
+    prepare() {
+      void openEngine().catch(() => {})
+    },
     reset,
     /** The panel has given up some room, or taken it back. */
     refit() {

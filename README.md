@@ -41,7 +41,9 @@ For longer descriptions, try [glowing blue mushroom](https://pixelatlas.org/en/e
 
 ![Five continents on the semantic map with search and filters](docs/screenshots/en-explore.png)
 
-**Precise** prioritizes exact subjects and known aliases. **Explore** widens the search. English phrases and common plurals work with the built-in vocabulary. Word order can affect ranking, and misspellings may produce no matches.
+**Precise** prioritizes subjects and known aliases. **Explore** widens the search. Try [drgaon](https://pixelatlas.org/en/explore/?q=drgaon) or [purpel poiton](https://pixelatlas.org/en/explore/?q=purpel%20poiton). The web search shows the correction and lets you search the original spelling. Ambiguous words may stay unchanged.
+
+For a subject like `tomato`, the site and Space can show the first 12 sprites while the rest load. For longer phrases, a labeled subject preview may appear while the full search runs.
 
 On 240 bilingual queries against the full gallery, enabling V3 in Precise mode raised top-20 subject hits from **125 to 174**. [Evaluation and limitations](hf/model/ROUND3.md) · [Bilingual captions and machine translation quality](hf/dataset/README.md)
 

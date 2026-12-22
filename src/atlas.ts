@@ -3,6 +3,7 @@
  * A "cell" (y * side + x) is the id of a sprite on the colour-wheel disc.
  */
 import { type ColorWord, translateQuery } from './search-zh.ts'
+import { correctEnglish } from './semantic/engine/spelling.ts'
 import { steadyFetch } from './semantic/engine/transfer.ts'
 
 export interface LevelMeta {
@@ -299,12 +300,25 @@ export function colorMatches(c: ColorWord, r: number, g: number, b: number) {
 /** Whether a search reads the colours of overview.png. Plain subjects need not wait for that download. */
 export function readsColour(raw: string) {
   const q = raw.trim().toLowerCase()
-  return HEX.test(q) || !!translateQuery(q).color
+  if (HEX.test(q) || translateQuery(q).color) return true
+  // The search may fall back to the corrected spelling, e.g. "purpel" as a colour.
+  const corrected = correctEnglish(raw)
+  return !!corrected && !!translateQuery(corrected).color
 }
 
 export async function search(raw: string, ov: Overview): Promise<SearchResult | null> {
   const q = raw.trim().toLowerCase()
   if (!q) return null
+  const result = await searchText(q, ov)
+  if (result.kind !== 'none') return result
+  // Only a query without any match is respelled, so existing results keep their order.
+  const corrected = correctEnglish(raw)
+  if (!corrected) return result
+  const retry = await searchText(corrected.toLowerCase(), ov)
+  return retry.kind === 'none' ? result : retry
+}
+
+async function searchText(q: string, ov: Overview): Promise<SearchResult> {
   const hex = q.match(HEX)
   if (hex) {
     let h = hex[1]

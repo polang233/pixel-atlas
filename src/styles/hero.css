@@ -145,6 +145,17 @@
   color: var(--gold);
   font-weight: 400;
 }
+.hero-status .hero-literal {
+  padding: 2px 0;
+  border: 0;
+  font: inherit;
+  color: var(--gold);
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
 .hero-tray {
   display: grid;
   grid-template-columns: repeat(6, 1fr);

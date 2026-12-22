@@ -1,8 +1,16 @@
 import { atlasUrl, loadIndex } from '../atlas'
 import { subjectTerms } from '../search-zh'
+import { correctQuery } from './correction'
 import { exactSubject, normalizeTerm } from './engine/query'
 import type { SearchHit, SearchRequest, SearchResponse } from './engine/search'
 import { deleteModel, downloadFiles, hasModel, modelNames, readModel, saveModel } from './model-cache'
+import { quickHits, quickSubject, relatedSubject } from './quick'
+
+/** Milliseconds a precomputed result may take before the full engine is asked instead. */
+const QUICK_WAIT = 2500
+/** A warm engine usually answers within this time, so a preview would only flicker. */
+const PREVIEW_DELAY = 250
+const pause = (ms: number) => new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), ms))
 
 export type Filters = Pick<SearchRequest, 'query' | 'style' | 'subject' | 'similar' | 'parts' | 'explore'>
 export const active = (f: Filters) => !!(f.query || f.subject || f.style || f.similar !== undefined)
@@ -60,8 +68,18 @@ async function fallback(filters: Filters, limit: number): Promise<{ hits: Search
   return { hits, method: hits.length ? (exact ? 'exact' : 'fallback') : 'error' }
 }
 
-export type Method = 'vocabulary' | 'encoder' | 'fallback' | 'error' | 'exact'
-type Response = (hits: SearchHit[], method: Method) => void
+/** `preview` shows the main subject of a description until the search itself has an answer. */
+export type Method = 'vocabulary' | 'encoder' | 'fallback' | 'error' | 'exact' | 'preview'
+/** `correction` is the spelling that was searched, when it differs from the query. */
+type Response = (hits: SearchHit[], method: Method, correction?: string) => void
+interface RunOptions {
+  /** Stop at the small vocabulary index, without the model or the full subject index. */
+  quick?: boolean
+  /** Search the query as typed. */
+  literal?: boolean
+  /** Accept a `preview` before the first answer. */
+  previews?: boolean
+}
 type ModelKind = 'v3' | 'custom'
 interface EncoderResponse {
   seq: number
@@ -306,20 +324,46 @@ export function createSearch(onEncoderFailure: () => void) {
     }
   }
 
-  /** `quick` stops at the small vocabulary index, without the model or the full subject index. */
-  function run(filters: Filters, receive: Response, { quick = false } = {}) {
+  function run(input: Filters, receive: Response, { quick = false, literal = false, previews = false }: RunOptions = {}) {
     reset()
     const controller = new AbortController()
     current = controller
     const { signal } = controller
     const id = ++seq
+    const correction = literal || input.parts?.length || input.similar !== undefined ? undefined : correctQuery(input.query)
+    const filters = correction ? { ...input, query: correction } : input
     const request = { ...filters, explore: filters.explore === true, base, seq: id * 2, limit: 96, preview: true }
     const deliver = (hits: SearchHit[], method: Method) => {
-      if (!signal.aborted) receive(hits, method)
+      if (!signal.aborted) receive(hits, method, correction)
     }
 
     void (async () => {
+      const subject = quickSubject(filters)
+      if (subject >= 0) {
+        // The worker only drops an abandoned search when another arrives. An empty one frees the connection.
+        engine?.postMessage({ ...request, seq: request.seq - 1, query: '', subject: undefined, limit: 0 })
+        const hits = await Promise.race([quickHits(subject), pause(QUICK_WAIT)])
+        if (signal.aborted) return
+        if (hits) {
+          deliver(hits, 'exact')
+          controller.abort()
+          return
+        }
+      }
+
       const vocabulary = retrieve(request, signal)
+      const related = previews && subject < 0 ? relatedSubject(filters) : -1
+      if (related >= 0) {
+        let answered = false
+        void vocabulary.then(() => {
+          answered = true
+        })
+        void pause(PREVIEW_DELAY).then(async () => {
+          if (answered || signal.aborted) return
+          const hits = await quickHits(related)
+          if (hits && !answered) deliver(hits, 'preview')
+        })
+      }
       const vector = quick ? undefined : encode(filters, id, signal)
       const first = await vocabulary
       if (signal.aborted) return

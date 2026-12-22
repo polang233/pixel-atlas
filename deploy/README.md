@@ -59,6 +59,8 @@ VITE_V3_DOWNLOAD_BASE=https://huggingface.co/polang233/pixel-atlas-v3/resolve/5e
 npm run deploy
 ```
 
+To serve precomputed results, run `node scripts/build-quick.mjs` with the same atlas generation as the CDN. Set `VITE_QUICK_BASE=/quick/<generation>` on the deployment command. Keep only that generation under `public/quick/`. Omit the variable to use the normal search path. See [build instructions](../hf/README.md).
+
 This builds with `VITE_ATLAS_BASE=https://cdn.pixelatlas.org/atlas/v2` by default. Set the variable explicitly to use a different verified atlas. The command removes `dist/atlas` and runs `wrangler deploy --config deploy/wrangler.jsonc`, which attaches `pixelatlas.org` and `www.pixelatlas.org` as custom domains. Cache headers come from `public/_headers`. Verify the complete atlas on R2 before deploying the site.
 
 Do not run bare `wrangler deploy` or `wrangler pages project create` in the repo root: recent Wrangler versions then auto-configure the project and rewrite `package.json` and the Vite config.

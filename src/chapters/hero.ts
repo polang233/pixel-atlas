@@ -30,7 +30,9 @@ import {
 import { sound } from '../audio'
 import { escapeHtml, formatCount, formatInt, getLocale, onLocaleChange, t } from '../i18n'
 import { zhLabel } from '../search-zh'
+import { warmSearch } from '../semantic/correction'
 import type { SearchHit } from '../semantic/engine/search'
+import { warmQuick } from '../semantic/quick'
 import { thumbnail } from '../semantic/thumbnails'
 import { ownTouches } from '../touch'
 import type { Chapter } from '../types'
@@ -1366,6 +1368,8 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Her
   let tourAt = -1
   let searchSeq = 0
   let resultQuery: string | null = null
+  /** a query the visitor asked for as typed, after it had been corrected */
+  let literalQuery: string | null = null
   let deb = 0
   let indexLoaded = false
 
@@ -1758,27 +1762,42 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Her
       })
       // Better results can follow the first ones. Announce a search only once.
       let announced = restore
-      await landscape.search(q, (hits, method) => {
-        if (seq !== searchSeq || !continent) return
-        const cells = hits.map((hit) => hit.cell)
-        if (!announced) {
-          announced = true
-          if (cells.length) sound.results(cells.length)
-          else sound.nothing()
-        }
-        resultQuery = q
-        renderTray(cells, hits)
-        showStatus(() => {
-          if (method === 'error') {
-            status.textContent = t('hero.status.retry')
-            return
+      await landscape.search(
+        q,
+        (hits, method, correction) => {
+          if (seq !== searchSeq || !continent) return
+          const cells = hits.map((hit) => hit.cell)
+          if (!announced) {
+            announced = true
+            if (cells.length) sound.results(cells.length)
+            else sound.nothing()
           }
-          const source = t(method === 'exact' ? 'explore.methodExact' : method === 'encoder' ? 'explore.methodModel' : 'explore.methodVocabulary')
-          const result = cells.length ? t('hero.matches', { n: cells.length }) : t('hero.status.none', { query: q, english: '' })
-          status.textContent = `${source} · ${result}`
-        })
-        if (fly && active && selected < 0 && cells.length && document.activeElement === input) step(1)
-      })
+          resultQuery = q
+          renderTray(cells, hits)
+          showStatus(() => {
+            if (method === 'error') {
+              status.textContent = t('hero.status.retry')
+              return
+            }
+            const source = t(method === 'exact' ? 'explore.methodExact' : method === 'encoder' ? 'explore.methodModel' : 'explore.methodVocabulary')
+            const result = cells.length ? t('hero.matches', { n: cells.length }) : t('hero.status.none', { query: correction ?? q, english: '' })
+            status.textContent = `${source} · ${result}`
+            if (!correction) return
+            const typed = document.createElement('button')
+            typed.type = 'button'
+            typed.className = 'hero-literal'
+            typed.textContent = t('explore.literal', { query: q })
+            typed.addEventListener('click', () => {
+              sound.click()
+              literalQuery = q
+              void runSearch()
+            })
+            status.prepend(t('explore.corrected', { query: correction }), ' ', typed, ' · ')
+          })
+          if (fly && active && selected < 0 && cells.length && document.activeElement === input) step(1)
+        },
+        literalQuery === q,
+      )
       return
     }
     // Only a colour is looked up in the overview. Everything else can be searched before it arrives.
@@ -1897,6 +1916,9 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Her
   function scheduleSearch() {
     clearTimeout(deb)
     clearSearch()
+    const query = input.value.trim()
+    if (continent) warmSearch({ query, style: '' }, literalQuery === query)
+    else if (!indexLoaded) warmQuick({ query, style: '' })
     deb = window.setTimeout(() => runSearch(false), 160)
   }
   input.addEventListener('compositionstart', () => {
@@ -1915,6 +1937,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Her
   })
   input.addEventListener('focus', () => {
     drawer(true)
+    landscape.prepare()
     if (continent) return
     void loadIndex().then(
       () => {

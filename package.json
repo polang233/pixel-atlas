@@ -33,6 +33,7 @@
     "test:islands": "node scripts/test-islands.mjs",
     "test:collection": "node scripts/test-collection.mjs",
     "test:model-cache": "node scripts/test-model-cache.mjs",
+    "test:quick": "node scripts/test-quick.mjs",
     "test:space": "node scripts/test-explore.mjs --space",
     "test:cli": "npm test --prefix cli"
   },

@@ -7,6 +7,7 @@ import { scenes, styles, suggestions } from '../i18n/messages/explore'
 import { zhLabel } from '../search-zh'
 import { reducedMotion } from '../types'
 import { suggestedStyles } from './assets'
+import { warmSearch } from './correction'
 import type { SearchHit } from './engine/search'
 import { bindFavorites } from './favorites'
 import { bindModelDownload } from './model-controls'
@@ -23,6 +24,8 @@ const mode = $<HTMLSelectElement>('#mode')
 const status = $('#status')
 const retry = $('#retry')
 const retrieval = $('#retrieval')
+const correctionNote = $('#correction')
+const literal = $<HTMLButtonElement>('#literal')
 const applyResults = $<HTMLButtonElement>('#apply-results')
 const clear = $('#clear')
 const lock = $('#lock')
@@ -83,7 +86,9 @@ let world: ReturnType<typeof createWorld> | undefined
 let loading = true
 let placed = false
 let mapFailed = false
-type SearchResult = { hits: SearchHit[]; filters: Filters; method: Method; elapsed: number }
+type SearchResult = { hits: SearchHit[]; filters: Filters; method: Method; elapsed: number; correction?: string }
+/** A query the visitor asked for as typed, after it had been corrected. */
+let literalQuery: string | undefined
 let displayed: SearchResult | undefined
 let pending: SearchResult | undefined
 let group = -1,
@@ -794,14 +799,32 @@ function readingResults() {
   )
 }
 
+function showCorrection(result?: SearchResult) {
+  const correction = result?.correction
+  correctionNote.hidden = !correction
+  if (!result || !correction) return
+  const { query } = result.filters
+  correctionNote.querySelector('span')!.textContent = t('explore.corrected', { query: correction })
+  literal.textContent = t('explore.literal', { query })
+  literal.onclick = () => {
+    sound.click()
+    literalQuery = query
+    // The visitor asked for other results, so nothing on screen needs protecting.
+    displayed = undefined
+    update()
+  }
+}
+
 function reportResult({ hits, method, elapsed }: SearchResult) {
   if (method === 'error') setStatus(t('explore.searchError'), () => update())
+  else if (method === 'preview') setStatus(t('explore.previewing', { subject: subjectName(hits[0].subject) }))
   else if (method === 'fallback') setStatus(t('explore.limited'), () => update())
   else setStatus(hits.length ? t('explore.matches', { n: hits.length, ms: elapsed }) : t('explore.noMatch'))
 }
 
 function apply(result: SearchResult) {
   setPending()
+  const previewed = displayed?.method === 'preview' && displayed.filters === result.filters
   displayed = result
   for (const cell of selected) if (!result.hits.some((hit) => hit.cell === cell)) selected.delete(cell)
   group = -1
@@ -810,16 +833,18 @@ function apply(result: SearchResult) {
   if (method === 'encoder' && unloadModel.hidden) $('#model-info').textContent = t('explore.modelConfigured')
   retrieval.hidden = method === 'error'
   if (method === 'fallback') retrieval.textContent = t('explore.methodFallback')
+  else if (method === 'preview') retrieval.textContent = t('explore.methodPreview')
   else if (f.parts) retrieval.textContent = t('explore.methodKit')
   else if (f.similar !== undefined) retrieval.textContent = t('explore.methodSimilar')
   else if (!f.query && !f.subject) retrieval.textContent = t('explore.methodStyle')
   else if (method === 'exact') retrieval.textContent = t('explore.methodExact')
   else if (method === 'encoder') retrieval.textContent = t('explore.methodModel')
   else retrieval.textContent = t('explore.methodVocabulary')
+  showCorrection(result)
   display()
   reportResult(result)
-  if (result.hits.length) sound.results(result.hits.length)
-  else sound.nothing()
+  if (!result.hits.length) sound.nothing()
+  else if (!previewed) sound.results(result.hits.length)
 }
 
 applyResults.onclick = () => {
@@ -853,6 +878,7 @@ function update(delay = 0) {
     lastRequest = requestKey
   }
   const sameSearch = displayed && searchParams(displayed.filters).toString() === requestKey
+  if (!sameSearch) showCorrection()
   syncLinks()
   foldCopy()
   clear.hidden = !enabled
@@ -873,22 +899,29 @@ function update(delay = 0) {
   results.inert = !sameSearch || (!readingResults() && !page && group < 0)
   setStatus(t('explore.searching'))
   const start = performance.now()
+  warmSearch(f, literalQuery === f.query)
   timer = window.setTimeout(() => {
-    search.run(f, (hits, method) => {
-      if (id !== run) return
-      // The subject-only fallback cannot satisfy these retrieval constraints.
-      if (method === 'fallback' && (!hits.length || f.style || f.parts || f.similar !== undefined)) method = 'error'
-      const hasMatches = displayed?.hits.length && searchParams(displayed.filters).toString() === requestKey
-      const protectedView = hasMatches && (readingResults() || (!results.inert && (page > 0 || group >= 0)))
-      if (method === 'error' && (pending || hasMatches)) {
-        if (!results.hidden) results.inert = false
-        setStatus(t('explore.searchError'), () => update())
-        return
-      }
-      const result = { hits: method === 'error' ? [] : hits, filters: f, method, elapsed: Math.round(performance.now() - start) }
-      if (pending || protectedView) setPending(result)
-      else apply(result)
-    })
+    search.run(
+      f,
+      (hits, method, correction) => {
+        if (id !== run) return
+        // The subject-only fallback cannot satisfy these retrieval constraints.
+        if (method === 'fallback' && (!hits.length || f.style || f.parts || f.similar !== undefined)) method = 'error'
+        const hasMatches = displayed?.hits.length && searchParams(displayed.filters).toString() === requestKey
+        // A preview only fills an empty wait. It never replaces an answer to the same search.
+        if (method === 'preview' && (pending || hasMatches)) return
+        const protectedView = hasMatches && (readingResults() || (!results.inert && (page > 0 || group >= 0)))
+        if (method === 'error' && (pending || hasMatches)) {
+          if (!results.hidden) results.inert = false
+          setStatus(t('explore.searchError'), () => update())
+          return
+        }
+        const result = { hits: method === 'error' ? [] : hits, filters: f, method, elapsed: Math.round(performance.now() - start), correction }
+        if (pending || protectedView) setPending(result)
+        else apply(result)
+      },
+      { previews: true, literal: literalQuery === f.query },
+    )
   }, delay)
 }
 form.onsubmit = (e) => {

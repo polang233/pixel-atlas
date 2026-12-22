@@ -67,7 +67,24 @@ It bundles the base atlas metadata, `cap/`, `l2/` and the eight files at the roo
 
 The build also reads the local style metadata. It stops unless their color layouts match the map and the generation is `v1-f5da1fbf889d`. It also checks all eight map files and 101 local index files against one digest from the pinned dataset. To update the release, verify those files against the new dataset’s `SHA256SUMS`. Sort the relative paths under `atlas/` lexically and hash the corresponding lines (lowercase SHA-256, two spaces, path without `atlas/`, LF). Update the URL, generation and digest together in `scripts/build-space.mjs`.
 
-To load the whole atlas from a CDN instead, leave `PIXEL_ATLAS_SPACE_LITE` unset and set `VITE_ATLAS_BASE` to a verified absolute HTTPS atlas prefix when building. The CDN must include the semantic directories, allow the actual Space iframe origin via CORS, and serve WebP, JSON and binary files. See [deployment notes](../deploy/README.md). A versioned asset root prevents stale combinations.
+### Precomputed results
+
+An optional build step stores the first 96 results of each plain precise subject search, so the page can show them without waiting for the index shards and preview sheets. It runs the same search engine as the page on the complete local index and previews. Install the CLI dependencies first with `npm ci --prefix cli`.
+
+```sh
+node scripts/build-quick.mjs
+PIXEL_ATLAS_SPACE_LITE=1 VITE_QUICK_BASE=/quick/v1-f5da1fbf889d npm run build:space
+```
+
+The script writes `public/quick/<generation>/` for the generation in the local search manifest and refuses to replace an existing directory. Remove that directory to rebuild it. `VITE_QUICK_BASE` must be `/quick/<generation>` without a trailing slash. The Space build checks that it matches the local generation and that every group is present, then copies the files into the Space. Without the variable, the build omits these files and every search uses the regular index.
+
+Subjects are grouped by eight in manifest order. For group `g`, `g.json` lists the cells of each subject in result order, `g.webp` holds the first 12 sprites per subject and `g-more.webp` the other 84. Both sheets are lossless and 12 sprites wide. An empty list means that the regular search must handle that subject.
+
+For the main site, set the same variable when running the regular build with the generation of its atlas. Vite copies everything under `public/quick/`, so keep only the generation you are publishing there.
+
+### CDN assets
+
+To load the whole atlas from a CDN instead, leave `VITE_QUICK_BASE` and `PIXEL_ATLAS_SPACE_LITE` unset and set `VITE_ATLAS_BASE` to a verified absolute HTTPS atlas prefix when building. The CDN must include the semantic directories, allow the actual Space iframe origin via CORS, and serve WebP, JSON and binary files. See [deployment notes](../deploy/README.md). A versioned asset root prevents stale combinations.
 
 ## Model
 
