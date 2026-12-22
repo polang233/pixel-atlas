@@ -91,6 +91,42 @@ async function checkStored(page, expected) {
   assert.equal(count, Number(expected), 'Unexpected persisted V3 record count')
 }
 
+async function collectResultCells(page) {
+  const cards = page.locator('#results:not([hidden]):not([inert]) #matches button[data-cell]')
+  await cards.first().locator('canvas').waitFor()
+  const ordered = await page.evaluate(() => {
+    const pager = document.querySelector('#page')
+    const prev = document.querySelector('#prev')
+    const next = document.querySelector('#next')
+    const count = Number(/^Top ([\d,]+)\b/.exec(document.querySelector('#status').textContent)?.[1].replaceAll(',', ''))
+    const pages = Number(/^1 \/ (\d+)$/.exec(pager.textContent)?.[1])
+    if (!Number.isSafeInteger(count) || !Number.isSafeInteger(pages) || count < pages || pages < 1) {
+      throw new Error('Invalid result total or starting page: ' + pager.textContent)
+    }
+    const cells = () => [...document.querySelectorAll('#matches button[data-cell]')].map((button) => button.dataset.cell)
+    const first = cells()
+    const all = []
+    // Run the pager in one browser task without moving focus into the results.
+    for (let index = 1; index <= pages; index++) {
+      if (pager.textContent !== index + ' / ' + pages || next.disabled !== (index === pages)) {
+        throw new Error('Unexpected result page: ' + pager.textContent)
+      }
+      all.push(...cells())
+      if (index < pages) next.click()
+    }
+    for (let index = pages - 1; index >= 1; index--) {
+      prev.click()
+      if (pager.textContent !== index + ' / ' + pages) throw new Error('Could not restore page ' + index)
+    }
+    if (cells().join(',') !== first.join(',')) throw new Error('First result page changed during pagination')
+    if (all.length !== count) throw new Error('Expected ' + count + ' result cells, got ' + all.length)
+    if (new Set(all).size !== all.length) throw new Error('Duplicate result cells across pages')
+    return all
+  })
+  await cards.first().locator('canvas').waitFor()
+  return ordered
+}
+
 async function exercise(context, host, download) {
   const page = await context.newPage()
   page.setDefaultTimeout(30000)
@@ -128,9 +164,7 @@ async function exercise(context, host, download) {
       label,
       { timeout },
     )
-    const cards = page.locator('#results:not([hidden]):not([inert]) #matches button[data-cell]')
-    await cards.first().locator('canvas').waitFor()
-    return cards.evaluateAll((buttons) => buttons.map((button) => button.dataset.cell))
+    return collectResultCells(page)
   }
 
   await page.goto(explore)
