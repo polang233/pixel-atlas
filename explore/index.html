@@ -26,6 +26,7 @@
   <body>
     <main id="expedition">
       <canvas id="world" tabindex="0" data-i18n-attr="aria-label:explore.map"></canvas>
+      <div class="land-preview" aria-hidden="true"><img src="/src/assets/continent-preview.webp?inline" width="2272" height="1464" alt=""></div>
       <div id="places"></div>
       <div id="tooltip" hidden></div>
       <header>
@@ -48,6 +49,7 @@
             <input name="q" type="search" data-i18n-attr="placeholder:explore.placeholder; aria-label:hero.searchLabel" enterkeyhint="search" maxlength="180" spellcheck="false">
             <button id="clear" type="button" data-i18n-attr="aria-label:explore.reset" hidden>×</button>
             <select id="style" data-i18n-attr="aria-label:explore.style"></select>
+            <button id="fold" type="button" data-i18n-attr="aria-label:hero.fold; title:hero.fold" aria-expanded="true"><svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path class="fold-close" fill="currentColor" d="M0 1h2v10H0zM4 5h8v2H4zM5 4h2v4H5zM6 3h2v6H6z" /><path class="fold-open" fill="currentColor" d="M2 0h4v2H2zM0 2h2v4H0zM6 2h2v4H6zM2 6h4v2H2zM7 7h2v2H7zM9 9h2v2H9z" /></svg></button>
           </div>
           <div class="line">
             <label class="ranking">
@@ -92,6 +94,7 @@
       <footer>
         <span id="count"></span>
         <span data-i18n="explore.hint"></span>
+        <a class="hf-link" href="https://huggingface.co/collections/polang233/pixel-atlas" target="_blank" rel="noopener" data-i18n-attr="aria-label:nav.huggingface; title:nav.huggingface"><img src="/src/assets/hugging-face.svg" width="16" height="16" alt=""><b>Hugging Face</b></a>
         <button type="button" id="credits" data-i18n="explore.credits"></button>
       </footer>
       <dialog id="library" aria-labelledby="library-title">
@@ -143,6 +146,7 @@
           <p id="model-state" role="status" data-i18n="explore.files"></p>
         </section>
         <p data-i18n="explore.license"></p>
+        <a href="https://huggingface.co/collections/polang233/pixel-atlas" target="_blank" rel="noopener"><img src="/src/assets/hugging-face.svg" width="16" height="16" alt=""> <span data-i18n="outro.huggingface"></span></a>
         <a href="https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m" target="_blank" rel="noopener">Angais · Pixel Art Atlas ↗</a>
         <a href="https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt/discussions/1" target="_blank" rel="noopener">Tom Aarsen · TinyCLIP ↗</a>
         <a href="https://github.com/polang233/pixel-atlas#licences" target="_blank" rel="noopener">Pixel Atlas · GitHub ↗</a>

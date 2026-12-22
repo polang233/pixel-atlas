@@ -53,11 +53,21 @@ The published dataset also includes `data/captions.csv.gz` for the Hugging Face 
 
 ## Static Space
 
-The public demo bundles sprite tiles, original English captions from Angais and an overview map. It fetches search indexes, previews, detailed map tiles and style suggestions on demand from the published dataset, pinned to revision `fd3ddd76ef0f890a91b92d15cbfdfafaaa0ade50`.
+The public demo bundles sprite tiles, original English captions from Angais and an overview map, plus the search vocabulary and subject lists. It fetches image vectors, previews, detailed map tiles and style suggestions on demand from the published dataset, pinned to revision `fd3ddd76ef0f890a91b92d15cbfdfafaaa0ade50`.
 
 `npm run build:space` prepares a stand-alone [static HTML Space](https://huggingface.co/docs/hub/spaces-sdks-static) under `.local/semantic/space`. It defaults to English and supports `?lang=zh`. The default build includes original sprite and caption tiles, map tiles, search previews, metadata and search shards, and omits the machine-translated Chinese caption candidates (while the website can optionally load screened `candidate` Chinese captions). Use the root of the output directory as the Space repository. Serve the directory at the HTTP origin root for local preview. The original planet and workshop links open the main site.
 
-For a smaller package, set `VITE_ATLAS_BASE` to a verified absolute HTTPS atlas prefix when building. The CDN must include the semantic directories, allow the actual Space iframe origin via CORS, and serve WebP, JSON and binary files. See [deployment notes](../deploy/README.md). A versioned asset root prevents stale combinations.
+To reproduce the smaller public demo, build the lite variant:
+
+```sh
+PIXEL_ATLAS_SPACE_LITE=1 npm run build:space
+```
+
+It bundles the base atlas metadata, `cap/`, `l2/` and the eight files at the root of `semantic/map/`. It also bundles about 5 MB of the search index: `manifest.json` and, from the generation directory, `words.json`, `words.bin`, `centroids.bin` and `locks/`. The search worker reads these from the Space itself, so looking up a word needs no Hub redirect. The `shards/`, `cells/` and `previews/` directories of the index, map districts and tiles, and `semantic/styles/` load on demand from the pinned dataset revision above. Ranking and showing results therefore still needs the Hub.
+
+The build also reads the local style metadata. It stops unless their color layouts match the map and the generation is `v1-f5da1fbf889d`. It also checks all eight map files and 101 local index files against one digest from the pinned dataset. To update the release, verify those files against the new dataset’s `SHA256SUMS`. Sort the relative paths under `atlas/` lexically and hash the corresponding lines (lowercase SHA-256, two spaces, path without `atlas/`, LF). Update the URL, generation and digest together in `scripts/build-space.mjs`.
+
+To load the whole atlas from a CDN instead, leave `PIXEL_ATLAS_SPACE_LITE` unset and set `VITE_ATLAS_BASE` to a verified absolute HTTPS atlas prefix when building. The CDN must include the semantic directories, allow the actual Space iframe origin via CORS, and serve WebP, JSON and binary files. See [deployment notes](../deploy/README.md). A versioned asset root prevents stale combinations.
 
 ## Model
 

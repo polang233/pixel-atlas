@@ -1,11 +1,23 @@
-import { SearchEngine, type SearchRequest, type SearchResponse } from './search.ts'
+import { type SearchAssetReader, SearchEngine, type SearchRequest, type SearchResponse } from './search.ts'
 
 const worker = self as unknown as {
   addEventListener(type: 'message', listener: (event: MessageEvent<SearchRequest>) => void): void
   postMessage(response: SearchResponse): void
 }
 
-const engine = new SearchEngine()
+// The lite Space bundles the small index files that scripts/build-space.mjs copies. Read those from
+// its own origin and leave every other URL, including preview locators, on the pinned dataset.
+const remoteBase: string | undefined = import.meta.env?.VITE_SPACE_REMOTE_BASE
+const bundled = /^(?:manifest\.json|v1-[a-f0-9]{12}\/(?:words\.json|words\.bin|centroids\.bin|locks\/\d+\.json))$/
+function liteReader(remote: string): SearchAssetReader {
+  const prefix = `${remote}/semantic/search/`
+  return (url, init) => {
+    const path = url.startsWith(prefix) ? url.slice(prefix.length) : ''
+    return fetch(bundled.test(path) ? `/atlas/semantic/search/${path}` : url, init)
+  }
+}
+
+const engine = new SearchEngine(remoteBase ? liteReader(remoteBase) : undefined, { shares: true })
 
 async function retrieve(request: SearchRequest, signal: AbortSignal) {
   const { parts } = request

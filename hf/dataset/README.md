@@ -25,11 +25,15 @@ configs:
 
 # Pixel Atlas · Semantic landscape
 
-A companion semantic map and retrieval index for [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m). This independent project maps all 1,409,404 original 16×16 sprites into five continents and 24 bilingual regions, with localized names for all 6,194 subjects and 17 automated style prompts. Browse the [source and reconstruction tools](https://github.com/polang233/pixel-atlas).
+（**中文速览**　用这份数据按主题或地图区域查找 1,409,404 张像素素材。先到试玩页搜「地牢宝箱」，再到 Dataset Viewer 按 `datasetIndex` 对照语义坐标和双语描述。）
 
-![Semantic landscape map of 1,409,404 sprites grouped into five continents and 24 bilingual regions](../../docs/screenshots/en-explore.png)
+[HF Collection](https://huggingface.co/collections/polang233/pixel-atlas) · [Dataset](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual) · [V3 Model](https://huggingface.co/polang233/pixel-atlas-v3) · [Demo Space](https://huggingface.co/spaces/polang233/pixel-atlas-demo)
 
-（本数据包覆盖 1,409,404 张原始 16×16 素材的语义坐标、5 片大陆与 24 个双语地区、6,194 个双语主题名及 17 种自动风格标签，通过原始 ZIP 行号关联上游素材。）
+Pixel Atlas maps **1,409,404 original 16×16 sprites** from [Angais](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m) into five continents and 24 bilingual regions, with 6,194 bilingual subjects and 17 automated style tags. Open the `default` table in the Dataset Viewer to inspect map coordinates and labels. Use the original ZIP row number (`datasetIndex`) to join the tables and recover the source sprite. The ZIP remains upstream.
+
+![Semantic landscape overview in the Pixel Atlas website](../../docs/screenshots/en-explore.png)
+
+![Top ten CLI vocabulary matches for each Chinese query, with English labels for 番茄 / tomato, 土豆 / potato, and 地牢宝箱 / dungeon chest](../../docs/figures/search-examples.png)
 
 ## Joining the data
 
@@ -44,30 +48,30 @@ A companion semantic map and retrieval index for [Angais/pixel-art-atlas-1.4m](h
 | region, regionEn, regionZh | Numeric region ID plus English and Chinese place names for this build |
 | styles | Zero or more candidate style IDs separated by a vertical bar |
 
-Read the table with the Python standard library to look up sprites by master ID (`datasetIndex`) or English `subject`:
+Read the table with the Python standard library to look up sprites by master ID (`datasetIndex`) or English subject:
 
 ```python
 import csv
 import gzip
 
 target_id = "42"
-target_subject = "treasure chest"
-matches = []
+target_subjects = {"tomato", "potato"}
+matches = dict.fromkeys(target_subjects, 0)
 
 with gzip.open("data/landscape.csv.gz", "rt", encoding="utf-8", newline="") as f:
     for row in csv.DictReader(f):
         if row["datasetIndex"] == target_id:
             print("By ID:", row["datasetIndex"], row["subject"], row["subjectZh"], row["regionEn"])
-        if row["subject"] == target_subject:
-            matches.append(row)
+        if row["subject"] in matches:
+            matches[row["subject"]] += 1
 
-print(f"Matched {len(matches)} rows for {target_subject}")
+print(matches)
 ```
 
 <!-- BEGIN CAPTIONS -->
 ## Bilingual captions (`captions` config)
 
-For cross-lingual retrieval and research, this package also provides a separate `captions` config (`data/captions.jsonl.gz`). The `default` map table (`data/landscape.csv.gz`) adds no extra columns and can still be packaged on its own. Static Space builds do not ship these caption candidates, while the website can optionally load screened `candidate` Chinese items locally.
+The published `captions` config uses `data/captions.csv.gz` for the Hub Viewer. Download `data/captions.jsonl.gz` for the same five fields and rows, with JSON nulls preserved. The local staging script emits JSONL and the release step prepares the Viewer CSV. The standalone `default` config contains the map fields. The website can load screened `candidate` Chinese captions locally.
 
 `data/captions.jsonl.gz` covers all 1,409,404 original sprite IDs in zero-based `datasetIndex` order, joining directly on the original ZIP row number (`tokens.npy`, `objects.json`, and `captions.json`). Each line uses five strict fields:
 
@@ -115,8 +119,6 @@ print(f"Found {count:,} candidate bilingual captions")
 - `atlas/semantic/map`: lossless WebP map tiles rearranged from original sprite pixels
 - `atlas/semantic/styles`: original-ID bitmask and metadata for the 17 automated style prompts
 - `vocabulary.json`: searchable bilingual terms and curated aliases
-
-Every one of the 6,194 subjects has a Simplified Chinese display name. The original sprite ZIP remains in the upstream dataset.
 
 To serve the local web app, pair these files with the matching base color atlas (including its sprite and caption tiles). Confirm that map, search, and style metadata share the base layout's `layoutSha256`, confirm that style metadata references the search manifest's `generation`, and verify all files against `SHA256SUMS`. See the [staging and reconstruction guide](https://github.com/polang233/pixel-atlas/tree/main/hf#local-builds).
 

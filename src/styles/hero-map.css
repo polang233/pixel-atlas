@@ -454,7 +454,7 @@ html[lang='en'] .hero-switch {
     grid-template-columns: 2fr 3fr;
   }
   .hero-switch span:first-child,
-  .ch-hero:not(.drawer-open) .hero-panel > :not(.hero-switch, .hero-drawer, .hero-search) {
+  .ch-hero:not(.drawer-open) .hero-panel > :not(.hero-switch, .hero-drawer, .hero-fold, .hero-search) {
     display: none;
   }
   .hero-switch span + span {

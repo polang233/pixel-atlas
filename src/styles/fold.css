@@ -1,0 +1,162 @@
+/* ===== the search panels of / and /explore shrink to a magnifier =====
+   hero.ts and semantic/main.ts animate the size between the two states. */
+:is(.hero-fold, #fold) svg {
+  display: block;
+}
+.fold-open,
+.is-folded .fold-close {
+  display: none;
+}
+.is-folded .fold-open {
+  display: inline;
+}
+/* A gold dot: there is a search in there. */
+:is(.hero-fold, #fold)[data-query]::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 10px;
+  height: 10px;
+  background: var(--gold);
+  border: 2px solid #0b0f26;
+}
+
+/* ---------- home ---------- */
+.hero-fold {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 38px;
+  padding: 0;
+  color: var(--coast);
+  background: #080d1c;
+  border: 2px solid #334864;
+  cursor: pointer;
+}
+.hero-fold:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.ch-hero:is(.is-exploring, .is-deep) .hero-fold {
+  top: 10px;
+  right: 12px;
+}
+.ch-hero.is-folded .hero-panel > :not(.hero-fold, .hero-switch) {
+  display: none !important;
+}
+.ch-hero.is-folded .hero-fold {
+  position: relative;
+  inset: auto;
+  color: var(--gold);
+  border-color: var(--paper);
+}
+@media (min-width: 821px) {
+  .hero-switch {
+    margin-right: 48px;
+  }
+  .ch-hero.is-folded {
+    --map-left: 24px;
+  }
+  .ch-hero.is-folded .hero-panel {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    padding: 8px;
+    /* The dot sits on the corner of the button. */
+    overflow: visible;
+  }
+  .ch-hero.is-folded .hero-fold {
+    order: -1;
+  }
+  .ch-hero.is-folded .hero-switch {
+    width: 184px;
+    margin-right: 0;
+  }
+  .ch-hero.is-folded .hero-switch span:first-child {
+    display: none;
+  }
+  .ch-hero.is-folded .hero-switch span + span {
+    display: inline;
+  }
+}
+@media (min-width: 821px) and (max-height: 520px) {
+  .ch-hero .hero-fold {
+    top: 10px;
+  }
+}
+@media (max-width: 820px) {
+  .ch-hero .hero-fold,
+  .ch-hero:is(.is-exploring, .is-deep) .hero-fold {
+    top: 8px;
+    right: 56px;
+    width: 44px;
+    height: 54px;
+  }
+  .ch-hero .hero-search {
+    margin-right: 100px;
+  }
+  /* The fold button needs the room, and the field has a placeholder to say what it is. */
+  .hero-search > span {
+    display: none;
+  }
+  .ch-hero.is-folded .hero-panel {
+    width: auto;
+    padding: 5px;
+    overflow: visible;
+  }
+  .ch-hero.is-folded .hero-panel > .hero-fold {
+    inset: auto;
+    height: 44px;
+  }
+}
+
+/* The mark and the big name belong to the planet. The continents keep the heading for screen readers. */
+.ch-hero.is-continent .hero-lock {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- explore ---------- */
+#expedition #fold {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--dim);
+}
+#expedition #fold:hover {
+  color: var(--gold);
+}
+.is-folded .field {
+  width: 50px;
+  margin-inline: auto;
+}
+.is-folded .field > :not(#fold),
+.is-folded .line > :is(.ranking, #lock, #kit, #retrieval) {
+  display: none !important;
+}
+#expedition .is-folded #fold {
+  color: var(--gold);
+}
+@media (max-width: 759px) {
+  #expedition #fold {
+    width: 30px;
+  }
+  .is-folded .field {
+    width: 48px;
+    margin-inline: 0;
+  }
+  #expedition .is-folded #fold {
+    width: 36px;
+  }
+}

@@ -147,6 +147,12 @@ def finalize_package(destination, caption_hashes=None):
             raise ValueError("Caption stats changed during staging")
         source_hash = read(destination / STATS)["sourceSha256"]
     card = dataset_card((ROOT / "hf/dataset/README.md").read_bytes(), include)
+    examples = ROOT / "docs/figures/search-examples.png"
+    if examples.is_file():
+        shutil.copyfile(examples, destination / examples.name)
+    else:
+        card = b"".join(line for line in card.splitlines(keepends=True)
+                        if b"](../../docs/figures/search-examples.png)" not in line)
     card = card.replace(b"../../docs/screenshots/en-explore.png", b"landscape.png")
     (destination / "README.md").write_bytes(card.replace(b"../../docs/figures/", b""))
     shutil.copyfile(ROOT / "docs/screenshots/en-explore.png", destination / "landscape.png")

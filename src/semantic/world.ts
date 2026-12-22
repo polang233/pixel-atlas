@@ -7,7 +7,7 @@ import { compressedAsset } from './assets'
 import { glide, type View } from './camera'
 import { type Box, islandOf, islands, type Rect, settle } from './lands'
 import { createStamps, type Sample, STAMP } from './stamps'
-import { createTerrain, FOAM_FRAMES } from './terrain'
+import { createGround, createTerrain, FOAM_FRAMES } from './terrain'
 
 export interface Region {
   id: number
@@ -31,8 +31,18 @@ export interface WorldHooks {
   query: (text: string) => void
   title: (region: Region) => string
   hover: (cell: number | undefined, point: XY) => void
+  /** The regions are named and open to visits, everything has arrived, or something is missing. */
+  progress: (stage: 'places' | 'ready' | 'error') => void
 }
+type Ground = ReturnType<typeof createGround>
+type Stamps = ReturnType<typeof createStamps>
 
+/** The map in cells until its own metadata says so. The preview has the same proportions. */
+const MAP = { width: 2272, height: 1464 }
+/** Milliseconds the regions wait for the painting before they settle for its preview. */
+const GRACE = 250
+/** Milliseconds for the painting to come up over its preview. */
+const DEVELOP = 420
 const MAX_SCALE = 64
 const LOCATE_SCALE = 40
 /** Milliseconds for the opening sprites to spread out from the centre. */
@@ -45,6 +55,19 @@ const CREAM = '#fff4d6'
 
 const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(x, max))
 const approach = (ms: number, time: number) => (reducedMotion ? 1 : 1 - Math.exp(-ms / time))
+const ignore = () => {}
+
+/** Take a step once, however often it is asked for, and again only after it has failed. */
+function once<T>(step: () => Promise<T>) {
+  let job: Promise<T> | undefined
+  return () => {
+    job ??= step().catch((err) => {
+      job = undefined
+      throw err
+    })
+    return job
+  }
+}
 
 async function get(path: string) {
   const r = await atlasFetch(`semantic/map/${path}`)
@@ -67,9 +90,9 @@ async function bitmap(path: string) {
   return createImageBitmap(await (await get(path)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
 }
 
-function bake(land: ImageBitmap, regions: Uint8Array) {
+function bake<T>(build: () => T) {
   try {
-    return createTerrain(land, regions)
+    return build()
   } catch (err) {
     // The painted map alone is still a complete, clickable map.
     console.warn(err)
@@ -77,39 +100,26 @@ function bake(land: ImageBitmap, regions: Uint8Array) {
   }
 }
 
-export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement, hooks: WorldHooks, { embedded = false } = {}) {
-  const [meta, atlas, land, sheet, samples, grid, regions]: [
-    Meta,
-    Awaited<ReturnType<typeof loadMeta>>,
-    ImageBitmap,
-    ImageBitmap,
-    Sample[],
-    Int32Array,
-    Uint8Array,
-  ] = await Promise.all([
-    get('meta.json').then((r) => r.json()),
-    loadMeta(),
-    bitmap('overview.png'),
-    bitmap('samples.webp'),
-    get('samples.json').then((r) => r.json()),
-    compressedAsset('semantic/map/grid.bin').then((b) => new Int32Array(b)),
-    compressedAsset('semantic/map/regions.bin').then((b) => new Uint8Array(b)),
-  ])
-  if (
-    grid.length !== meta.width * meta.height ||
-    regions.length !== grid.length ||
-    land.width !== meta.width ||
-    land.height !== meta.height ||
-    atlas.count !== meta.count
-  )
-    throw new Error('Map and atlas do not match')
-  const reverse = new Int32Array(atlas.side ** 2).fill(-1)
-  grid.forEach((cell, i) => {
-    if (cell >= 0) reverse[cell] = i
-  })
-  const terrain = bake(land, regions)
-  const stamps = createStamps(sheet, samples, grid, regions, meta.width, terrain?.shoreAt ?? (() => Infinity))
+/**
+ * The map draws whatever it has. `preview` holds a small painting of the same land that ships with
+ * the page. The painting itself, the regions, the sprites and the cells follow after `load()`.
+ */
+export function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement, preview: HTMLElement | null, hooks: WorldHooks, { embedded = false } = {}) {
   const ctx = canvas.getContext('2d')!
+  let meta: Meta = { ...MAP, count: 0, regions: [] }
+  let side = 0
+  /** The region of every map position. Empty until it arrives, like the two below. */
+  let regions = new Uint8Array()
+  /** The atlas cell at every map position, and the way back. */
+  let grid = new Int32Array()
+  let reverse = new Int32Array()
+  let picture: ImageBitmap | undefined
+  let ground: Ground | undefined
+  /** The preview's ground stays underneath while the painting comes up. */
+  let former: Ground | undefined
+  let developed = 1
+  let terrain: ReturnType<typeof createTerrain> | undefined
+  let stamps: Stamps | undefined
 
   // ---- camera ----------------------------------------------------------------------------
   let portrait = false
@@ -137,17 +147,19 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
   let hits: Set<number> | undefined
   /** `stamp` is the scattered sprite under the pointer, if `cell` was found through one. */
   let hover = { island: -1, region: -1, cell: -1, stamp: -1 }
-  const lit = new Float32Array(meta.regions.length)
-  const dim = new Float32Array(meta.regions.length)
-  const presence = new Float32Array(stamps.count)
-  // Empty until resize() knows the opening scale.
-  let arrangement = stamps.arrange(0, 0)
+  /** What to mark and where to fly once the grid tells where the cells are. */
+  let asked: number[] = []
+  let wanted = -1
+  let lit = new Float32Array()
+  let dim = new Float32Array()
+  let presence = new Float32Array()
+  let arrangement: ReturnType<Stamps['arrange']> = { order: [], large: 0, levels: new Float32Array() }
   /** 1 once search results cover the explore map: only quiet land and water stay. */
   let veil = 0
   let reveal = reducedMotion ? Infinity : 0
   let covers: Box[] = []
   // Explore covers the map with results. The embedded map stays interactive.
-  const blocked = () => !embedded && !!hits
+  const blocked = () => !embedded && (!!hits || asked.length > 0)
 
   /** 0 continents, 1 regions, 2 one sprite per block of cells, 3 every sprite. */
   const level = (z = view.z) => (z >= fullScale ? 3 : z >= districtScale ? 2 : z >= home * 1.4 ? 1 : 0)
@@ -200,6 +212,7 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
     request = requestAnimationFrame(tick)
   }
   function halt() {
+    wanted = -1
     flight = goal = undefined
     drift = { x: 0, y: 0 }
     landing = false
@@ -298,7 +311,9 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
     const upright = embedded ? w < h * 0.82 : width < height * 0.82
     // Closing a phone keyboard resizes the page just as a flight sets off. Carry on to the same place.
     let ahead = flight?.to
+    const next = wanted
     halt()
+    wanted = next
     if (portrait !== upright) {
       portrait = upright
       cols = portrait ? meta.height : meta.width
@@ -311,25 +326,64 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
     districtScale = Math.max(2, home * 2.6)
     fullScale = clamp(width / 120, 8, 16)
     view = bound({ ...view, z: home * ratio })
-    arrangement = stamps.arrange(clamp(Math.round((meta.count * home * home) / 6500), 5, 64), home)
+    arrange()
     measured = false
     // Setting the size cleared the canvas. Paint again before the browser shows it.
     draw(performance.now(), 0)
     if (ahead) fly({ ...ahead, z: ahead.z === LOCATE_SCALE ? ahead.z : (ahead.z * home) / before }, true)
     wake()
   }
+  /** Follow the interface to a new frame in one movement, from the picture on screen. */
+  function refit() {
+    if (paused || !width) return
+    const from = view,
+      was = mid,
+      upright = portrait,
+      next = wanted
+    resize()
+    const to = flight?.to ?? view
+    if (reducedMotion || portrait !== upright || !width) return
+    view = { x: from.x + (mid.x - was.x) / from.z, y: from.y + (mid.y - was.y) / from.z, z: from.z }
+    fly(to, true)
+    wanted = next
+    draw(performance.now(), 0)
+  }
+  function arrange() {
+    // Sprites of a map without a size on screen would be spread at a meaningless scale.
+    if (stamps && width) arrangement = stamps.arrange(clamp(Math.round((meta.count * home * home) / 6500), 5, 64), home)
+  }
 
   // ---- places ----------------------------------------------------------------------------
-  const islandBounds = islands.map((_, id): Rect => {
-    if (terrain) return terrain.islandBounds[id]
-    const members = meta.regions.filter((r) => islandOf(r.id) === id)
-    return {
-      left: Math.min(...members.map((r) => r.x)) - 60,
-      top: Math.min(...members.map((r) => r.y)) - 60,
-      right: Math.max(...members.map((r) => r.x)) + 60,
-      bottom: Math.max(...members.map((r) => r.y)) + 60,
-    }
-  })
+  let islandBounds: Rect[] = []
+  /** Where each continent's name goes, on a wide and on an upright map. */
+  let shores: XY[][] = []
+  /** Measure the continents on the terrain at hand. */
+  function survey() {
+    const land = terrain
+    islandBounds = islands.map((_, id): Rect => {
+      if (land) return land.islandBounds[id]
+      const members = meta.regions.filter((r) => islandOf(r.id) === id)
+      return {
+        left: Math.min(...members.map((r) => r.x)) - 60,
+        top: Math.min(...members.map((r) => r.y)) - 60,
+        right: Math.max(...members.map((r) => r.x)) + 60,
+        bottom: Math.max(...members.map((r) => r.y)) + 60,
+      }
+    })
+    // The name sits on the southern shore, half over the water, clear of most sprites.
+    shores = islandBounds.map((r, id) =>
+      [false, true].map((upright) => {
+        const c = land?.islandCentre[id] ?? { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }
+        const at = { ...c }
+        const axis = upright ? 'x' : 'y'
+        if (land) {
+          at[axis] = upright ? r.right : r.bottom
+          while (at[axis] > c[axis] && islandOf(land.regionAt(at.x, at.y)) !== id) at[axis] -= 2
+        }
+        return at
+      }),
+    )
+  }
   const fit = (r: Rect) => Math.min((frame.right - frame.left) / (r.right - r.left), (frame.bottom - frame.top) / (r.bottom - r.top)) * 0.92
   function visit(id: number) {
     canvas.focus({ preventScroll: true })
@@ -368,46 +422,37 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
       if (!b.matches(':focus-visible, :hover')) setHover()
     }
     b.onclick = click
-    labels.append(b)
+    labels.insertBefore(b, hint)
     return b
   }
-  const continents = islands.map(({ key }, id) => {
-    const count = meta.regions.reduce((n, r) => n + (islandOf(r.id) === id ? r.count : 0), 0)
-    const b = button(id, -1, () => visit(id))
-    b.dataset.island = String(id)
-    const name = document.createElement('span'),
-      n = document.createElement('small')
-    name.className = 'place-name'
-    n.className = 'place-count'
-    b.append(name, n)
-    // The name sits on the southern shore, half over the water, clear of most sprites.
-    const shore = [false, true].map((upright) => {
-      const r = islandBounds[id]
-      const c = terrain?.islandCentre[id] ?? { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }
-      const at = { ...c }
-      const axis = upright ? 'x' : 'y'
-      const from = upright ? r.right : r.bottom
-      if (terrain) {
-        at[axis] = from
-        while (at[axis] > c[axis] && islandOf(terrain.regionAt(at.x, at.y)) !== id) at[axis] -= 2
+  let continents: { b: HTMLButtonElement; refresh: () => void }[] = []
+  let badges: HTMLButtonElement[] = []
+  function namePlaces() {
+    continents = islands.map(({ key }, id) => {
+      const count = meta.regions.reduce((n, r) => n + (islandOf(r.id) === id ? r.count : 0), 0)
+      const b = button(id, -1, () => visit(id))
+      b.dataset.island = String(id)
+      const name = document.createElement('span'),
+        n = document.createElement('small')
+      name.className = 'place-name'
+      n.className = 'place-count'
+      b.append(name, n)
+      return {
+        b,
+        refresh() {
+          name.textContent = t(key)
+          n.textContent = formatInt(count)
+          b.setAttribute('aria-label', t('explore.focusIsland', { name: name.textContent, n: n.textContent }))
+        },
       }
-      return at
     })
-    return {
-      b,
-      anchor: () => turn(shore[Number(portrait)]),
-      refresh() {
-        name.textContent = t(key)
-        n.textContent = formatInt(count)
-        b.setAttribute('aria-label', t('explore.focusIsland', { name: name.textContent, n: n.textContent }))
-      },
-    }
-  })
-  const badges = meta.regions.map((region) => {
-    const b = button(islandOf(region.id), region.id, () => hooks.query(region.query))
-    b.dataset.region = String(region.id)
-    return b
-  })
+    badges = meta.regions.map((region) => {
+      const b = button(islandOf(region.id), region.id, () => hooks.query(region.query))
+      b.dataset.region = String(region.id)
+      return b
+    })
+    refreshTitles()
+  }
   const hint = document.createElement('span')
   hint.className = 'place-hint'
   hint.hidden = true
@@ -440,7 +485,7 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
       b.hidden = false
     }
     for (const b of list) sizes.set(b, { rx: b.offsetWidth / 2 + 4, ry: b.offsetHeight / 2 + 3 })
-    measured = continents[0].b.offsetWidth > 0
+    measured = !list.length || list[0].offsetWidth > 0
   }
   function put(el: HTMLElement, { x, y }: XY, half = sizes.get(el)!) {
     // Whole pixels keep the type sharp.
@@ -460,7 +505,7 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
       reserved.push({ left: width - right - 50, top: height - bottom - 148, right: width, bottom: height })
     }
     const area = { left: frame.left + 4, top: frame.top + 2, right: frame.right - 4, bottom: frame.bottom - (embedded && depth ? 42 : 2) }
-    const names = continents.map(({ b, anchor }): Box => ({ ...toScreen(anchor()), ...sizes.get(b)! }))
+    const names = continents.map(({ b }, id): Box => ({ ...toScreen(turn(shores[id][Number(portrait)])), ...sizes.get(b)! }))
     const settled = open && !depth ? settle(names, area, reserved) : []
     continents.forEach(({ b }, id) => {
       if (settled[id]) put(b, settled[id])
@@ -504,7 +549,7 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
       put(hint, at, half)
     } else hint.hidden = true
 
-    crumb.hidden = !open || !depth
+    crumb.hidden = !open || !depth || !continents.length
     if (!crumb.hidden) {
       const region = hover.region >= 0 ? hover.region : regionAt(view)
       const island = region >= 0 ? islandOf(region) : here.island
@@ -530,7 +575,6 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
     measured = false
     wake()
   }
-  refreshTitles()
 
   // ---- painting --------------------------------------------------------------------------
   const tiles = new Map<string, { image: ImageBitmap; born: number }>()
@@ -556,6 +600,11 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
   }
   const tileKey = (layer: Layer, x: number, y: number) => (portrait ? `p${layer}/${y}_${x}` : `${layer}/${x}_${y}`)
   function occupied(x: number, y: number) {
+    if (!grid.length) {
+      // Until the cells are known, any land in the tile will do.
+      for (let i = 0; i < 64; i++) if (regionAt({ x: x * 32 + (i % 8) * 4 + 2, y: y * 32 + (i >> 3) * 4 + 2 }) >= 0) return true
+      return false
+    }
     for (let r = 0; r < 32; r++) {
       const i = portrait ? indexAt(x * 32 + r, y * 32) : indexAt(x * 32, y * 32 + r)
       if (i >= 0 && grid.subarray(i, i + 32).some((v) => v >= 0)) return true
@@ -641,11 +690,12 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
   }
 
   function drawStamps(ms: number) {
-    if (veil === 1) return
+    if (!stamps || veil === 1) return
+    const { xs, ys } = stamps
     const { order, large, levels } = arrangement
     const o = offset()
-    const across = portrait ? stamps.ys : stamps.xs,
-      down = portrait ? stamps.xs : stamps.ys
+    const across = portrait ? ys : xs,
+      down = portrait ? xs : ys
     const z = view.z
     const reach = Math.hypot(cols, rows) / 2
     const step = reducedMotion ? 1 : ms / 170
@@ -660,7 +710,7 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
       const off = x < -half || y < -half || x > width + half || y > height + half
       let target = levels[k] <= z && !deep ? 1 : 0
       if (target && covers.some((b) => Math.abs(b.x - x) < b.rx + half - 3 && Math.abs(b.y - y) < b.ry + half - 3)) target = 0
-      if (target && ready.has((stamps.ys[i] >> 9) * 64 + (stamps.xs[i] >> 9))) target = 0
+      if (target && ready.has((ys[i] >> 9) * 64 + (xs[i] >> 9))) target = 0
       if (target && reveal < REVEAL && Math.hypot(across[i] - view.x, down[i] - view.y) / reach > reveal / REVEAL) target = 0
       if (off) {
         presence[i] = target
@@ -684,22 +734,26 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
 
   /** The scattered sprite whose painted pixels are at a point of the canvas, topmost first. */
   function stampAt(p: XY) {
+    if (!stamps) return -1
+    const { xs, ys, covers: paints } = stamps
     const { order, large } = arrangement
     const o = offset()
     const k = order.findIndex((i, rank) => {
       if (presence[i] < 0.5) return false
-      const { x, y } = turn({ x: stamps.xs[i], y: stamps.ys[i] })
+      const { x, y } = turn({ x: xs[i], y: ys[i] })
       const half = rank < large ? STAMP : STAMP / 2
       const left = Math.round(o.x + x * view.z) - half,
         top = Math.round(o.y + y * view.z) - half
-      return stamps.covers(i, (p.x - left) / (half * 2), (p.y - top) / (half * 2))
+      return paints(i, (p.x - left) / (half * 2), (p.y - top) / (half * 2))
     })
     return k < 0 ? -1 : order[k]
   }
   /** Lift the sprite under the pointer off the map with a light outline. */
   function drawLifted(i: number) {
-    if (presence[i] < 0.5) return
-    const { x, y } = cellPoint(stamps.cells[i])
+    if (!stamps || presence[i] < 0.5) return
+    const at = toScreen(turn({ x: stamps.xs[i], y: stamps.ys[i] }))
+    const x = Math.round(at.x),
+      y = Math.round(at.y)
     const half = arrangement.order.indexOf(i) < arrangement.large ? STAMP : STAMP / 2
     const [sx, sy] = stamps.source(i)
     ctx.imageSmoothingEnabled = false
@@ -803,7 +857,7 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
       ctx.strokeStyle = CREAM
       ctx.strokeRect(l, top, side, side)
     }
-    if (chosen >= 0) {
+    if (chosen >= 0 && reverse[chosen] >= 0) {
       const { x, y } = cellPoint(chosen)
       const beat = reducedMotion || Math.floor(now / TIDE) % 2 ? 0 : 4
       const size = Math.max(28, view.z + 12) + beat
@@ -826,20 +880,39 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
     ctx.clearRect(0, 0, width, height)
     // The painted ground steps back as the sprites themselves take over.
     const deep = clamp(Math.log(z / (districtScale * 0.8)) / Math.log(fullScale / (districtScale * 0.8)), 0, 1)
-    const ground = 1 - 0.62 * deep
-    mapSpace()
-    if (terrain) {
-      const { coast, land: painted, frontier, masks } = terrain
+    const solid = 1 - 0.62 * deep
+    const paintGround = ({ coast, land }: Ground, alpha: number) => {
       ctx.imageSmoothingEnabled = false
+      ctx.globalAlpha = alpha
       ctx.drawImage(coast.water, ...coast.area)
-      ctx.globalAlpha = 1 - veil
+      ctx.globalAlpha = alpha * (1 - veil)
       ctx.drawImage(coast.waves[reducedMotion ? 0 : Math.floor(now / TIDE) % FOAM_FRAMES], ...coast.area)
-      ctx.imageSmoothingEnabled = z < 1
-      ctx.globalAlpha = ground
-      ctx.drawImage(painted[z < 0.3 ? 2 : z < 0.6 ? 1 : 0], 0, 0, meta.width, meta.height)
+      // The preview has a single small copy, which only looks like a painting when it is smoothed.
+      ctx.imageSmoothingEnabled = z < 1 || land.length === 1
+      ctx.globalAlpha = alpha * solid
+      ctx.drawImage(land[Math.min(z < 0.3 ? 2 : z < 0.6 ? 1 : 0, land.length - 1)], 0, 0, meta.width, meta.height)
       ctx.imageSmoothingEnabled = false
-      ctx.globalAlpha = 1 - deep
+      ctx.globalAlpha = alpha * (1 - deep)
       ctx.drawImage(coast.rim, ...coast.area)
+    }
+    mapSpace()
+    if (ground) {
+      if (former) {
+        paintGround(former, 1)
+        developed = reducedMotion ? 1 : Math.min(1, developed + ms / DEVELOP)
+        busy = true
+      }
+      paintGround(ground, developed)
+      if (developed === 1) former = undefined
+    } else if (picture) {
+      ctx.imageSmoothingEnabled = z < 1
+      ctx.globalAlpha = solid
+      ctx.drawImage(picture, 0, 0, meta.width, meta.height)
+    }
+    const chart = terrain
+    if (chart) {
+      const { frontier, masks } = chart
+      ctx.imageSmoothingEnabled = false
       ctx.globalAlpha = (level() ? 0.8 : 0.4) * (1 - 0.7 * deep) * (1 - veil)
       ctx.drawImage(frontier.image, ...frontier.area)
       masks.forEach((mask, id) => {
@@ -851,18 +924,16 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
       lit.forEach((on, id) => {
         if (!on) return
         ctx.globalAlpha = on * (level() < 2 ? 0.2 : 0.07)
-        ctx.fill(terrain.regionPath(id))
+        ctx.fill(chart.regionPath(id))
       })
-      ctx.globalAlpha = 1
-    } else {
-      ctx.imageSmoothingEnabled = z < 1
-      ctx.globalAlpha = ground
-      ctx.drawImage(land, 0, 0)
     }
+    ctx.globalAlpha = 1
     ctx.setTransform(1, 0, 0, 1, 0, 0)
+    // The canvas now shows the same land in the same place, so the page's own copy can go.
+    if (preview && picture && width && preview.dataset.done === undefined) preview.dataset.done = ''
     drawSprites(now)
     drawStamps(ms)
-    if (terrain && !blocked()) {
+    if (chart && !blocked()) {
       const outline = (path: Path2D, color: string, line: number, alpha: number) => {
         ctx.globalAlpha = alpha
         ctx.lineJoin = 'round'
@@ -874,9 +945,9 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
         ctx.stroke(path)
       }
       mapSpace()
-      if (level() === 0 && hover.island >= 0) outline(terrain.islandPath(hover.island), islands[hover.island].hue, 2, 0.95)
+      if (level() === 0 && hover.island >= 0) outline(chart.islandPath(hover.island), islands[hover.island].hue, 2, 0.95)
       lit.forEach((on, id) => {
-        if (on) outline(terrain.regionPath(id), level() < 2 ? CREAM : GOLD, 2, on)
+        if (on) outline(chart.regionPath(id), level() < 2 ? CREAM : GOLD, 2, on)
       })
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.globalAlpha = 1
@@ -919,7 +990,7 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
     if (!single) {
       if (!districtAt(at)) {
         const stamp = scattered ? stampAt(p) : -1
-        return stamp < 0 ? { cell: -1, region: regionAt(at), stamp } : { cell: stamps.cells[stamp], region: stamps.region[stamp], stamp }
+        return stamp < 0 || !stamps ? { cell: -1, region: regionAt(at), stamp } : { cell: stamps.cells[stamp], region: stamps.region[stamp], stamp }
       }
       index = indexAt(middle(at.x), middle(at.y))
     }
@@ -1057,6 +1128,11 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
   }
 
   function highlight(cells: number[]) {
+    if (!grid.length) {
+      asked = cells
+      wake()
+      return
+    }
     const next = cells.filter((cell) => reverse[cell] >= 0)
     if (next.length === markers.length && next.every((cell, i) => cell === markers[i])) return
     markers = next
@@ -1065,25 +1141,152 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
     setHover()
     wake()
   }
-  window.addEventListener('resize', resize)
-  // Names are measured, so a late font moves them.
-  document.fonts.addEventListener('loadingdone', () => {
-    measured = false
+  function locate(cell: number) {
+    if (!grid.length) {
+      halt()
+      chosen = wanted = cell
+      // The cells come last. Fetch them now, and fly unless the visitor has moved on by then.
+      void findCells().catch(ignore)
+      return
+    }
+    const index = reverse[cell]
+    if (!(index >= 0)) return
+    chosen = cell
+    fly({ ...project(index), z: LOCATE_SCALE })
+  }
+
+  // ---- arrival ---------------------------------------------------------------------------
+  const files = {
+    places: once(() => Promise.all([get('meta.json').then((r): Promise<Meta> => r.json()), loadMeta(), compressedAsset('semantic/map/regions.bin')])),
+    painting: once(() => bitmap('overview.png')),
+    sprites: once(() => Promise.all([bitmap('samples.webp'), get('samples.json').then((r): Promise<Sample[]> => r.json())])),
+    grid: once(() => compressedAsset('semantic/map/grid.bin')),
+  }
+  const mismatch = () => new Error('Map and atlas do not match')
+
+  /** Set the land from a picture, and the regions on it once they are known. */
+  function setPicture(image: ImageBitmap) {
+    picture = image
+    const next = bake(() => createGround(image, meta))
+    if (ground && next) {
+      former = ground
+      developed = 0
+    }
+    ground = next
+    setRegions()
+  }
+  function setRegions() {
+    const land = picture
+    if (!land || !regions.length) return
+    terrain = bake(() => createTerrain(land, regions, meta))
+    survey()
+    wake()
+  }
+
+  const sketch = once(async () => {
+    const image = preview?.querySelector('img')
+    if (!image) return
+    await image.decode()
+    const small = await createImageBitmap(image)
+    // The painting itself may have been in the browser's cache.
+    if (!picture) setPicture(small)
     wake()
   })
-  resize()
-  canvas.dataset.terrain = terrain ? 'continent' : 'fallback'
-  if (terrain) {
-    // Trace the outlines one by one while the visitor looks at the map.
-    const traced = terrain
-    const paths = [
-      ...islands.map((_, id) => () => traced.islandPath(id)),
-      ...meta.regions.map(
-        ({ id }) =>
-          () =>
-            traced.regionPath(id),
-      ),
-    ]
+  const chart = once(async () => {
+    const [map, atlas, buffer] = await files.places()
+    if (buffer.byteLength !== map.width * map.height || atlas.count !== map.count) throw mismatch()
+    // The painting is often only a moment behind. Without it, the regions fit its preview as well.
+    await sketch().catch(ignore)
+    await Promise.race([files.painting().catch(ignore), new Promise((resolve) => setTimeout(resolve, GRACE))])
+    if (!picture) await files.painting()
+    side = atlas.side
+    lit = new Float32Array(map.regions.length)
+    dim = new Float32Array(map.regions.length)
+    const resized = map.width !== meta.width || map.height !== meta.height
+    meta = map
+    regions = new Uint8Array(buffer)
+    if (resized && picture) setPicture(picture)
+    else setRegions()
+    if (resized) {
+      cols = portrait ? meta.height : meta.width
+      rows = portrait ? meta.width : meta.height
+      view = { x: cols / 2, y: rows / 2, z: home }
+      resize()
+    }
+    namePlaces()
+    hooks.progress('places')
+  })
+  const paint = once(async () => {
+    const image = await files.painting()
+    setPicture(image)
+    wake()
+    await chart()
+    if (image.width !== meta.width || image.height !== meta.height) throw mismatch()
+  })
+  function setStamps([sheet, samples]: [ImageBitmap, Sample[]]) {
+    stamps = createStamps(sheet, samples, grid, regions, meta.width, terrain?.shoreAt ?? (() => Infinity))
+    presence = new Float32Array(stamps.count)
+    setHover()
+    arrange()
+    wake()
+  }
+  const scatter = once(async () => {
+    const sprites = await files.sprites()
+    await chart()
+    setStamps(sprites)
+  })
+  const findCells = once(async () => {
+    const buffer = await files.grid()
+    await chart()
+    const cells = new Int32Array(buffer)
+    if (cells.length !== meta.width * meta.height) throw mismatch()
+    reverse = new Int32Array(side ** 2).fill(-1)
+    cells.forEach((cell, i) => {
+      if (cell >= 0) reverse[cell] = i
+    })
+    grid = cells
+    const mark = asked,
+      next = wanted
+    asked = []
+    highlight(mark)
+    if (next >= 0) locate(next)
+    wake()
+  })
+
+  let loading: Promise<void> | undefined
+  let incomplete = false
+  /** Fetch what is missing, the first screen first. Can be called again after a failure. */
+  function load() {
+    loading ??= (async () => {
+      incomplete = false
+      try {
+        await Promise.all([sketch().catch(ignore), chart(), paint(), scatter()])
+        await findCells()
+        // A stale sheet must not put a sprite where the map holds a different one.
+        const sprites = await files.sprites()
+        if (sprites[1].some(([at, cell]) => cell >= 0 && grid[at] !== cell)) setStamps(sprites)
+        if (canvas.dataset.terrain) return
+        canvas.dataset.terrain = terrain ? 'continent' : 'fallback'
+        traceOutlines()
+        hooks.progress('ready')
+      } catch (err) {
+        console.warn(err)
+        incomplete = true
+        hooks.progress('error')
+      } finally {
+        loading = undefined
+      }
+    })()
+    return loading
+  }
+  window.addEventListener('online', () => {
+    if (incomplete) void load()
+  })
+  /** Trace the outlines one by one while the visitor looks at the map. */
+  function traceOutlines() {
+    const land = terrain
+    if (!land) return
+    const paths = [...islands.map((_, id) => () => land.islandPath(id)), ...meta.regions.map((r) => () => land.regionPath(r.id))]
     const next = () => {
       paths.shift()?.()
       if (paths.length) setTimeout(next, 60)
@@ -1091,8 +1294,21 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
     setTimeout(next, 900)
   }
 
+  window.addEventListener('resize', resize)
+  // Names are measured, so a late font moves them.
+  document.fonts.addEventListener('loadingdone', () => {
+    measured = false
+    wake()
+  })
+  crumb.setAttribute('aria-label', t('explore.crumb'))
+  resize()
+
   return {
-    meta,
+    get meta() {
+      return meta
+    },
+    load,
+    refit,
     regionOf,
     cellPoint,
     controls,
@@ -1126,15 +1342,10 @@ export async function createWorld(canvas: HTMLCanvasElement, labels: HTMLElement
     },
     mark: highlight,
     clearSelection() {
-      chosen = -1
+      chosen = wanted = -1
       wake()
     },
-    locate(cell: number) {
-      const index = reverse[cell]
-      if (!(index >= 0)) return
-      chosen = cell
-      fly({ ...project(index), z: LOCATE_SCALE })
-    },
+    locate,
     highlight,
   }
 }

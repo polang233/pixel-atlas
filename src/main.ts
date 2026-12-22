@@ -35,6 +35,14 @@ async function boot() {
   // Share the metadata request with the hero while the chapter sprites decode.
   void loadMeta().catch(() => {})
   const names = ['depth', 'crt', 'workshop', 'dungeon', 'ocean', 'neon', 'cthulhu'] as const
+  // The boot screen covers the page until all of this is in place, so the hook cannot run too early.
+  const opening = createHero(section('hero'), {
+    toWorkshop(sprite, info) {
+      workshop.load(sprite, info.caption)
+      openWorkshop('bench')
+    },
+  })
+  opening.catch(() => {})
   const strips = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await loadStrip(n)] as const))) as Record<(typeof names)[number], Sprite[]>
 
   let goTo: (i: number, layer?: Layer) => Promise<void> = async () => {}
@@ -64,12 +72,7 @@ async function boot() {
   )
   /** the workshop chapter on one of its sheets, from wherever you are */
   const openWorkshop = (layer: Layer) => (chapters[index] === workshop ? workshop.show(layer) : goTo(chapters.indexOf(workshop), layer))
-  const hero = await createHero(section('hero'), {
-    toWorkshop(sprite, info) {
-      workshop.load(sprite, info.caption)
-      openWorkshop('bench')
-    },
-  })
+  const hero = await opening
   const worlds: Chapter[] = [
     createCart(section('cart'), strips.crt),
     createDungeon(
@@ -506,6 +509,7 @@ async function boot() {
 
 boot().catch((err) => {
   console.error(err)
+  document.body.classList.add('is-failed')
   const error = document.createElement('p')
   error.style.cssText = 'position:fixed;bottom:16px;left:16px;color:#f66;z-index:99'
   const update = () => {

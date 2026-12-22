@@ -56,6 +56,7 @@
         </nav>
         <div class="topbar-tools">
           <a data-i18n-attr="aria-label:nav.github" class="gh-link" href="https://github.com/polang233/pixel-atlas" target="_blank" rel="noopener" aria-label="GitHub 仓库"><svg viewBox="0 0 12 12" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1z" /></svg></a>
+          <a class="hf-link pix" href="https://huggingface.co/collections/polang233/pixel-atlas" target="_blank" rel="noopener" data-i18n-attr="aria-label:nav.huggingface; title:nav.huggingface" aria-label="Hugging Face 上的 Pixel Atlas 合集" title="Hugging Face 上的 Pixel Atlas 合集"><img src="/src/assets/hugging-face.svg" width="16" height="16" alt=""><b>Hugging Face</b></a>
           <nav class="lang-switch pix" aria-label="语言 / Language" data-i18n-attr="aria-label:lang.label">
             <a href="/" hreflang="zh-CN" lang="zh-CN" data-locale="zh-CN" aria-current="true" title="简体中文" aria-label="切换到中文" data-i18n="lang.zhLabel" data-i18n-attr="title:lang.zhName; aria-label:lang.zhSwitch">中</a>
             <a href="/en/" hreflang="en" lang="en" data-locale="en" title="English" aria-label="Switch to English" data-i18n="lang.enLabel" data-i18n-attr="title:lang.enName; aria-label:lang.enSwitch">EN</a>
@@ -91,6 +92,7 @@
 
           <div class="hero-world" hidden>
             <canvas tabindex="0" data-own-touch="" data-i18n-attr="aria-label:hero.continentLabel" aria-label="语义大陆，方向键平移，加减键缩放，回车进入中心的大陆或区域，放大后查看素材"></canvas>
+            <div class="land-preview" aria-hidden="true"><img src="/src/assets/continent-preview.webp?inline" width="2272" height="1464" alt=""></div>
             <div class="hero-regions pix"></div>
           </div>
           <div class="hero-notice pix" role="status" hidden>
@@ -102,6 +104,7 @@
               <button type="button" data-world="planet" aria-pressed="true" data-i18n-attr="aria-label:hero.planetFull" aria-label="颜色星球"><span data-i18n="hero.planetFull">颜色星球</span><span data-i18n="hero.planet">星球</span></button>
               <button type="button" data-world="continent" aria-pressed="false" data-i18n-attr="aria-label:hero.continentFull" aria-label="语义大陆"><span data-i18n="hero.continentFull">语义大陆</span><span data-i18n="hero.continent">大陆</span></button>
             </div>
+            <button class="hero-fold pix" type="button" data-i18n-attr="aria-label:hero.fold; title:hero.fold" aria-label="收起搜索栏" title="收起搜索栏" aria-expanded="true"><svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path class="fold-close" fill="currentColor" d="M0 1h2v10H0zM4 5h8v2H4zM5 4h2v4H5zM6 3h2v6H6z" /><path class="fold-open" fill="currentColor" d="M2 0h4v2H2zM0 2h2v4H0zM6 2h2v4H6zM2 6h4v2H2zM7 7h2v2H7zM9 9h2v2H9z" /></svg></button>
             <button class="hero-drawer pix" type="button" data-i18n-attr="aria-label:hero.drawer" aria-label="展开或收起搜索面板" aria-expanded="false">⌃</button>
             <p data-i18n="hero.eyebrow" class="eyebrow">VOL.1 · 1,409,404 SPRITES</p>
             <div class="hero-lock"><img class="mark" src="/logo.svg" width="96" height="96" alt=""><h1 data-i18n-html="brand.headingHtml">PIXEL<br>ATLAS</h1></div>
@@ -123,6 +126,7 @@
               <button data-i18n-attr="data-q:hero.suggest.hex" data-i18n-html="hero.suggest.hexHtml" type="button" class="chip" data-q="#ff4d6d"><i class="sw" style="background:#ff4d6d"></i>#ff4d6d</button>
             </div>
             <a class="explore-link pix" href="/explore/" data-i18n="explore.link" data-i18n-attr="href:outro.guide.explorePath">打开搜图工具 ↗</a>
+            <a class="hf-link hf-panel pix" href="https://huggingface.co/collections/polang233/pixel-atlas" target="_blank" rel="noopener" data-i18n-attr="aria-label:nav.huggingface; title:nav.huggingface" aria-label="Hugging Face 上的 Pixel Atlas 合集" title="Hugging Face 上的 Pixel Atlas 合集"><img src="/src/assets/hugging-face.svg" width="16" height="16" alt=""><b>Hugging Face</b></a>
             <p class="hero-crumb pix"></p>
             <div data-i18n-attr="aria-label:hero.lands" class="hero-legend pix" role="group" aria-label="八块陆地"></div>
             <p class="hero-status pix" role="status"></p>
@@ -166,7 +170,24 @@
             <button data-i18n-attr="aria-label:hero.toPlanet; title:hero.toPlanetTitle" type="button" data-zoom="view" data-view="planet" aria-keyshortcuts="0" aria-label="合拢成星球" title="合拢成星球 (0)">◐</button>
           </div>
         </section>
-
+        <script>
+          // A visit that opens on the continents shows them before the rest has loaded. The rule is that of initialView().
+          ;(() => {
+            const hero = document.currentScript.previousElementSibling
+            const params = new URLSearchParams(location.search)
+            const view = params.get('v')
+            let saved = null
+            try {
+              saved = sessionStorage.getItem('pixel-atlas.hero.view')
+            } catch {}
+            const wanted = view === 'continent' || (view !== 'planet' && !params.has('cell') && saved === 'continent')
+            if (!wanted || params.has('bare') || !['', '#hero'].includes(location.hash)) return
+            document.documentElement.classList.add('opens-continent')
+            hero.classList.add('is-active', 'is-continent')
+            hero.querySelector('.hero-world').hidden = false
+            for (const button of hero.querySelectorAll('[data-world]')) button.setAttribute('aria-pressed', String(button.dataset.world === 'continent'))
+          })()
+        </script>
 
         <!-- W1 弹力 -->
         <section data-i18n-attr="aria-label:world.cart" class="chapter ch-cart" data-id="cart" aria-label="弹力">
@@ -528,6 +549,7 @@ sprites = load_dataset(name, split="train")</code></pre>
             </div>
             <nav data-i18n-attr="aria-label:outro.links" class="outro-links pix" aria-label="仓库与反馈">
               <a data-i18n="outro.github" href="https://github.com/polang233/pixel-atlas" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+              <a href="https://huggingface.co/collections/polang233/pixel-atlas" target="_blank" rel="noopener"><img src="/src/assets/hugging-face.svg" width="16" height="16" alt=""><span data-i18n="outro.huggingface">Hugging Face 合集 ↗</span></a>
               <a data-i18n="outro.issues" href="https://github.com/polang233/pixel-atlas/issues" target="_blank" rel="noopener">反馈和问题 ↗</a>
               <a data-i18n="outro.x" href="https://x.com/polang233" target="_blank" rel="noopener">X ↗</a>
             </nav>
@@ -536,7 +558,7 @@ sprites = load_dataset(name, split="train")</code></pre>
         </section>
       </main>
 
-      <div class="boot pix" aria-live="polite"><img class="mark" src="/logo.svg" width="64" height="64" alt=""><p data-i18n="brand.name">PIXEL·ATLAS</p><i></i><span data-i18n="boot.loading">正在把 140 万张素材排成一颗星球…</span></div>
+      <div class="boot pix" aria-live="polite"><img class="mark" src="/logo.svg" width="64" height="64" alt=""><p data-i18n="brand.name">PIXEL·ATLAS</p><i></i><span class="boot-planet" data-i18n="boot.loading">正在把 140 万张素材排成一颗星球…</span><span class="boot-continent" data-i18n="hero.continentLoading">大陆预览已就绪，正在载入地名…</span></div>
       <canvas id="fx" aria-hidden="true"></canvas>
       <div class="slash" aria-hidden="true"><i></i></div>
 

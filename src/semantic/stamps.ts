@@ -15,7 +15,8 @@ const LARGE_GAP = 60
 /**
  * The real sprites scattered over the continents, each at the cell it occupies on the map.
  * A dark outline is baked in once, so a frame is nothing but plain image copies.
- * `shore` is the distance to the sea in map cells.
+ * `shore` is the distance to the sea in map cells. An empty `grid` has not arrived yet, and the
+ * sheet is taken at its word until it has.
  */
 export function createStamps(
   sheet: ImageBitmap,
@@ -29,7 +30,7 @@ export function createStamps(
   const slots: number[] = []
   samples.forEach(([index, cell], slot) => {
     // A stale sheet must not put a sprite where the map holds a different one.
-    if (slot < capacity && cell >= 0 && grid[index] === cell) slots.push(slot)
+    if (slot < capacity && cell >= 0 && (!grid.length || grid[index] === cell)) slots.push(slot)
   })
   const count = slots.length
   const xs = Float32Array.from(slots, (slot) => (samples[slot][0] % width) + 0.5)

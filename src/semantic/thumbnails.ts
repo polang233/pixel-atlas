@@ -1,5 +1,6 @@
 import { spriteCanvas } from '../atlas'
 import type { SearchHit } from './engine/search'
+import { steadyFetch } from './engine/transfer'
 
 const SPRITE_SIZE = 16
 const MAX_CACHE_BYTES = 24 * 1024 * 1024
@@ -30,7 +31,7 @@ function cacheSheet(url: string, image: HTMLImageElement) {
 
 async function fetchSheet(url: string): Promise<HTMLImageElement | null> {
   try {
-    const response = await fetch(url, { mode: 'cors', credentials: 'omit', signal: AbortSignal.timeout(10000) })
+    const response = await steadyFetch((options) => fetch(url, options), { mode: 'cors', credentials: 'omit' }, { answer: 15000, silence: 12000 })
     if (!response.ok) return null
     const source = URL.createObjectURL(await response.blob())
     try {

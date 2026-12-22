@@ -1,4 +1,7 @@
 @import '../styles/atlas-sea.css';
+@import '../styles/land-preview.css';
+@import '../styles/hf-link.css';
+@import '../styles/fold.css';
 
 #expedition {
   --selected: #24306a;
@@ -1130,6 +1133,31 @@
   }
   #preview-state {
     bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+}
+/* A failed map: the notice and its button take the free strip left of the zoom buttons, off the coast.
+   The trail of a zoomed-in map needs that corner, so then they stay under the search field. */
+@media (max-height: 520px) and (min-width: 480px) and (orientation: landscape) {
+  #expedition:not(:has(.place-crumb:not([hidden]))) [data-map-error] :is(#retry, #status) {
+    position: fixed;
+    bottom: max(6px, calc(env(safe-area-inset-bottom) - 6px));
+    left: max(8px, env(safe-area-inset-left));
+    box-sizing: border-box;
+    min-height: 44px;
+  }
+  #expedition:not(:has(.place-crumb:not([hidden]))) [data-map-error] #retry {
+    width: 64px;
+  }
+  #expedition:not(:has(.place-crumb:not([hidden]))) [data-map-error] #status {
+    display: flex;
+    align-items: center;
+    left: calc(max(8px, env(safe-area-inset-left)) + 70px);
+    right: calc(max(8px, env(safe-area-inset-right)) + 150px);
+    width: fit-content;
+    line-height: 1.2;
+  }
+  #expedition:not(:has(.place-crumb:not([hidden]))):has([data-map-error]) #samples {
+    display: none;
   }
 }
 @media (max-height: 420px) and (min-width: 560px) {

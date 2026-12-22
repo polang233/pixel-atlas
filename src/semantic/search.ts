@@ -1,4 +1,4 @@
-import { ATLAS, loadIndex } from '../atlas'
+import { atlasUrl, loadIndex } from '../atlas'
 import { subjectTerms } from '../search-zh'
 import { exactSubject, normalizeTerm } from './engine/query'
 import type { SearchHit, SearchRequest, SearchResponse } from './engine/search'
@@ -89,7 +89,7 @@ function requestWorker<T extends { seq: number }>(worker: Worker, request: { seq
 }
 
 export function createSearch(onEncoderFailure: () => void) {
-  const base = new URL(`${ATLAS}/semantic/search`, location.href).href
+  const base = new URL(atlasUrl('semantic/search'), location.href).href
   const modelBase = import.meta.env.VITE_ENCODER_BASE?.trim().replace(/\/+$/, '')
   let seq = 0
   let engine: Worker | undefined
@@ -306,7 +306,8 @@ export function createSearch(onEncoderFailure: () => void) {
     }
   }
 
-  function run(filters: Filters, receive: Response) {
+  /** `quick` stops at the small vocabulary index, without the model or the full subject index. */
+  function run(filters: Filters, receive: Response, { quick = false } = {}) {
     reset()
     const controller = new AbortController()
     current = controller
@@ -319,7 +320,7 @@ export function createSearch(onEncoderFailure: () => void) {
 
     void (async () => {
       const vocabulary = retrieve(request, signal)
-      const vector = encode(filters, id, signal)
+      const vector = quick ? undefined : encode(filters, id, signal)
       const first = await vocabulary
       if (signal.aborted) return
       const vocabularyOK = first && !first.error
@@ -330,6 +331,7 @@ export function createSearch(onEncoderFailure: () => void) {
           return
         }
       }
+      if (quick) return
 
       // Only submit the neural search once the initial retrieval has completed.
       const embedding = await vector

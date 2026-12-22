@@ -33,6 +33,12 @@ class DatasetPackageTest(unittest.TestCase):
             screenshot = (ROOT / "docs/screenshots/en-explore.png").read_bytes()
             self.assertEqual((out / "landscape.png").read_bytes(), screenshot)
             self.assertIn(f"{hashlib.sha256(screenshot).hexdigest()}  landscape.png", sums)
+            examples = ROOT / "docs/figures/search-examples.png"
+            self.assertEqual("](search-examples.png)" in card, examples.is_file())
+            self.assertEqual((out / examples.name).exists(), examples.is_file())
+            if examples.is_file():
+                self.assertEqual((out / examples.name).read_bytes(), examples.read_bytes())
+                self.assertIn(f"{hashlib.sha256(examples.read_bytes()).hexdigest()}  {examples.name}", sums)
 
 
 CARD = b"""---

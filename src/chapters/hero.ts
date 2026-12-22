@@ -22,6 +22,7 @@ import {
   loadMeta,
   nearestColorCell,
   type Overview,
+  readsColour,
   search,
   spriteCanvas,
   tileBitmap,
@@ -704,6 +705,8 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Her
       void runSearch()
     },
   )
+  // The page still has other chapters to prepare. Fetch the map's code meanwhile.
+  if (continent) void import('../semantic/world').catch(() => {})
   const syncExplore = () => {
     const params = new URLSearchParams()
     if (input.value.trim()) params.set('q', input.value.trim())
@@ -1159,8 +1162,9 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Her
 
   /** on wide screens the map sits to the right of the title plate */
   const shortPlanetLayout = () => W > 820 && W <= 900 && Hh <= 520
+  let folded = false
   const homeX = () => {
-    if (!MAP_ON) return D
+    if (!MAP_ON || folded) return D
     if (W > 900) return D - (W * 0.14) / zHome()
     // The first frame still has the folded planet's one-radius clamp.
     return shortPlanetLayout() ? D - Math.min((W * 0.17) / zHome(), R) : D
@@ -1777,17 +1781,35 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Her
       })
       return
     }
-    if (!indexLoaded)
+    // Only a colour is looked up in the overview. Everything else can be searched before it arrives.
+    const colour = readsColour(q)
+    if (!indexLoaded) {
       showStatus(() => {
         status.textContent = t('hero.status.loading')
       })
+      // The full index is several megabytes. Offer the best few sprites while it downloads.
+      if (!colour)
+        void landscape.glimpse(q, (hits) => {
+          if (seq !== searchSeq || continent || resultQuery !== null || !hits.length) return
+          resultQuery = q
+          renderTray(
+            hits.map((hit) => hit.cell),
+            hits,
+          )
+          showStatus(() => {
+            status.textContent = t('hero.status.partial')
+          })
+        })
+    }
     let res: Awaited<ReturnType<typeof search>>
     try {
-      await overviewReady
+      if (colour) await overviewReady
       if (seq !== searchSeq) return
       res = await search(q, overview)
     } catch {
       if (seq === searchSeq) {
+        // Enter tries again instead of stepping through the first few.
+        resultQuery = null
         showStatus(() => {
           status.textContent = t('hero.status.retry')
         })
@@ -1795,6 +1817,8 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Her
       return
     }
     if (seq !== searchSeq || !res) return
+    // Take over from the first few, also when they arrive late.
+    landscape.reset()
     if (res.kind === 'color') {
       if (!overview.px.length) {
         showStatus(() => {
@@ -3118,6 +3142,7 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Her
     })
     landscape.refresh()
     syncExplore()
+    foldCopy()
     viewCopy()
     crumbKey = ''
     // (the static markup was just reset to its opening labels)
@@ -3133,7 +3158,59 @@ export async function createHero(el: HTMLElement, hooks: HeroHooks): Promise<Her
 
   const drawerButton = $<HTMLButtonElement>('.hero-drawer')
   const switches = el.querySelectorAll<HTMLButtonElement>('[data-world]')
+  const foldButton = $<HTMLButtonElement>('.hero-fold')
+  let folding: Animation | undefined
+  function foldCopy() {
+    const query = input.value.trim()
+    const label = !folded ? t('hero.fold') : query ? t('hero.unfoldQuery', { query }) : t('hero.unfold')
+    foldButton.title = label
+    foldButton.setAttribute('aria-label', label)
+    foldButton.setAttribute('aria-expanded', String(!folded))
+    foldButton.toggleAttribute('data-query', folded && !!query)
+  }
+  /** Shrink the panel to a magnifier, or bring it back. The query and its results stay as they are. */
+  function fold(next: boolean) {
+    if (folded === next) return
+    const resting = active && !continent && homed && !flight && !isAway()
+    const from = panelEl.getBoundingClientRect()
+    folding?.cancel()
+    // An open drawer hides the sprite card on phones, and it is no longer open.
+    if (next) drawer(false)
+    // Hidden elements lose the focus, so hand it to the button that remains.
+    if (next && panelEl.contains(document.activeElement)) foldButton.focus({ preventScroll: true })
+    folded = next
+    el.classList.toggle('is-folded', next)
+    panelEl.scrollTop = 0
+    foldCopy()
+    const settle = () => {
+      if (gathered) openGather(gatherCells)
+    }
+    if (reducedMotion) settle()
+    else {
+      const to = panelEl.getBoundingClientRect()
+      const size = ({ width, height }: DOMRect) => ({ width: `${width}px`, height: `${height}px` })
+      folding = panelEl.animate([size(from), size(to)], { duration: 220, easing: 'steps(8)' })
+      folding.onfinish = settle
+      if (!next)
+        // The button and the view switch have been there all along.
+        for (const child of panelEl.querySelectorAll(':scope > :not(.hero-fold, .hero-switch)'))
+          child.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 100, easing: 'steps(4)', fill: 'backwards' })
+    }
+    // On phones the panel lies below the map, which keeps its place.
+    if (window.innerWidth <= 820) return
+    if (continent) landscape.refit()
+    else if (resting) goHome()
+  }
+  foldButton.onclick = () => {
+    sound.click()
+    if (!folded) return fold(true)
+    // Opening the drawer also unfolds the panel.
+    drawer(true)
+    // A phone's keyboard would cover the results that are waiting.
+    if (!touch || !input.value) input.focus({ preventScroll: true })
+  }
   function drawer(open: boolean) {
+    if (open) fold(false)
     if (el.classList.contains('drawer-open') === open) return
     el.classList.toggle('drawer-open', open)
     drawerButton.setAttribute('aria-expanded', String(open))

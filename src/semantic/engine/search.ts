@@ -1,5 +1,6 @@
 import { blend, DIMENSION, exactSubject, makeVocabulary, normalizeTerm, textQuery, unit, type Vocabulary, type WordMetadata, wordVector } from './query.ts'
 import { type Candidate, diversify, dot, readShard } from './rank.ts'
+import { steadyFetch } from './transfer.ts'
 
 export interface SearchRequest {
   seq: number
@@ -68,6 +69,16 @@ interface Centroids {
   vectors: Int8Array
 }
 
+/** Wait for a shared download for as long as this request is wanted. The download itself goes on. */
+function waitFor<T>(job: Promise<T>, signal: AbortSignal) {
+  return new Promise<T>((resolve, reject) => {
+    const stop = () => reject(signal.reason)
+    job.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop))
+    if (signal.aborted) stop()
+    else signal.addEventListener('abort', stop)
+  })
+}
+
 class Dataset {
   manifest?: Manifest
   centroids?: Centroids
@@ -77,25 +88,54 @@ class Dataset {
 
   private readonly base: string
   private readonly readAsset: SearchAssetReader
+  private readonly shares: boolean
+  private readonly jobs = new Map<string, Promise<unknown>>()
   private readonly shardCache = new Map<number, ArrayBuffer>()
   private shardBytes = 0
 
-  constructor(base: string, readAsset: SearchAssetReader) {
+  /** `shares` keeps the files every search needs on their way while the visitor goes on typing. */
+  constructor(base: string, readAsset: SearchAssetReader, shares: boolean) {
     this.base = base
     this.readAsset = readAsset
+    this.shares = shares
   }
 
   private async fetch(path: string, signal: AbortSignal): Promise<Response> {
-    const response = await this.readAsset(`${this.base}/${path}`, {
-      signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+    const response = await steadyFetch((init) => this.readAsset(`${this.base}/${path}`, init), {
+      signal,
       cache: path === 'manifest.json' ? 'no-cache' : 'default',
     })
     if (!response.ok) throw new SearchAssetError(path, response.status)
     return response
   }
 
+  private share<T>(key: string, signal: AbortSignal, load: (signal: AbortSignal) => Promise<T>): Promise<T> {
+    if (!this.shares) return load(signal)
+    let job = this.jobs.get(key) as Promise<T> | undefined
+    if (!job) {
+      job = load(new AbortController().signal).finally(() => this.jobs.delete(key))
+      this.jobs.set(key, job)
+    }
+    return waitFor(job, signal)
+  }
+
   async loadManifest(signal: AbortSignal): Promise<Manifest> {
-    if (this.manifest) return this.manifest
+    return this.manifest ?? this.share('manifest', signal, (shared) => this.readManifest(shared))
+  }
+
+  async loadCentroids(manifest: Manifest, signal: AbortSignal): Promise<Centroids> {
+    return this.centroids ?? this.share('centroids', signal, (shared) => this.readCentroids(manifest, shared))
+  }
+
+  async loadWordMetadata(signal: AbortSignal): Promise<WordMetadata> {
+    return this.wordMetadata ?? this.share('words', signal, (shared) => this.readWordMetadata(shared))
+  }
+
+  async loadVocabulary(signal: AbortSignal): Promise<Vocabulary> {
+    return this.vocabulary ?? this.share('vocabulary', signal, (shared) => this.readVocabulary(shared))
+  }
+
+  private async readManifest(signal: AbortSignal): Promise<Manifest> {
     const manifest: Manifest = await (await this.fetch('manifest.json', signal)).json()
     if (
       manifest.version !== 1 ||
@@ -116,8 +156,7 @@ class Dataset {
     return this.fetch(`${this.manifest?.generation}/${path}`, signal)
   }
 
-  async loadCentroids(manifest: Manifest, signal: AbortSignal): Promise<Centroids> {
-    if (this.centroids) return this.centroids
+  private async readCentroids(manifest: Manifest, signal: AbortSignal): Promise<Centroids> {
     const buffer = await (await this.asset('centroids.bin', signal)).arrayBuffer()
     const count = manifest.sizes.length
     if (buffer.byteLength !== (4 + DIMENSION) * count) throw new Error('Invalid centroid file')
@@ -129,8 +168,7 @@ class Dataset {
     return this.centroids
   }
 
-  async loadWordMetadata(signal: AbortSignal): Promise<WordMetadata> {
-    if (this.wordMetadata) return this.wordMetadata
+  private async readWordMetadata(signal: AbortSignal): Promise<WordMetadata> {
     const metadata: WordMetadata = await (await this.asset('words.json', signal)).json()
     const aliases = new Map(Object.entries(metadata.aliases))
     signal.throwIfAborted()
@@ -139,8 +177,7 @@ class Dataset {
     return metadata
   }
 
-  async loadVocabulary(signal: AbortSignal): Promise<Vocabulary> {
-    if (this.vocabulary) return this.vocabulary
+  private async readVocabulary(signal: AbortSignal): Promise<Vocabulary> {
     // The larger binary is fetched only for searches that actually need text.
     const [metadata, buffer] = await Promise.all([this.loadWordMetadata(signal), this.asset('words.bin', signal).then((r) => r.arrayBuffer())])
     signal.throwIfAborted()
@@ -219,9 +256,15 @@ export class SearchEngine {
   private dataset?: Dataset
   private base?: string
   private readonly reader?: SearchAssetReader
+  private readonly shares: boolean
 
-  constructor(reader?: SearchAssetReader) {
+  /**
+   * A custom reader, such as the CLI's, may read file: bases and can cancel every download.
+   * A page that brings its own reader sets `shares`: downloads outlive a query, and only HTTP is allowed.
+   */
+  constructor(reader?: SearchAssetReader, { shares = !reader }: { shares?: boolean } = {}) {
     this.reader = reader
+    this.shares = shares
   }
 
   async search(request: SearchRequest, signal: AbortSignal): Promise<SearchHit[]> {
@@ -230,7 +273,7 @@ export class SearchEngine {
 
   async searchWithDetails(request: SearchRequest, signal: AbortSignal): Promise<Pick<SearchResponse, 'hits' | 'exact'>> {
     const base = new URL(request.base)
-    const allowed = ['http:', 'https:'].includes(base.protocol) || (this.reader && base.protocol === 'file:')
+    const allowed = ['http:', 'https:'].includes(base.protocol) || (this.reader && !this.shares && base.protocol === 'file:')
     if (!allowed || base.search || base.hash || request.base.endsWith('/')) {
       throw new Error('Search base must be an absolute asset URL without a trailing slash')
     }
@@ -240,7 +283,7 @@ export class SearchEngine {
 
     if (!this.dataset || this.base !== request.base) {
       this.base = request.base
-      this.dataset = new Dataset(request.base, this.reader ?? ((url, init) => fetch(url, init)))
+      this.dataset = new Dataset(request.base, this.reader ?? ((url, init) => fetch(url, init)), this.shares)
     }
     const dataset = this.dataset
     const manifest = await dataset.loadManifest(signal)

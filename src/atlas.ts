@@ -3,6 +3,7 @@
  * A "cell" (y * side + x) is the id of a sprite on the colour-wheel disc.
  */
 import { type ColorWord, translateQuery } from './search-zh.ts'
+import { steadyFetch } from './semantic/engine/transfer.ts'
 
 export interface LevelMeta {
   cells: number
@@ -24,6 +25,13 @@ export interface AtlasMeta {
 const envBase: string | undefined = import.meta.env?.VITE_ATLAS_BASE
 export const ATLAS = (envBase?.trim() || '/atlas').replace(/\/+$/, '')
 
+// Set only by the lite Space build, which keeps the large semantic assets on another origin.
+const remoteBase: string | undefined = import.meta.env?.VITE_SPACE_REMOTE_BASE
+const remoteAssets = /^semantic\/(?:map\/(?:districts|tiles)|styles|search)(?:\/|$)/
+
+/** URL of an atlas path, on whichever origin holds it. */
+export const atlasUrl = (path: string) => `${remoteBase && remoteAssets.test(path) ? remoteBase : ATLAS}/${path}`
+
 /**
  * Every atlas request is made in CORS mode and without credentials, so the
  * response stays readable when the atlas is on another origin and the bitmaps
@@ -32,7 +40,8 @@ export const ATLAS = (envBase?.trim() || '/atlas').replace(/\/+$/, '')
 const CORS: RequestInit = { mode: 'cors', credentials: 'omit' }
 
 /** Fetch a file of the atlas by its path under the base, e.g. `overview.png`. */
-export const atlasFetch = (path: string): Promise<Response> => fetch(`${ATLAS}/${path}`, { ...CORS, signal: AbortSignal.timeout(20000) })
+export const atlasFetch = (path: string, init?: RequestInit): Promise<Response> =>
+  steadyFetch((options) => fetch(atlasUrl(path), options), { ...CORS, ...init })
 
 let metaP: Promise<AtlasMeta> | null = null
 export const loadMeta = (): Promise<AtlasMeta> => {
@@ -67,7 +76,7 @@ export function tileBitmap(level: 1 | 2, tx: number, ty: number, keep = level ==
     bitmapCache.set(url, hit)
     return hit
   }
-  const p = fetch(url, { ...CORS, signal: AbortSignal.timeout(15000) })
+  const p = steadyFetch((options) => fetch(url, options), CORS)
     .then((r) => (r.ok ? r.blob() : null))
     .then((b) => {
       if (!b) return null
@@ -285,6 +294,12 @@ export function colorMatches(c: ColorWord, r: number, g: number, b: number) {
   if (s < 0.18) return false
   const inHue = c.h[0] <= c.h[1] ? h >= c.h[0] && h <= c.h[1] : h >= c.h[0] || h <= c.h[1]
   return inHue && l >= c.l[0] && l <= c.l[1]
+}
+
+/** Whether a search reads the colours of overview.png. Plain subjects need not wait for that download. */
+export function readsColour(raw: string) {
+  const q = raw.trim().toLowerCase()
+  return HEX.test(q) || !!translateQuery(q).color
 }
 
 export async function search(raw: string, ov: Overview): Promise<SearchResult | null> {

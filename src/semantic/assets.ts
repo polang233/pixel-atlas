@@ -1,15 +1,25 @@
 import { atlasFetch } from '../atlas'
 
-export async function compressedAsset(path: string) {
+export async function compressedAsset(path: string, init?: RequestInit) {
   if (typeof DecompressionStream === 'function') {
-    try {
-      const compressed = await atlasFetch(`${path}.gzip`)
-      if (compressed.ok && compressed.body) return await new Response(compressed.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-    } catch {
-      // A legacy or partially cached atlas may only have the uncompressed grid.
+    // A dropped or stalled transfer throws from here. The raw file is several times larger, so it is
+    // no remedy for a bad connection, only for an atlas that has no compressed copy.
+    const packed = await atlasFetch(`${path}.gzip`, init)
+    if (packed.status === 429 || packed.status >= 500) throw new Error(`Unavailable: ${path}`)
+    // A static host may answer a missing file with its HTML entry.
+    if (packed.ok && !packed.headers.get('content-type')?.startsWith('text/html')) {
+      const buffer = await packed.arrayBuffer()
+      const [first, second] = new Uint8Array(buffer)
+      // Some hosts mark the file as encoded, and the browser has already unpacked it.
+      if (first !== 0x1f || second !== 0x8b) return buffer
+      try {
+        return await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      } catch {
+        // A damaged copy. The raw file may still be sound.
+      }
     }
   }
-  const raw = await atlasFetch(path)
+  const raw = await atlasFetch(path, init)
   if (!raw.ok) throw new Error(`Missing ${path}`)
   return raw.arrayBuffer()
 }

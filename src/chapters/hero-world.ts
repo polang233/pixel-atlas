@@ -5,7 +5,7 @@ import type { createSearch, Method } from '../semantic/search'
 import type { createWorld, Region } from '../semantic/world'
 
 type View = 'planet' | 'continent'
-type MapView = Awaited<ReturnType<typeof createWorld>>
+type MapView = ReturnType<typeof createWorld>
 type Search = ReturnType<typeof createSearch>
 
 function readSession(key: string) {
@@ -50,6 +50,8 @@ export function createLandscape(el: HTMLElement, inspect: (cell: number) => void
   const title = (region: Region) => (getLocale() === 'en' ? region.en : region.zh)
   let map: MapView | undefined
   let loading = false
+  /** The regions have their names. Cells and sprites may still be on their way. */
+  let placed = false
   let enabled = false
   let failed = false
   let flat = false
@@ -78,7 +80,7 @@ export function createLandscape(el: HTMLElement, inspect: (cell: number) => void
       : failed
         ? t('hero.continentError')
         : loading
-          ? t('hero.continentLoading')
+          ? t(placed ? 'hero.continentDetail' : 'hero.continentLoading')
           : fallback
             ? t('hero.fallback')
             : ''
@@ -114,28 +116,45 @@ export function createLandscape(el: HTMLElement, inspect: (cell: number) => void
       if (camera) map.restore(camera)
     }
     map.mark(markers)
-    pendingRegion?.()
-    pendingRegion = undefined
+    searchRegion()
     if (pendingCell >= 0) {
       map.locate(pendingCell)
       pendingCell = -1
     }
   }
+  function searchRegion() {
+    if (!enabled || !placed) return
+    pendingRegion?.()
+    pendingRegion = undefined
+  }
 
+  function progress(stage: 'places' | 'ready' | 'error') {
+    if (stage === 'places') {
+      placed = true
+      searchRegion()
+    } else {
+      loading = false
+      failed = stage === 'error'
+    }
+    banner()
+  }
+
+  /** Open the map on the land it has, and fetch the rest. Also the way to try again. */
   async function load() {
-    if (loading || map) return
+    if (loading) return
     loading = true
     failed = false
     banner()
     try {
-      const { createWorld } = await import('../semantic/world')
-      map = await createWorld(canvas, labels, { inspect, query, title, hover }, { embedded: true })
-      resume()
+      if (!map) {
+        const { createWorld } = await import('../semantic/world')
+        const preview = host.querySelector<HTMLElement>('.land-preview')
+        map = createWorld(canvas, labels, preview, { inspect, query, title, hover, progress }, { embedded: true })
+        resume()
+      }
+      void map.load()
     } catch {
-      failed = true
-    } finally {
-      loading = false
-      banner()
+      progress('error')
     }
   }
   retry.onclick = load
@@ -160,21 +179,40 @@ export function createLandscape(el: HTMLElement, inspect: (cell: number) => void
     banner()
   }
 
+  async function openEngine() {
+    const { createSearch } = await import('../semantic/search')
+    engine ??= createSearch(() => {
+      fallback = true
+      banner()
+    })
+    return engine
+  }
+
+  /** First hits for the colour planet, whose own index is a much larger download. */
+  async function glimpse(text: string, receive: (hits: SearchHit[]) => void) {
+    const id = ++seq
+    const engine = await openEngine().catch(() => undefined)
+    if (!engine || id !== seq) return
+    engine.run(
+      { query: text, style: '', explore: false },
+      (hits) => {
+        if (id === seq) receive(hits)
+      },
+      { quick: true },
+    )
+  }
+
   async function search(text: string, receive: (hits: SearchHit[], method: Method) => void) {
     const id = ++seq
     locked = false
     let delivered = false
     try {
-      const { createSearch } = await import('../semantic/search')
+      const engine = await openEngine()
       if (id !== seq) return
-      engine ??= createSearch(() => {
-        fallback = true
-        banner()
-      })
       const regionForText = () => map?.meta.regions.find((r) => r.zh === text || r.en.toLowerCase() === text.toLowerCase())
       const region = regionForText()
       // A shared region name can arrive before the terrain. Keep ordinary searches independent of map loading.
-      if (!map)
+      if (!placed)
         pendingRegion = () => {
           if (id === seq && !locked && regionForText()) void search(text, receive)
         }
@@ -198,7 +236,12 @@ export function createLandscape(el: HTMLElement, inspect: (cell: number) => void
   return {
     save,
     search,
+    glimpse,
     reset,
+    /** The panel has given up some room, or taken it back. */
+    refit() {
+      if (enabled) map?.refit()
+    },
     lock,
     setActive(active: boolean, continent: boolean) {
       enabled = active && continent

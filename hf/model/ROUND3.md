@@ -14,11 +14,15 @@ tags:
 
 # Pixel Atlas bilingual search encoder · V3 (Round 3)
 
-[Pixel Atlas (polang233)](https://github.com/polang233/pixel-atlas) developed V3, the optional text encoder for English and Simplified Chinese sprite search, by adapting [IBM Granite Embedding 97M Multilingual R2 (pinned commit `d0638e6`)](https://huggingface.co/ibm-granite/granite-embedding-97m-multilingual-r2/commit/d0638e6c9b1f30388df3fd3187951b547c422883). It projects bilingual queries into the fixed 256-dimensional [TinyCLIP PixelArt](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt) image space by Tom Aarsen for cosine retrieval across the 1,409,404 sprites in [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m). The INT8 web bundle totals **124.1 MB across five files** (`model.int8.onnx` is 98,814,229 bytes).
+（**中文速览**　V3 是像素星图的可选双语搜索模型。在网站试搜「发光的矿石」，需要模型检索时再下载 V3。也可以在试玩页手动加载同一导出的五个文件。）
 
-Pixel Atlas defaults to built-in bilingual vocabulary search in the browser. Visitors can select the five files on their device. A site configured with a V3 download URL can also offer a verified download that stays in browser storage. The **Pure V3** numbers below measure raw queries with exact full-gallery cosine similarity alongside the combined web modes.
+[HF Collection](https://huggingface.co/collections/polang233/pixel-atlas) · [Dataset](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual) · [V3 Model](https://huggingface.co/polang233/pixel-atlas-v3) · [Demo Space](https://huggingface.co/spaces/polang233/pixel-atlas-demo)
 
-（V3 基于固定版本 IBM Granite 97M Multilingual R2 适配，输出 256 维向量对齐 TinyCLIP PixelArt 图像空间，INT8 网页包五文件共 124.1 MB。网页默认使用内置双语词表，V3 需手动加载或按配置按需下载。）
+V3 encodes English and Simplified Chinese queries as **256-dimensional** unit vectors in Tom Aarsen’s [TinyCLIP PixelArt](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt) image space. Use them to rank the **1,409,404 sprites** from [Angais](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m) by cosine similarity. The INT8 browser bundle is **124.1 MB across five files**. The website starts with bilingual vocabulary search and offers V3 on demand.
+
+![Top ten CLI vocabulary matches for each Chinese query, with English labels for 番茄 / tomato, 土豆 / potato, and 地牢宝箱 / dungeon chest](../../docs/figures/search-examples.png)
+
+The examples show the first ten CLI vocabulary matches for three Chinese queries. The benchmark below measures V3 on its own and with browser ranking.
 
 ## Usage
 
@@ -68,7 +72,7 @@ The ONNX graph declares a dynamic sequence axis, and passing shape `[batch, 64]`
 
 The student descends from [Granite Embedding 97M Multilingual R2 (commit `d0638e6`)](https://huggingface.co/ibm-granite/granite-embedding-97m-multilingual-r2/commit/d0638e6c9b1f30388df3fd3187951b547c422883) and an earlier Pixel Atlas bilingual encoder. V3 trained on paired English and Chinese descriptions for **729,600 distinct source image IDs**, including 631,090 additions. Some sprites share captions, leaving 728,733 distinct English descriptions. Most added translations were composed from reviewed source spans with context-dependent Chinese rendering. A text-based review of 500 random pairs found 12 clear errors and 55 minor problems, and later edits stay separate from the training inputs.
 
-Separately from V3's 729,600-ID training pool, Pixel Atlas generated machine-translated Chinese caption candidates across all 1,409,404 original sprite IDs (paired with upstream English captions from Angais, which can themselves disagree with the rendered sprite). The [published bilingual dataset](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual) provides these rows in the optional `captions` config, with `data/captions.csv.gz` for the Viewer and `data/captions.jsonl.gz` for download. The `candidate`, `needs_review` and `withheld` statuses record screening results. See `caption-stats.json` for exact counts. The translations have not all been reviewed by humans, and a Chinese translation may be null. The default map config stays unchanged, static Space builds omit these candidates, and the website can optionally load screened `candidate` items locally.
+The [published bilingual dataset](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual) also offers a separate machine-translated caption snapshot covering all 1,409,404 sprite IDs. It was assembled after the V3 training pool was frozen. Use the `captions` Viewer (CSV) or download the matching JSONL and check `caption-stats.json`. Status labels reflect screening, and Chinese values can be null. Even upstream English captions can disagree with the sprite.
 
 Following a semantic augmentation step, the model trained on the expanded caption pool and then received 1,500 image-ranking updates. Tests used the same original gallery across versions. The [experiment report](https://github.com/polang233/pixel-atlas/blob/main/pipeline/training/ROUND3.md) documents matched controls, exclusions, and evaluation. Exact weight reproduction requires the same upstream snapshots, translation shards, prior checkpoints, and holdouts. To reproduce inference with the measured export, verify the staged bundle checksums and record the semantic index generation used for retrieval.
 

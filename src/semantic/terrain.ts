@@ -49,14 +49,19 @@ function toCanvas(image: ImageData) {
   ctx.putImageData(image, 0, 0)
   return canvas
 }
+/** The map in cells. A preview of the painting has fewer pixels than that. */
+interface Size {
+  width: number
+  height: number
+}
 /** How much of each cell of a w by h grid the land covers, 0 to 255. */
-function coverage(land: ImageBitmap, w: number, h: number, pad: number, cell: number) {
+function coverage(land: ImageBitmap, { width, height }: Size, w: number, h: number, pad: number, cell: number) {
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = h
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(land, pad, pad, land.width / cell, land.height / cell)
+  ctx.drawImage(land, pad, pad, width / cell, height / cell)
   return ctx.getImageData(0, 0, w, h).data
 }
 function hash(x: number, y: number) {
@@ -75,10 +80,10 @@ function chamfer(distance: Uint16Array, w: number, h: number) {
   }
 }
 
-function coast(land: ImageBitmap) {
-  const w = Math.ceil(land.width / BLOCK) + 2 * WATER,
-    h = Math.ceil(land.height / BLOCK) + 2 * WATER
-  const cover = coverage(land, w, h, WATER, BLOCK)
+function coast(land: ImageBitmap, size: Size) {
+  const w = Math.ceil(size.width / BLOCK) + 2 * WATER,
+    h = Math.ceil(size.height / BLOCK) + 2 * WATER
+  const cover = coverage(land, size, w, h, WATER, BLOCK)
   // From the shore out to sea.
   const distance = new Uint16Array(w * h).fill(9999)
   for (let i = 0; i < distance.length; i++) if (cover[i * 4 + 3] > 110) distance[i] = 0
@@ -127,7 +132,7 @@ function coast(land: ImageBitmap) {
 }
 
 /** The painted map leans grey. Deepen it towards the planet's stronger colours. */
-function grade(land: ImageBitmap) {
+function grade(land: ImageBitmap, { width }: Size) {
   const { canvas, ctx } = blank(land.width, land.height)
   ctx.drawImage(land, 0, 0)
   ctx.globalCompositeOperation = 'overlay'
@@ -138,6 +143,7 @@ function grade(land: ImageBitmap) {
   ctx.drawImage(land, 0, 0)
   // Half and quarter copies keep the zoomed-out view smooth and cheap to draw.
   const sizes = [canvas]
+  if (land.width < width) return sizes
   for (const scale of [2, 4]) {
     const small = blank(Math.ceil(land.width / scale), Math.ceil(land.height / scale))
     small.ctx.imageSmoothingQuality = 'high'
@@ -147,19 +153,23 @@ function grade(land: ImageBitmap) {
   return sizes
 }
 
-export function createTerrain(land: ImageBitmap, regions: Uint8Array) {
+/** The land and its coast, which need nothing but the painting or a preview of it. */
+export const createGround = (land: ImageBitmap, size: Size) => ({ land: grade(land, size), coast: coast(land, size) })
+
+/** Where the regions lie on that land. */
+export function createTerrain(land: ImageBitmap, regions: Uint8Array, size: Size) {
   // One texel of water all round lets every neighbour test skip its bounds check.
-  const w = Math.ceil(land.width / TEXEL) + 2,
-    h = Math.ceil(land.height / TEXEL) + 2
-  const cover = coverage(land, w, h, 1, TEXEL)
+  const w = Math.ceil(size.width / TEXEL) + 2,
+    h = Math.ceil(size.height / TEXEL) + 2
+  const cover = coverage(land, size, w, h, 1, TEXEL)
   const ids = new Uint8Array(w * h).fill(SEA)
   const boxes = Array.from({ length: 24 }, (): Bounds => ({ left: w, top: h, right: -1, bottom: -1 }))
   const middle = islands.map(() => ({ x: 0, y: 0, n: 0 }))
   for (let y = 1; y < h - 1; y++) {
-    const row = Math.min(land.height - 1, (y - 1) * TEXEL + TEXEL / 2) * land.width
+    const row = Math.min(size.height - 1, (y - 1) * TEXEL + TEXEL / 2) * size.width
     for (let x = 1; x < w - 1; x++) {
       const i = y * w + x
-      const id = regions[row + Math.min(land.width - 1, (x - 1) * TEXEL + TEXEL / 2)]
+      const id = regions[row + Math.min(size.width - 1, (x - 1) * TEXEL + TEXEL / 2)]
       if (id >= boxes.length || cover[i * 4 + 3] < 96) continue
       ids[i] = id
       const box = boxes[id]
@@ -265,12 +275,10 @@ export function createTerrain(land: ImageBitmap, regions: Uint8Array) {
   const toCells = (b: Bounds): Bounds => ({ left: cells(b.left), top: cells(b.top), right: cells(b.right + 1), bottom: cells(b.bottom + 1) })
 
   return {
-    land: grade(land),
-    coast: coast(land),
     frontier: { image: toCanvas(frontier), area: [-TEXEL, -TEXEL, w * TEXEL, h * TEXEL] as const },
     masks,
     regionAt(x: number, y: number) {
-      if (x < 0 || y < 0 || x >= land.width || y >= land.height) return -1
+      if (x < 0 || y < 0 || x >= size.width || y >= size.height) return -1
       const id = ids[(Math.floor(y / TEXEL) + 1) * w + Math.floor(x / TEXEL) + 1]
       return id === SEA ? -1 : id
     },

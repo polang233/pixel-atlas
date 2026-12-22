@@ -79,8 +79,9 @@ let subject: string | undefined
 let similar: number | undefined
 let routeCell: number | undefined
 let lastRequest: string | undefined
-let world: Awaited<ReturnType<typeof createWorld>> | undefined
+let world: ReturnType<typeof createWorld> | undefined
 let loading = true
+let placed = false
 let mapFailed = false
 type SearchResult = { hits: SearchHit[]; filters: Filters; method: Method; elapsed: number }
 let displayed: SearchResult | undefined
@@ -218,10 +219,12 @@ function setStatus(value: string, action?: () => void) {
   status.textContent = value
   retry.hidden = !action
   retry.onclick = action ?? null
+  // Short landscape screens move this one notice below the continents.
+  form.toggleAttribute('data-map-error', action === loadMap)
 }
 function overviewStatus() {
-  if (loading) setStatus(t('explore.loading'))
-  else if (mapFailed) setStatus(t('explore.mapError'), () => location.reload())
+  if (loading) setStatus(t(placed ? 'explore.detailing' : 'explore.loading'))
+  else if (mapFailed) setStatus(t('explore.mapError'), loadMap)
   else setStatus('')
 }
 // Many captions only repeat the subject.
@@ -362,6 +365,7 @@ async function inspect(cell: number) {
         similar = undefined
         input.value = ''
         style.value = key
+        fold(false)
         style.focus({ preventScroll: true })
         update()
       }
@@ -438,6 +442,7 @@ $('#similar').onclick = () => {
   clearPreview()
   input.value = ''
   style.value = ''
+  fold(false)
   $('.glass').focus({ preventScroll: true })
   update()
 }
@@ -447,6 +452,7 @@ $('#pin').onclick = () => {
   subject = selection.subject
   clearPreview()
   input.value = ''
+  fold(false)
   style.focus({ preventScroll: true })
   update()
 }
@@ -848,6 +854,7 @@ function update(delay = 0) {
   }
   const sameSearch = displayed && searchParams(displayed.filters).toString() === requestKey
   syncLinks()
+  foldCopy()
   clear.hidden = !enabled
   lock.hidden = !subject && similar === undefined
   lock.textContent = `${subject ? subjectName(subject) : t('explore.similar')} ×`
@@ -905,6 +912,39 @@ style.onchange = () => {
   sound.click()
   update()
 }
+
+const field = $('.field')
+const foldButton = $<HTMLButtonElement>('#fold')
+const touch = matchMedia('(pointer: coarse)')
+function foldCopy() {
+  const folded = form.classList.contains('is-folded')
+  const query = input.value.trim()
+  const label = !folded ? t('hero.fold') : query ? t('hero.unfoldQuery', { query }) : t('hero.unfold')
+  foldButton.title = label
+  foldButton.setAttribute('aria-label', label)
+  foldButton.setAttribute('aria-expanded', String(!folded))
+  foldButton.toggleAttribute('data-query', folded && active(filters()))
+}
+/** Shrink the search field to a magnifier, or bring it back. The search itself goes on. */
+function fold(next: boolean) {
+  if (form.classList.contains('is-folded') === next) return
+  const from = field.getBoundingClientRect().width
+  for (const motion of field.getAnimations()) motion.cancel()
+  if (next && form.contains(document.activeElement)) foldButton.focus({ preventScroll: true })
+  form.classList.toggle('is-folded', next)
+  foldCopy()
+  if (!reducedMotion) {
+    const to = field.getBoundingClientRect().width
+    field.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 220, easing: 'steps(8)' })
+  }
+}
+foldButton.onclick = () => {
+  const open = form.classList.contains('is-folded')
+  sound.click()
+  fold(!open)
+  // A phone's keyboard would cover the results that are waiting.
+  if (open && (!touch.matches || !input.value)) input.focus({ preventScroll: true })
+}
 mode.onchange = () => update()
 document.addEventListener('keydown', (e) => {
   if (detail.open || credits.open || library.open || e.isComposing || e.defaultPrevented || e.target instanceof HTMLSelectElement) return
@@ -917,6 +957,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === '/' && e.target !== input) {
     e.preventDefault()
+    fold(false)
     input.focus()
     input.select()
   }
@@ -934,24 +975,29 @@ new ResizeObserver(() => {
 new ResizeObserver(() => {
   if (!results.hidden && !results.inert) showPage(true)
 }).observe(matches)
-restore()
-createWorld($<HTMLCanvasElement>('#world'), $('#places'), { inspect, query: choose, title, hover })
-  .then((view) => {
+function progress(stage: 'places' | 'ready' | 'error') {
+  if (stage === 'places') {
+    placed = true
+    if (world) $('#count').textContent = t('explore.stats', { n: formatInt(world.meta.count) })
+  } else {
     loading = false
-    world = view
+    mapFailed = stage === 'error'
+  }
+  if (stage === 'ready') {
     if (selection) drawLocation(selection)
-    $('#count').textContent = t('explore.stats', { n: formatInt(view.meta.count) })
-    if (!active(filters())) overviewStatus()
-    // A direct link can open before the map is ready. Populate its underlying
-    // zoom controls and region tabs too, without replacing a page in use.
+    // Results can arrive before the map knows their regions. Add the region
+    // tabs too, without replacing a page in use.
     if (!results.inert && (!readingResults() || detail.open || inspecting) && !page && group < 0) display()
-    else view.highlight(visible.map((hit) => hit.cell))
-    $('#zoom').hidden = !!visible.length
-  })
-  .catch((err) => {
-    console.warn(err)
-    mapFailed = true
-    loading = false
-    $('#zoom').hidden = true
-    if (!active(filters())) overviewStatus()
-  })
+  }
+  if (!active(filters())) overviewStatus()
+}
+/** Fetch what the map still lacks. Also the way to try again. */
+function loadMap() {
+  loading = true
+  mapFailed = false
+  if (!active(filters())) overviewStatus()
+  void world?.load()
+}
+world = createWorld($<HTMLCanvasElement>('#world'), $('#places'), $('.land-preview'), { inspect, query: choose, title, hover, progress })
+restore()
+loadMap()

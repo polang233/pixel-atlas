@@ -65,7 +65,15 @@ class ModelPackageTest(unittest.TestCase):
         with patch.dict(ROUND3, hashes):
             package(self.web, self.out)
             card = (ROOT / "hf/model/ROUND3.md").read_bytes()
-            self.assertEqual((self.out / "README.md").read_bytes(), card.replace(b"../../docs/figures/", b""))
+            examples = ROOT / "docs/figures/search-examples.png"
+            staged_card = (self.out / "README.md").read_bytes()
+            if not examples.is_file():
+                card = b"".join(line for line in card.splitlines(keepends=True) if b"](../../docs/figures/search-examples.png)" not in line)
+            self.assertEqual(staged_card, card.replace(b"../../docs/figures/", b""))
+            self.assertEqual(b"](search-examples.png)" in staged_card, examples.is_file())
+            self.assertEqual((self.out / examples.name).exists(), examples.is_file())
+            if examples.is_file():
+                self.assertEqual(digest(self.out / examples.name), digest(examples))
             self.assertIn(b"](search-results-en.svg)", (self.out / "README.md").read_bytes())
             figure = "search-results-en.svg"
             source = ROOT / "docs/figures" / figure
@@ -73,6 +81,8 @@ class ModelPackageTest(unittest.TestCase):
             self.assertFalse((self.out / "search-results-zh.svg").exists())
             sums = (self.out / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
             self.assertIn(f"{digest(source)}  {figure}", sums)
+            if examples.is_file():
+                self.assertIn(f"{digest(examples)}  {examples.name}", sums)
             (self.web / "tokenizer.json").write_text('{"test":false}', encoding="utf-8")
             other = self.root / "bad"
             with self.assertRaisesRegex(ValueError, "tokenizer.json differs"):

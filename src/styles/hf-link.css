@@ -1,0 +1,90 @@
+/* ===== the Hugging Face collection, on / and /explore ===== */
+.hf-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 32px;
+  height: 30px;
+  padding: 0 7px;
+  color: #ffd86b;
+  background: #0b0f26;
+  border: 2px solid #a8842c;
+  font-size: 12px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 0.1s steps(2),
+    background 0.1s steps(2);
+}
+.hf-link b {
+  font-weight: 400;
+}
+.hf-link img {
+  display: block;
+  flex: none;
+}
+.hf-link:hover {
+  color: #15121c;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.hf-link:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+html.bare .hf-link {
+  display: none !important;
+}
+/* The top bar has room for the name on wide screens only, and for nothing more on phones. */
+@media (max-width: 1279px) {
+  .topbar .hf-link b {
+    display: none;
+  }
+}
+@media (min-width: 821px) and (max-width: 920px) {
+  .topbar {
+    padding-inline: 10px;
+  }
+}
+.hero-panel .hf-panel {
+  display: none;
+  align-self: flex-start;
+}
+@media (max-width: 480px) {
+  .topbar .hf-link {
+    display: none;
+  }
+  .ch-hero.drawer-open .hero-panel .hf-panel {
+    display: inline-flex;
+    min-height: 44px;
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+}
+.outro-links img {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin: -2px 5px -2px 0;
+  vertical-align: middle;
+}
+#about a img {
+  display: inline-block;
+  vertical-align: -3px;
+}
+#expedition footer {
+  gap: 10px;
+}
+#expedition footer .hf-link {
+  font-size: 14px;
+}
+@media (max-width: 479px) {
+  #expedition footer .hf-link {
+    padding-inline: 5px;
+    gap: 5px;
+    font-size: 12px;
+  }
+}

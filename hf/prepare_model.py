@@ -90,6 +90,14 @@ def package(web, output, fp32=None):
             if sums[name] != expected[name]:
                 raise ValueError(f"{name} differs from the measured release. Recheck the weights and model card.")
         body = (ROOT / "hf/model" / card).read_bytes()
+        if expected is ROUND3:
+            examples = ROOT / "docs/figures/search-examples.png"
+            if examples.is_file():
+                shutil.copyfile(examples, stage / examples.name)
+                sums[examples.name] = digest(stage / examples.name)
+            else:
+                body = b"".join(line for line in body.splitlines(keepends=True)
+                                if b"](../../docs/figures/search-examples.png)" not in line)
         (stage / "README.md").write_bytes(body.replace(b"../../docs/figures/", b""))
         sums["README.md"] = digest(stage / "README.md")
         shutil.copyfile(ROOT / "hf/model" / notice, stage / "NOTICE.txt")
