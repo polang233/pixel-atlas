@@ -76,7 +76,7 @@ The browser defaults to built-in bilingual vocabulary search in **Precise** mode
 
 The results bar labels the active method (**Exact subject**, **Vocabulary search**, or **Model search**). When new results arrive while you inspect the current list, choose **Apply new results** once ready (disabled during a sheet export).
 
-For descriptive English and Chinese phrases, you can opt into the **V3 INT8** encoder (**124.1 MB across five files**). V3 is a self-trained bilingual retrieval text encoder adapted from IBM Granite Embedding 97M Multilingual R2, outputting 256-dimensional vectors aligned to Tom Aarsen's TinyCLIP PixelArt image space. In an Explore build paired with the matching semantic atlas, open **Model & licences → Load local model** and select the five files from one verified V3 INT8 export (`model.int8.onnx`, `model.json`, `config.json`, `tokenizer.json`, `tokenizer_config.json`), or configure a hosted encoder directory at build time for user-initiated downloads. Try `glowing blue mushroom` and check the method badge. Local files stay in the current tab, and vocabulary search remains available whenever the encoder is unloaded or fails. V3 weights are distributed separately from this repository; check the model release channel, model card, and `NOTICE` for availability and distribution terms.
+For descriptive English and Chinese phrases, you can opt into the **V3 INT8** encoder (**124.1 MB across five files**). V3 is a self-trained bilingual retrieval text encoder adapted from IBM Granite Embedding 97M Multilingual R2, outputting 256-dimensional vectors aligned to Tom Aarsen's TinyCLIP PixelArt image space. In an Explore build paired with the matching semantic atlas, open **Model & licences → Load local model** and select the five files from one verified V3 INT8 export (`model.int8.onnx`, `model.json`, `config.json`, `tokenizer.json`, `tokenizer_config.json`), or configure a hosted encoder directory at build time for user-initiated downloads. Try `glowing blue mushroom` and check the method badge. Local files stay in the current tab, and vocabulary search remains available whenever the encoder is unloaded or fails. V3 weights are separate from the source repository. The model card and `NOTICE` document the licence and upstream attribution.
 
 #### Retrieval evaluation (240-query frozen benchmark)
 
@@ -172,14 +172,15 @@ Before sending a change, run `npm run ci`: it checks formatting and lint with [B
 |---|---|
 | Code in this repo (site, pipelines, CLI and skills) | [MPL-2.0](LICENSE) |
 | Original Pixel Atlas contributions to the data, including layout, color index, translations and sprite-sheet arrangements | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Optional V3 encoder weights adapted by Pixel Atlas (polang233) | [Apache-2.0](public/licenses/Apache-2.0.txt) · [Model provenance](hf/model/ROUND3.md#provenance) · [Notice](hf/model/NOTICE.txt) |
 | TinyCLIP image vectors by [Tom Aarsen](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt/discussions/1), including reorganized and quantized copies | [Apache-2.0](public/licenses/Apache-2.0.txt) · [Notices](public/licenses/NOTICE.txt) |
-| Upstream sprites and captions | CC0, as released by the dataset author, to the extent of the rights they can waive |
-| Optional V3 encoder weights | Licensed and distributed separately from this repository's MPL-2.0 source code. Exact distribution terms are governed by the model card and `NOTICE` accompanying the model package (see [model provenance](hf/model/ROUND3.md#provenance) and [`NOTICE.txt`](hf/model/NOTICE.txt)); availability depends on its own release channel. |
+| Upstream sprites and captions by [Angais](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m#rights-and-provenance) | CC0 to the extent of the rights Angais can waive |
 
 The sprites were generated with Krea 2. CC0 does not override the Krea 2 Community License or the Krea Acceptable Use Policy. Some sprites may resemble existing characters or trademarks, so check before using them commercially.
 
 ## Credits
 
+- Project and V3 adaptation by [Pixel Atlas (polang233)](https://github.com/polang233/pixel-atlas). The V3 base and tokenizer come from [IBM Granite](hf/model/ROUND3.md#provenance), with tokenizer ancestry from [OpenAI GPT-OSS](https://huggingface.co/openai/gpt-oss-120b/tree/b5c939de8f754692c1647ca79fbf85e8c1e70f8a).
 - Pixel-art image and text embeddings by [Tom Aarsen](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt). [Pixel Search by cfahlgren1](https://huggingface.co/spaces/cfahlgren1/pixel-search) inspired the instant preview interaction.
 
 - Sprites: [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m)

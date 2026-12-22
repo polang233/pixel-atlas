@@ -4,9 +4,9 @@ The website, Space, data and encoder are separate artifacts. The preparation ste
 
 [V3 model card](model/ROUND3.md) · [Dataset card](dataset/README.md) · [Space card](space/README.md)
 
-V3 is the recommended encoder for the first release. The default web and Space builds use vocabulary search. The cards describe staging inputs and outputs. Confirm publication locations and adapted-weight distribution terms before announcing availability.
+Pixel Atlas (polang233) licenses the source code under [MPL-2.0](../LICENSE), its original data contributions under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and the adapted V3 weights under [Apache-2.0](../public/licenses/Apache-2.0.txt). See the [V3 model card](model/ROUND3.md#provenance) for upstream attribution. The default web and Space builds use vocabulary search. Confirm publication locations before announcing availability.
 
-（首版推荐 V3，网页与 Space 默认使用词表。此处提供本地打包入口。发布前需确认产物地址及适配后权重的分发条款。）
+（像素星图（polang233）的源码采用 MPL-2.0，项目新增的原创数据采用 CC BY 4.0，V3 适配权重采用 Apache-2.0。网页与 Space 默认使用词表。）
 
 ## Local builds
 
@@ -55,7 +55,7 @@ For a smaller package, set `VITE_ATLAS_BASE` to a verified absolute HTTPS atlas 
 
 ## Model
 
-**Use the measured [V3](model/ROUND3.md) export for the first release candidate.** The [initial Granite pilot](model/README.md), [V2](model/ROUND2.md), [V4 MiniLM experiment](model/ROUND4.md) and [V5 Granite experiment](model/ROUND5.md) are documented for comparison. V5 failed the [round 5 acceptance criteria](../pipeline/training/ROUND5.md#selection). Use the locked `formal-B` export for research comparisons only.
+Use the measured [V3](model/ROUND3.md) export for optional browser inference. The [initial Granite pilot](model/README.md), [V2](model/ROUND2.md), [V4 MiniLM experiment](model/ROUND4.md) and [V5 Granite experiment](model/ROUND5.md) are documented for comparison. V5 failed the [round 5 acceptance criteria](../pipeline/training/ROUND5.md#selection). Use the locked `formal-B` export for research comparisons only.
 
 Start from the measured V3 export described in the [Round 3 report](../pipeline/training/ROUND3.md). The [training guide](../pipeline/training/README.md) documents the procedure and browser parity check. Reproducing the exact weights requires the original training inputs and checkpoints. The browser uses five files from one export directory.
 
@@ -73,7 +73,7 @@ node scripts/test-encoder.mjs "$WEB" .local/semantic/reference.json int8 --expec
 node scripts/test-encoder.mjs "$WEB" .local/semantic/reference.json int8 --expect-model=v3 --space
 ```
 
-Confirm student revision, weight license, required notices, release metrics and any limitations before publication. Do not infer the license of model weights from the website license.
+For a V3 distribution, verify the export checksums and include the V3 model card, Apache-2.0 license text and [attribution and modification notice](model/NOTICE.txt).
 
 To check cancellation, file integrity, storage and removal on a separate local build, set `VITE_V3_DOWNLOAD_BASE=/v3-preview` and leave the other asset and encoder variables blank. Run `npm run build` and `npm run test:model-cache -- "/path/to/v3/web"`. The test serves the local files to an isolated browser context at the configured route. Rebuild with the intended production settings before staging the site.
 
@@ -83,7 +83,7 @@ To stage the evaluated ONNX files with the matching card and notices, pass the i
 python3 hf/prepare_model.py --web "/path/to/v3/web" --out .local/semantic/model-v3
 ```
 
-Optionally add `--fp32 /path/to/model.fp32.onnx`. Use a new output directory. The INT8 SHA-256 selects the matching card and notice. For the measured V3 bundle the output contains `ROUND3.md` as `README.md`, the Granite notice, the upstream Apache-2.0 text and `SHA256SUMS`. For V3 through V5, the packager also checks all four JSON files against the measured export. Preserve their original bytes, including line endings. The packager rejects unknown graphs and FP32 files from a different training round. For a different run, repeat the measurements and update the hashes and card together. Inspect the tokenizer configuration, base model notices and chosen distribution terms before uploading.
+Optionally add `--fp32 /path/to/model.fp32.onnx`. Use a new output directory. The INT8 SHA-256 selects the matching card and notice. For the measured V3 bundle the output contains `ROUND3.md` as `README.md`, `NOTICE.txt`, `Apache-2.0.txt` and `SHA256SUMS`. The Granite notice is shared across rounds and labels the V3 licence statement explicitly. For V3 through V5, the packager also checks all four JSON files against the measured export. Preserve their original bytes, including line endings. The packager rejects unknown graphs and FP32 files from a different training round. For a different run, repeat the measurements and update the hashes and card together.
 
 ### V5 research package
 

@@ -76,7 +76,7 @@
 
 结果栏会标明当前检索方式（如「精准主题」「词表检索」或「模型检索」）。操作当前列表时若有新结果到达，可稍后点击「应用新结果」（导出精灵表期间禁用）。
 
-如需处理更长的中英文描述短语，可按需启用 **V3 INT8** 编码器（**五文件合计 124.1 MB**）。V3 是自训练中英检索文本编码器，基于 IBM Granite Embedding 97M Multilingual R2 适配，输出 256 维向量，与 Tom Aarsen 的 TinyCLIP PixelArt 原有图像空间对齐。在配有对应语义图集的语义大陆页面中，打开「模型与许可 → 加载本机模型」，一次选齐同一份已校验 V3 INT8 网页导出的五个文件（`model.int8.onnx`、`model.json`、`config.json`、`tokenizer.json`、`tokenizer_config.json`），或在构建时配置托管模型目录以支持用户按需下载。试搜「雨后发光的蓝色蘑菇」，并在结果栏确认检索方式。本机文件只在当前标签页使用，未加载模型或模型异常时均可继续使用内置词表。V3 权重与本源码仓库分开分发，是否提供下载及具体分发条件以对应发布渠道、随模型的模型卡与 `NOTICE` 为准。
+如需处理更长的中英文描述短语，可按需启用 **V3 INT8** 编码器（**五文件合计 124.1 MB**）。V3 是自训练中英检索文本编码器，基于 IBM Granite Embedding 97M Multilingual R2 适配，输出 256 维向量，与 Tom Aarsen 的 TinyCLIP PixelArt 原有图像空间对齐。在配有对应语义图集的语义大陆页面中，打开「模型与许可 → 加载本机模型」，一次选齐同一份已校验 V3 INT8 网页导出的五个文件（`model.int8.onnx`、`model.json`、`config.json`、`tokenizer.json`、`tokenizer_config.json`），或在构建时配置托管模型目录以支持用户按需下载。试搜「雨后发光的蓝色蘑菇」，并在结果栏确认检索方式。本机文件只在当前标签页使用，未加载模型或模型异常时均可继续使用内置词表。V3 权重独立于源码仓库，许可与上游署名见模型卡和 `NOTICE`。
 
 #### 检索评测（240 题冻结集）
 
@@ -172,14 +172,15 @@ python pipeline/build_atlas.py "path/to/extracted-zip" public/atlas .local/chapt
 |---|---|
 | 本仓库的代码（网站、数据管线、CLI 和技能） | [MPL-2.0](LICENSE) |
 | 像素星图新增的原创数据，包括布局、色彩索引、翻译和精灵表编排 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| 像素星图（polang233）适配的可选 V3 编码器权重 | [Apache-2.0](public/licenses/Apache-2.0.txt) · [模型来源](hf/model/ROUND3.md#provenance) · [声明](hf/model/NOTICE.txt) |
 | [Tom Aarsen 的 TinyCLIP 图像向量](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt/discussions/1)及其重排、量化副本 | [Apache-2.0](public/licenses/Apache-2.0.txt) · [第三方声明](public/licenses/NOTICE.txt) |
-| 上游素材和描述 | CC0，由原数据集作者发布，以其能放弃的权利为限 |
-| 可选的 V3 编码器权重 | 与本仓库的 MPL-2.0 代码许可分开；具体分发条件以随模型包提供的模型卡和 `NOTICE` 为准（参考[模型来源与声明](hf/model/ROUND3.md#provenance)与 [`NOTICE.txt`](hf/model/NOTICE.txt)），是否已发布及下载方式以对应发布渠道为准。 |
+| [Angais](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m#rights-and-provenance) 的上游素材和描述 | CC0，以 Angais 有权放弃的权利为限 |
 
 素材由 Krea 2 生成。CC0 不能替代 Krea 2 社区许可和 Krea 使用政策。个别素材可能接近已有角色或商标，商用前请自查。
 
 ## 致谢
 
+- 项目与 V3 适配由[像素星图（polang233）](https://github.com/polang233/pixel-atlas)完成。V3 底座与 tokenizer 来自 [IBM Granite](hf/model/ROUND3.md#provenance)，IBM 的 tokenizer 源自 [OpenAI GPT-OSS](https://huggingface.co/openai/gpt-oss-120b/tree/b5c939de8f754692c1647ca79fbf85e8c1e70f8a)。
 - 图像和文本向量来自 [Tom Aarsen 的 TinyCLIP](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt)。即时预览的交互灵感来自 [cfahlgren1 的 Pixel Search](https://huggingface.co/spaces/cfahlgren1/pixel-search)。
 
 - 素材：[Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m)

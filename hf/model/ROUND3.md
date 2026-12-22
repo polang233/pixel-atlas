@@ -1,4 +1,5 @@
 ---
+license: apache-2.0
 base_model: ibm-granite/granite-embedding-97m-multilingual-r2
 datasets:
 - Angais/pixel-art-atlas-1.4m
@@ -13,7 +14,7 @@ tags:
 
 # Pixel Atlas bilingual search encoder · V3 (Round 3)
 
-V3 is the optional Pixel Atlas text encoder for English and Simplified Chinese sprite search. It was adapted from [IBM Granite Embedding 97M Multilingual R2 (pinned commit `d0638e6`)](https://huggingface.co/ibm-granite/granite-embedding-97m-multilingual-r2/commit/d0638e6c9b1f30388df3fd3187951b547c422883). It projects bilingual queries into the fixed 256-dimensional [TinyCLIP PixelArt](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt) image space by Tom Aarsen for cosine retrieval across the 1,409,404 sprites in [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m). The INT8 web bundle totals **124.1 MB across five files** (`model.int8.onnx` is 98,814,229 bytes).
+[Pixel Atlas (polang233)](https://github.com/polang233/pixel-atlas) developed V3, the optional text encoder for English and Simplified Chinese sprite search, by adapting [IBM Granite Embedding 97M Multilingual R2 (pinned commit `d0638e6`)](https://huggingface.co/ibm-granite/granite-embedding-97m-multilingual-r2/commit/d0638e6c9b1f30388df3fd3187951b547c422883). It projects bilingual queries into the fixed 256-dimensional [TinyCLIP PixelArt](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt) image space by Tom Aarsen for cosine retrieval across the 1,409,404 sprites in [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m). The INT8 web bundle totals **124.1 MB across five files** (`model.int8.onnx` is 98,814,229 bytes).
 
 Pixel Atlas defaults to built-in bilingual vocabulary search in the browser. Visitors can select the five files on their device. A site configured with a V3 download URL can also offer a verified download that stays in browser storage. The **Pure V3** numbers below measure raw queries with exact full-gallery cosine similarity alongside the combined web modes.
 
@@ -131,6 +132,6 @@ Pixel Atlas adapted the encoder through bilingual distillation and image ranking
 
 Tom Aarsen provided the [image vectors](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt/discussions/1) and [English text teacher](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt-Text), both under Apache-2.0. The [Angais dataset card](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m#rights-and-provenance) documents sprite provenance and usage constraints. General-purpose similarity and retrieval on other image collections have not been evaluated.
 
-The public [Pixel Atlas source repository](https://github.com/polang233/pixel-atlas) provides code and documentation. Any distribution of the adapted V3 weights must state the applicable license for that release separately and include the upstream license text and modification notice.
+Pixel Atlas (polang233) licenses the adapted V3 weights under [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). The public source repository provides code and documentation, with code under MPL-2.0 and original Pixel Atlas data contributions under CC BY 4.0. Any separate distribution of the V3 weights must include the Apache-2.0 license text and the modification and attribution notice.
 
-（源码仓库公开代码与文档。分发 V3 适配权重时，需单独标明该次分发的适用许可，并附上游许可正文和修改声明。）
+（像素星图（polang233）的 V3 适配权重采用 Apache-2.0，源码采用 MPL-2.0，项目新增的原创数据采用 CC BY 4.0。源码仓库公开代码与文档，单独分发权重时须附 Apache-2.0 许可正文、修改和署名声明。）
