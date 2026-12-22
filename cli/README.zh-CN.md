@@ -6,7 +6,7 @@
 
 1. 获取包含此 CLI 的 [Pixel Atlas 完整源码](https://github.com/polang233/pixel-atlas)，用 Node.js 24 或更新版本，在源码根目录打开终端。
 2. 运行 `npm ci --prefix cli` 安装 CLI 依赖。Windows PowerShell 使用 `npm.cmd ci --prefix cli`。运行 `node cli/pixel-atlas.mjs --help` 查看命令。
-3. 要体验 V3 检索，请向发布方获取配套图集，或按[图集与索引准备说明](../hf/README.md#local-builds)从源数据生成。以下示例假定图集位于 `public/atlas`。源码本身不含图集文件。
+3. 以下示例默认使用公开的 v2 图集。若要在本地使用，请按[图集与索引准备说明](../hf/README.md#local-builds)准备同一版本的图集与索引，再传入 `--base public/atlas`。
 
 图集根目录需要 `meta.json` 和 `semantic/search/manifest.json`。清单指定的版本目录也应位于 `semantic/search/` 下。精灵元数据和 PNG 导出还需要 `subjects.json` 和 `cap/`，导出 PNG 还需要 `l2/` 原尺寸瓦片。
 
@@ -15,18 +15,18 @@
 以下命令可在 PowerShell 和 POSIX Shell 使用。带空格的短语和路径用引号括起。
 
 ```sh
-node cli/pixel-atlas.mjs search "glowing blue mushroom" --base public/atlas --limit 12
-node cli/pixel-atlas.mjs search "地牢宝箱" --style dungeon --base public/atlas
-node cli/pixel-atlas.mjs search "深海生物" --style ocean --base public/atlas
-node cli/pixel-atlas.mjs search --subject "slime" --base public/atlas
-node cli/pixel-atlas.mjs sheet "地牢宝箱" --style dungeon --base public/atlas --columns 4 --out "exports/dungeon chests.png"
+node cli/pixel-atlas.mjs search "glowing blue mushroom" --limit 12
+node cli/pixel-atlas.mjs search "地牢宝箱" --style dungeon
+node cli/pixel-atlas.mjs search "深海生物" --style ocean
+node cli/pixel-atlas.mjs search --subject "slime"
+node cli/pixel-atlas.mjs sheet "地牢宝箱" --style dungeon --columns 4 --out "exports/dungeon chests.png"
 ```
 
 把下面的 `123` 换成检索结果中的 `cell`，并沿用同一个图集。`cell` 是图集位置，`get` 和精灵表清单中的 `id` 是原始数据集编号。
 
 ```sh
-node cli/pixel-atlas.mjs similar 123 --base public/atlas --limit 8
-node cli/pixel-atlas.mjs get 123 --base public/atlas --out "exports/sprite.png"
+node cli/pixel-atlas.mjs similar 123 --limit 8
+node cli/pixel-atlas.mjs get 123 --out "exports/sprite.png"
 ```
 
 - 默认文本检索组合索引可识别的英文词条与中文别名，跳过无法识别的片段。CLI 只检索一次，直接输出最终 JSON。要获得网页「精准」模式可自动应用的标签限制，请显式传入 `--subject`。
@@ -50,7 +50,7 @@ node cli/pixel-atlas.mjs search "雨后发光的蓝色蘑菇" --base "D:\Pixel A
 
 `--base` 可以是相对于终端当前目录的路径、绝对路径、`file://` URL 或 HTTP(S) 图集根目录。Windows 示例为 `"D:\Pixel Atlas Data\atlas"` 或 `"file:///D:/Pixel%20Atlas%20Data/atlas/"`。
 
-省略时默认使用 `https://cdn.pixelatlas.org/atlas/v1`。当语义索引清单不存在时，普通 `search` 和 `sheet` 会回退到旧图集的主题匹配，支持中文主题别名及颜色筛选。体验 V3 场景检索、风格、主题锁定、相似图或编码器时，请显式指定包含完整语义索引的图集。
+默认使用 `https://cdn.pixelatlas.org/atlas/v2`，其语义索引支持双语词表检索、风格偏好、主题锁定和相似图检索。V3 编码器可选用本地模型包。旧版 `https://cdn.pixelatlas.org/atlas/v1` 保留，可通过 `--base` 显式指定，用于基础主题和颜色搜索。缺少语义索引清单时，普通 `search` 和 `sheet` 会使用旧版主题匹配，支持中文别名和颜色筛选。
 
 运行 `npm test --prefix cli` 可执行 CLI 测试（PowerShell 使用 `npm.cmd test --prefix cli`）。
 

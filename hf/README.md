@@ -1,10 +1,12 @@
-# Prepare the Pixel Atlas release
+# Pixel Atlas on Hugging Face
 
-The website, Space, data and encoder are separate artifacts. The preparation steps below run locally. They do not create repositories, upload files or deploy the site.
+[Collection](https://huggingface.co/collections/polang233/pixel-atlas) · [Demo](https://huggingface.co/spaces/polang233/pixel-atlas-demo) · [V3 model](https://huggingface.co/polang233/pixel-atlas-v3) · [Bilingual dataset](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual)
+
+The steps below cover local builds and packaging for the dataset, Space and encoder.
 
 [V3 model card](model/ROUND3.md) · [Dataset card](dataset/README.md) · [Space card](space/README.md)
 
-Pixel Atlas (polang233) licenses the source code under [MPL-2.0](../LICENSE), its original data contributions under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and the adapted V3 weights under [Apache-2.0](../public/licenses/Apache-2.0.txt). See the [V3 model card](model/ROUND3.md#provenance) for upstream attribution. The default web and Space builds use vocabulary search. Confirm publication locations before announcing availability.
+Pixel Atlas (polang233) licenses the source code under [MPL-2.0](../LICENSE), its original data contributions under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and the adapted V3 weights under [Apache-2.0](../public/licenses/Apache-2.0.txt). See the [V3 model card](model/ROUND3.md#provenance) for upstream attribution. The default web and Space builds use vocabulary search.
 
 （像素星图（polang233）的源码采用 MPL-2.0，项目新增的原创数据采用 CC BY 4.0，V3 适配权重采用 Apache-2.0。网页与 Space 默认使用词表。）
 
@@ -47,7 +49,11 @@ When `--captions` is supplied, the packager also stages `data/captions.jsonl.gz`
 
 The upstream ZIP, raw training translation shards, logs, and checkpoints stay out of this package. To use the semantic files on their own site, builders also need the original color atlas at the same asset root.
 
+The published dataset also includes `data/captions.csv.gz` for the Hugging Face Dataset Viewer. It contains the same five fields and rows as `data/captions.jsonl.gz`, which remains available for download. The CSV conversion is a separate publication step beyond the local dataset packager.
+
 ## Static Space
+
+The public demo bundles sprite tiles, original English captions from Angais and an overview map. It fetches search indexes, previews, detailed map tiles and style suggestions on demand from the published dataset, pinned to revision `fd3ddd76ef0f890a91b92d15cbfdfafaaa0ade50`.
 
 `npm run build:space` prepares a stand-alone [static HTML Space](https://huggingface.co/docs/hub/spaces-sdks-static) under `.local/semantic/space`. It defaults to English and supports `?lang=zh`. The default build includes original sprite and caption tiles, map tiles, search previews, metadata and search shards, and omits the machine-translated Chinese caption candidates (while the website can optionally load screened `candidate` Chinese captions). Use the root of the output directory as the Space repository. Serve the directory at the HTTP origin root for local preview. The original planet and workshop links open the main site.
 

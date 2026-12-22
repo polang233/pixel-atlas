@@ -21,19 +21,18 @@ English · [简体中文](README.zh-CN.md)
 
 Find sprites by subject, color, or visual meaning, pin a subject to compare 17 automated style prompts or visually similar matches, and export a PNG sprite sheet with `manifest.json` directly in your browser.
 
-- **Two atlas views:** **Color Planet** (sprites laid out by average color, with five playable retro worlds, a browser-local workshop, and a community toolbox) and **Semantic Landscape** (five continents and 24 bilingual regions, via the home switcher or at `/explore/` and `/en/explore/`).
+**Hugging Face** · [Collection](https://huggingface.co/collections/polang233/pixel-atlas) · [Demo](https://huggingface.co/spaces/polang233/pixel-atlas-demo) · [V3 model](https://huggingface.co/polang233/pixel-atlas-v3) · [Bilingual dataset](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual)
+
+- **Two atlas views:** **Color Planet** (sprites laid out by average color, with five playable retro worlds, a browser-local workshop, and a community toolbox) and **[Semantic Landscape](https://pixelatlas.org/en/?v=continent#hero)** (five continents and 24 bilingual regions). Open the standalone search page in [English](https://pixelatlas.org/en/explore/) or [Chinese](https://pixelatlas.org/explore/).
 - **Local-first search:** Defaults to built-in bilingual vocabulary search in **Precise** mode; the optional V3 INT8 encoder runs client-side from local files or a configured, user-initiated download.
-- **Separate artifact distribution:** This repository ships the Pixel Atlas v1.0.0 source code, data pipelines, CLI, agent skills, and packagers. Generated data artifacts (base color atlas, semantic dataset, and its separate machine-translated `captions` config), static Space builds, and optional V3 INT8 encoder files are distributed separately from this repository and can also be built locally from upstream inputs.
 
 **Three things to try**
 1. **Color and subject search** in Color Planet: search `slime`, `blue chest`, or `#ff4d6d`, jump to their home on the map, and export a batch sprite sheet.
 2. **Subject pinning and style comparison** in Semantic Landscape: search `dungeon chest` or `地牢宝箱`, pin the subject, then switch across 17 automated style prompts or run image-to-image similarity.
-3. **Scene kits and descriptive queries** in Explore (`/explore/` or `/en/explore/`): search `abandoned mine` for one of six curated scene kits, or load the optional V3 INT8 encoder and try `glowing blue mushroom`.
+3. **Scene kits and descriptive queries** in [Explore](https://pixelatlas.org/en/explore/): search `abandoned mine` for one of six curated scene kits, or load the optional V3 INT8 encoder and try `glowing blue mushroom`.
 
 <a href="https://x.com/polang233/status/2121321754799038615"><img src="docs/screenshots/video-cover-en.png" alt="Pixel Atlas trailer: 1,409,404 sprites, sorted by color" width="100%" /></a>
 <p align="center"><a href="https://x.com/polang233/status/2121321754799038615">▶ Watch the 43-second trailer on X</a></p>
-
-**Release channels:** This GitHub repository distributes the Pixel Atlas v1.0.0 source code. The public site at <https://pixelatlas.org> (Chinese) and <https://pixelatlas.org/en/> (English) and any Hugging Face packages (semantic dataset, optional `captions` config, static Space, and V3 encoder files) are published independently. Check each release channel for current availability and downloadable packages, or build the data artifacts locally from upstream inputs.
 
 > Pixel Atlas is an independent project built on upstream sprites from [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m) with no affiliation to the original dataset author.
 
@@ -66,7 +65,7 @@ Type a subject or a color in English or Chinese (`slime`, `blue chest`, `#ff4d6d
 
 ### Explore by meaning (Semantic Landscape)
 
-Switch to Semantic Landscape from the homepage, or open `/en/explore/`, to browse five continents and 24 named regions. Hover to view region borders. Click land to zoom in one level at a time, a sprite for details, or a region name to search its sprites. Try searching for `dungeon chest` and `地牢宝箱`. Pin a subject to compare results across 17 automated style prompts, run image-to-image similarity from any sprite, and export a ranked sprite sheet. Any sprite can jump straight to the Color Planet or the workshop. Search `abandoned mine` to try one of the six curated scene kits covering carts, ores, miners, lamps, and cave creatures.
+Browse five continents and 24 named regions on [Semantic Landscape](https://pixelatlas.org/en/?v=continent#hero) or open the [standalone search page](https://pixelatlas.org/en/explore/). Hover to view region borders. Click land to zoom in one level at a time, a sprite for details, or a region name to search its sprites. Try searching for `dungeon chest` and `地牢宝箱`. Pin a subject to compare results across 17 automated style prompts, run image-to-image similarity from any sprite, and export a ranked sprite sheet. Any sprite can jump straight to the Color Planet or the workshop. Search `abandoned mine` to try one of the six curated scene kits covering carts, ores, miners, lamps, and cave creatures.
 
 <img src="docs/screenshots/en-explore.png" alt="Explore five continents and 24 regions by subject" width="100%" />
 
@@ -95,7 +94,7 @@ Measured on a frozen v1.0.0 set of 240 independent queries (120 English and 120 
 
 - **Pure V3 vs. web modes:** Pure V3 ranks all 1,409,404 vectors by raw cosine similarity with no subject rules. Web V3 Precise pairs V3 with exact-subject protection and web reranking, yielding 38 top-1 improvements and 27 regressions relative to Vocabulary Precise (both score 37/40 on common queries). Web V3 Explore widens candidate recall for higher Hit@20 at lower P@20.
 - **Latency and limitations:** Measured locally on Windows Chrome, Web V3 Precise end-to-end retrieval ran at **p50 445 ms** and **p95 526 ms** (excluding model download, and separate from raw encoder-only runtime). All metrics reflect this fixed 240-query benchmark rather than general performance on arbitrary queries; complex style combinations and gaming jargon remain known limitations.
-- **Bilingual captions (`captions` config):** Full 1,409,404-ID bilingual captions (upstream English from Angais paired with status-tagged Simplified Chinese machine translations from Pixel Atlas) are packaged separately as an optional `captions` config (`data/captions.jsonl.gz`) in the semantic dataset distribution for retrieval and research—separate from the V3 training set and from the `default` map config (which adds no extra columns and packages on its own). Rows are not human-reviewed across the full dataset, a non-null Chinese translation is not guaranteed for every sprite (exact status counts live in `caption-stats.json`), and upstream English captions can also mismatch the sprite. Static Space builds omit these candidates, while the web app can optionally load screened `candidate` items locally.
+- **Bilingual captions (`captions` config):** The optional `captions` config pairs English captions from Angais with status-tagged Simplified Chinese machine translations from Pixel Atlas across 1,409,404 sprite IDs. The Hugging Face Dataset Viewer reads `data/captions.csv.gz`. The same rows are available in `data/captions.jsonl.gz`. This collection is separate from the V3 training set and the standalone `default` map config. Rows are not human-reviewed across the full dataset, a non-null Chinese translation is not guaranteed for every sprite (exact status counts live in `caption-stats.json`), and upstream English captions can also mismatch the sprite. Static Space builds omit these candidates, while the web app can optionally load screened `candidate` items locally.
 
 **Technical documentation:** [V3 model card](hf/model/ROUND3.md) · [Retrieval engine](pipeline/retrieval/README.md) · [Style prompts](pipeline/styles/README.md) · [Semantic dataset card](hf/dataset/README.md) · [Space card](hf/space/README.md)
 
@@ -136,11 +135,11 @@ The *dataset index* shown on the site is the sprite's row in the dataset ZIP (`t
 
 ```sh
 npm ci --prefix cli
-node cli/pixel-atlas.mjs search "slime" --base public/atlas --limit 12
-node cli/pixel-atlas.mjs sheet "地牢宝箱" --base public/atlas --out chests.png
+node cli/pixel-atlas.mjs search "slime" --limit 12
+node cli/pixel-atlas.mjs sheet "地牢宝箱" --out chests.png
 ```
 
-See the [CLI reference](cli/README.md), [agent skill](skills/README.md) and [DeepSeek Harness instructions](dsh/README.md). With a semantic atlas, the CLI defaults to vocabulary search. Use `--subject` to lock a label and `--encoder /path/to/web` to opt into V3 for a text search or sheet.
+See the [CLI reference](cli/README.md), [agent skill](skills/README.md) and [DeepSeek Harness instructions](dsh/README.md). The CLI uses the public v2 atlas and vocabulary search by default. For a local atlas, add `--base public/atlas`. Use `--subject` to lock a label and `--encoder /path/to/web` to opt into V3 for a text search or sheet.
 
 [Build and package dataset, model and Space locally](hf/README.md) · [Translation queue](pipeline/translation/README.md) · [Style labels](pipeline/styles/README.md)
 

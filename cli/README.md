@@ -6,7 +6,7 @@
 
 1. Get a full checkout of [Pixel Atlas](https://github.com/polang233/pixel-atlas) that includes this CLI. Open a terminal at its root. Use Node.js 24 or newer.
 2. Install the CLI dependencies with `npm ci --prefix cli` (`npm.cmd ci --prefix cli` in Windows PowerShell). Check the entry point with `node cli/pixel-atlas.mjs --help`.
-3. For V3 search, obtain a prepared atlas from the release provider or follow the [atlas and index preparation guide](../hf/README.md#local-builds) to make one from the source data. Use one matching set of atlas files and index generations. The examples below assume the atlas is at `public/atlas`. A checkout alone does not include those files.
+3. The examples below use the public v2 atlas. For local use, follow the [atlas and index preparation guide](../hf/README.md#local-builds) and pass `--base public/atlas`. Use one matching set of atlas files and index generations.
 
 The atlas root contains `meta.json` and `semantic/search/manifest.json`. Keep the generation directory named by the manifest under `semantic/search/`. Metadata and PNG export also use `subjects.json` and `cap/`. PNG export needs the full-resolution tiles in `l2/`.
 
@@ -15,18 +15,18 @@ The atlas root contains `meta.json` and `semantic/search/manifest.json`. Keep th
 The same commands work in PowerShell and POSIX shells. Quote queries and paths containing spaces.
 
 ```sh
-node cli/pixel-atlas.mjs search "glowing blue mushroom" --base public/atlas --limit 12
-node cli/pixel-atlas.mjs search "地牢宝箱" --style dungeon --base public/atlas
-node cli/pixel-atlas.mjs search "深海生物" --style ocean --base public/atlas
-node cli/pixel-atlas.mjs search --subject "slime" --base public/atlas
-node cli/pixel-atlas.mjs sheet "地牢宝箱" --style dungeon --base public/atlas --columns 4 --out "exports/dungeon chests.png"
+node cli/pixel-atlas.mjs search "glowing blue mushroom" --limit 12
+node cli/pixel-atlas.mjs search "地牢宝箱" --style dungeon
+node cli/pixel-atlas.mjs search "深海生物" --style ocean
+node cli/pixel-atlas.mjs search --subject "slime"
+node cli/pixel-atlas.mjs sheet "地牢宝箱" --style dungeon --columns 4 --out "exports/dungeon chests.png"
 ```
 
 Use a `cell` from your search results for the next commands. Here, `123` is a placeholder. Keep the same atlas base throughout because cell numbers refer to positions in that atlas. The `id` field from `get` and sheet manifests identifies the original dataset record.
 
 ```sh
-node cli/pixel-atlas.mjs similar 123 --base public/atlas --limit 8
-node cli/pixel-atlas.mjs get 123 --base public/atlas --out "exports/sprite.png"
+node cli/pixel-atlas.mjs similar 123 --limit 8
+node cli/pixel-atlas.mjs get 123 --out "exports/sprite.png"
 ```
 
 - The default text search combines recognized English terms and Chinese aliases from the active index and skips unknown fragments. The CLI runs one retrieval pass and writes the final JSON. For the label restriction that the web page can apply automatically in Precise mode, pass `--subject`.
@@ -50,7 +50,7 @@ With a local atlas base, both modes read atlas assets from disk. If the requeste
 
 `--base` accepts a directory relative to the current working directory, an absolute path, a `file://` URL, or an HTTP(S) atlas root. For example, a Windows path can be written as `"D:\Pixel Atlas Data\atlas"` or `"file:///D:/Pixel%20Atlas%20Data/atlas/"`.
 
-If omitted, the base is `https://cdn.pixelatlas.org/atlas/v1`. When the semantic manifest is absent, plain `search` and `sheet` fall back to subject matching against the legacy atlas. It supports Chinese subject aliases and color filters. Use an explicit base with the complete semantic index for V3 scene search, style, subject locks, similarity, or the encoder.
+The default base is `https://cdn.pixelatlas.org/atlas/v2`. Its semantic index supports bilingual vocabulary search, style preferences, subject locks and image similarity. The V3 encoder is an optional local bundle. The legacy `https://cdn.pixelatlas.org/atlas/v1` stays available as an explicit `--base` for basic subject and color search. When the semantic manifest is absent, plain `search` and `sheet` use the legacy subject matcher with Chinese aliases and color filters.
 
 Run the fixture tests with `npm test --prefix cli` (`npm.cmd test --prefix cli` in PowerShell).
 

@@ -21,7 +21,7 @@
     "build": "tsc && vite build",
     "build:space": "node scripts/build-space.mjs",
     "preview": "vite preview",
-    "deploy": "VITE_ATLAS_BASE=${VITE_ATLAS_BASE:-https://cdn.pixelatlas.org/atlas/v1} npm run build && rm -rf dist/atlas && wrangler deploy --config deploy/wrangler.jsonc",
+    "deploy": "VITE_ATLAS_BASE=${VITE_ATLAS_BASE:-https://cdn.pixelatlas.org/atlas/v2} npm run build && rm -rf dist/atlas && wrangler deploy --config deploy/wrangler.jsonc",
     "typecheck": "tsc",
     "lint": "biome lint .",
     "format": "biome format --write .",

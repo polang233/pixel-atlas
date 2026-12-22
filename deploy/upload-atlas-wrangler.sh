@@ -2,13 +2,17 @@
 # Upload the streaming atlas to R2 with Wrangler (no S3 API token needed;
 # uses the account you are logged in to with `npx wrangler login`).
 #
-#   R2_BUCKET=pixel-atlas ./deploy/upload-atlas-wrangler.sh
+#   R2_BUCKET=pixel-atlas ATLAS_PREFIX=atlas/v3 ./deploy/upload-atlas-wrangler.sh
 #
-# Optional: ATLAS_PREFIX (default atlas/v1), ATLAS_DIR (default public/atlas),
-# JOBS (parallel uploads, default 8). Re-running overwrites existing objects.
+# Required: R2_BUCKET and an unused versioned ATLAS_PREFIX such as atlas/v3.
+# Optional: ATLAS_DIR (default public/atlas), JOBS (parallel uploads, default 8).
 set -euo pipefail
 : "${R2_BUCKET:?set R2_BUCKET}"
-PREFIX="${ATLAS_PREFIX:-atlas/v1}"
+PREFIX="${ATLAS_PREFIX:?Set ATLAS_PREFIX to an unused prefix such as atlas/v3}"
+if [[ ! "$PREFIX" =~ ^atlas/v([3-9]|[1-9][0-9]+)$ ]]; then
+  printf '%s\n' 'Choose an unused ATLAS_PREFIX such as atlas/v3. atlas/v1 and atlas/v2 are protected.' >&2
+  exit 1
+fi
 SRC="${ATLAS_DIR:-public/atlas}"
 JOBS="${JOBS:-8}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

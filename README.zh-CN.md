@@ -21,19 +21,18 @@
 
 按主题、色值或视觉语义找图，锁定主题对比 17 种自动风格提示或图搜图找相近造型，选定后直接在浏览器导出 PNG 精灵表与 `manifest.json`。
 
-- **双视图体验：** 首页可直接切换**颜色星球**（按平均色排布，附带 5 个可玩的像素小世界、浏览器本地工坊与社区工具箱）和**语义大陆**（5 片大陆、24 个双语地区，也保留 `/explore/` 与 `/en/explore/` 独立入口）。
+**Hugging Face** · [项目合集](https://huggingface.co/collections/polang233/pixel-atlas) · [在线演示](https://huggingface.co/spaces/polang233/pixel-atlas-demo) · [V3 模型](https://huggingface.co/polang233/pixel-atlas-v3) · [双语数据集](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual)
+
+- **双视图体验：** 首页可直接切换**颜色星球**（按平均色排布，附带 5 个可玩的像素小世界、浏览器本地工坊与社区工具箱）和**[语义大陆](https://pixelatlas.org/?v=continent#hero)**（5 片大陆、24 个双语地区）。也可直接打开独立搜图页的[中文版](https://pixelatlas.org/explore/)或[英文版](https://pixelatlas.org/en/explore/)。
 - **本地优先检索：** 默认使用内置双语词表与**精准**模式；需要描述短语检索时，可在浏览器本地加载 V3 INT8 编码器，或在部署配置后由用户按需下载。
-- **源码与配套产物分开分发：** 本仓库分发 Pixel Atlas v1.0.0 正式源码、数据管线、CLI、智能体技能与打包工具。生成的配套数据（基础颜色图集、语义数据集及其独立的机译 `captions` 配置）、静态 Space 与可选 V3 INT8 编码器文件均与源码仓库分开分发，也可从上游素材本地构建。
 
 **三个马上能试的例子**
 1. **按主题或色值查图**（颜色星球）：搜 `史莱姆`、`蓝色宝箱` 或 `#ff4d6d`，定位它们在地图上的位置并打包精灵表。
 2. **锁定主题换风格**（语义大陆）：搜 `地牢宝箱` 或 `dungeon chest`，锁定主题后切换 17 种自动风格提示，或做图搜图。
-3. **成套场景与描述检索**（独立探索页 `/explore/` 或 `/en/explore/`）：搜 `废弃矿洞` 拉出 6 类成套场景之一，或按需加载可选的 V3 INT8 编码器试搜 `雨后发光的蓝色蘑菇`。
+3. **成套场景与描述检索**（[独立搜图页](https://pixelatlas.org/explore/)）：搜 `废弃矿洞` 拉出 6 类成套场景之一，或按需加载可选的 V3 INT8 编码器试搜 `雨后发光的蓝色蘑菇`。
 
 <a href="https://x.com/polang233/status/2122038363654103146"><img src="docs/screenshots/video-cover-zh.png" alt="像素星图宣传片：1,409,404 张像素图，按颜色排好" width="100%" /></a>
 <p align="center"><a href="https://x.com/polang233/status/2122038363654103146">▶ 在 X 上看 43 秒宣传片</a></p>
-
-**发布渠道：** 本 GitHub 仓库分发 Pixel Atlas v1.0.0 正式源码。公开站点 <https://pixelatlas.org>（中文）与 <https://pixelatlas.org/en/>（英文）以及各 Hugging Face 配套包（语义数据集、可选机译 `captions` 配置、静态 Space 与 V3 编码器文件）均独立发布；当前在线状态与可下载包请以各自发布渠道为准，也可按仓库管线从上游素材自行本地构建。
 
 > 像素星图是独立项目，原始素材来自上游 [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m)，与原数据集作者无关。
 
@@ -66,7 +65,7 @@
 
 ### 语义大陆
 
-在首页直接切到语义大陆，或打开独立的 `/explore/` 页面，即可按视觉语义漫游 5 片大陆、24 个双语地区。鼠标悬停查看区域边界，点陆地逐级放大，点素材看详情，点地区名搜索该区素材。试试「地牢宝箱」或 `dungeon chest`。点开任意素材，可以锁定主题再切换 17 种自动风格提示、图搜图找相似素材、导出排序后的精灵表，也可以跳回颜色星球定位，或送进共创工坊编辑。输入「废弃矿洞」等 6 类成套场景关键词，可一次拉出矿车、矿石、矿工、照明和洞穴生物。
+打开首页的[语义大陆](https://pixelatlas.org/?v=continent#hero)或[独立搜图页](https://pixelatlas.org/explore/)，即可按视觉语义漫游 5 片大陆、24 个双语地区。鼠标悬停查看区域边界，点陆地逐级放大，点素材看详情，点地区名搜索该区素材。试试「地牢宝箱」或 `dungeon chest`。点开任意素材，可以锁定主题再切换 17 种自动风格提示、图搜图找相似素材、导出排序后的精灵表，也可以跳回颜色星球定位，或送进共创工坊编辑。输入「废弃矿洞」等 6 类成套场景关键词，可一次拉出矿车、矿石、矿工、照明和洞穴生物。
 
 <img src="docs/screenshots/zh-explore.png" alt="语义大陆按主题展示 5 块陆地和 24 个地区" width="100%" />
 
@@ -95,7 +94,7 @@
 
 - **纯模型与网页组合的区别：** 纯 V3 直接在全库做 256 维精确余弦排序，不含主题保护与网页重排。网页 V3 精准叠加完整主题与别名保护后，相对词表精准实现首位 38 题改善、27 题退步（常用类两者均为 37/40）。网页 V3 探索放宽约束以换取更高 Hit@20，同时伴随更低的 P@20。
 - **耗时与局限：** 在 Windows Chrome 本机测试中，网页 V3 精准端到端检索耗时 **p50 445 ms、p95 526 ms**（不含模型下载，也独立于纯编码推理耗时）。以上指标对应这组固定的 240 题评测集，不能直接等同于任意查询的通用表现；复杂风格组合与游戏俗称表达仍是局限。
-- **双语描述（`captions` 配置）：** 覆盖全部 1,409,404 张原图的中英文描述（上游 Angais 英文描述配像素星图新增的带状态中文机译）作为语义数据集分发包中的独立可选 `captions` 配置（`data/captions.jsonl.gz`）专供检索与研究使用，与 V3 训练量分开，也不向 `default` 地图配置加列（`default` 配置仍可独立打包）。全量条目未经逐条人工审核，不保证每条都有非空中文译文（具体状态统计见包根 `caption-stats.json`），上游英文描述亦可能与图像不符。静态 Space 不附带机译候选，网站可按需在本地加载通过结构检查的 `candidate` 中文条目。
+- **双语描述（`captions` 配置）：** 可选的 `captions` 配置按 1,409,404 个原图 ID 对齐 Angais 的英文描述和像素星图添加的带状态中文机译。Hugging Face 数据集预览使用 `data/captions.csv.gz`，同一批记录也可下载为 `data/captions.jsonl.gz`。这份检索与研究数据独立于 V3 训练集和可单独打包的 `default` 地图配置。全量条目未经逐条人工审核，不保证每条都有非空中文译文（具体状态统计见包根 `caption-stats.json`），上游英文描述亦可能与图像不符。静态 Space 不附带机译候选，网站可按需在本地加载通过结构检查的 `candidate` 中文条目。
 
 **技术文档：** [V3 模型卡](hf/model/ROUND3.md) · [检索引擎](pipeline/retrieval/README.md) · [风格提示说明](pipeline/styles/README.md) · [语义数据集卡](hf/dataset/README.md) · [Space 说明](hf/space/README.md)
 
@@ -136,11 +135,11 @@ sprites = load_dataset("Angais/pixel-art-atlas-1.4m", split="train")
 
 ```sh
 npm ci --prefix cli
-node cli/pixel-atlas.mjs search "史莱姆" --base public/atlas --limit 12
-node cli/pixel-atlas.mjs sheet "地牢宝箱" --base public/atlas --out chests.png
+node cli/pixel-atlas.mjs search "史莱姆" --limit 12
+node cli/pixel-atlas.mjs sheet "地牢宝箱" --out chests.png
 ```
 
-有语义图集时，CLI 默认使用词表。用 `--subject` 锁定标签，或给文本检索和精灵表命令加上 `--encoder 模型目录` 试用 V3。[命令行用法](cli/README.zh-CN.md) · [通用智能体技能](skills/README.md) · [DSH 安装说明](dsh/README.md)
+CLI 默认使用公开的 v2 图集和内置词表。使用本地图集时加上 `--base public/atlas`。用 `--subject` 锁定标签，或给文本检索和精灵表命令加上 `--encoder 模型目录` 试用 V3。[命令行用法](cli/README.zh-CN.md) · [通用智能体技能](skills/README.md) · [DSH 安装说明](dsh/README.md)
 
 [本地构建与打包数据集、模型与 Space](hf/README.md) · [分批翻译](pipeline/translation/README.md) · [风格标签](pipeline/styles/README.md)
 
