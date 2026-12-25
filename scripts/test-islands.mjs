@@ -259,7 +259,7 @@ async function check(browser, home, width, height) {
   const portrait = width < height
   const mobile = width < 1000
   const root = portrait ? '/' : '/en/'
-  const path = space ? (portrait ? '/?lang=zh' : '/') : home ? root : root + 'explore/'
+  const path = space ? (portrait ? '/' : '/?lang=en') : home ? root : root + 'explore/'
   console.log(`Checking ${path} at ${width}×${height}`)
   const page = await browser.newPage({
     viewport: { width, height },

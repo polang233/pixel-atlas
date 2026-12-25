@@ -1,4 +1,5 @@
 import { spriteCanvas } from '../atlas'
+import { earlyFetch } from './early'
 import type { SearchHit } from './engine/search'
 import { steadyFetch } from './engine/transfer'
 
@@ -44,7 +45,7 @@ function cacheSheet(url: string, image: HTMLImageElement) {
 
 async function fetchSheet(url: string, signal: AbortSignal): Promise<HTMLImageElement | null> {
   try {
-    const response = await steadyFetch((options) => fetch(url, options), { mode: 'cors', credentials: 'omit', signal }, { answer: 15000, silence: 12000 })
+    const response = await steadyFetch((options) => earlyFetch(url, options), { mode: 'cors', credentials: 'omit', signal }, { answer: 15000, silence: 12000 })
     if (!response.ok) return null
     const source = URL.createObjectURL(await response.blob())
     try {

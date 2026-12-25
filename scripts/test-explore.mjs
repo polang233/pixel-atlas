@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
-import { exploreEn, exploreZh } from '../src/i18n/messages/explore.ts'
+import { englishExamples, exploreEn, exploreZh } from '../src/i18n/messages/explore.ts'
 
 const space = process.argv.includes('--space')
 const server = await preview({
@@ -44,6 +44,17 @@ function waitForMethod(page, method) {
 }
 
 try {
+  // The language of a page must not depend on JavaScript. The Space has a single page, in Chinese.
+  for (const [path, lang, copy] of space
+    ? [['/', 'zh-CN', exploreZh]]
+    : [
+        ['/explore/', 'zh-CN', exploreZh],
+        ['/en/explore/', 'en', exploreEn],
+      ]) {
+    const html = await (await fetch(host + path)).text()
+    assert.match(html, new RegExp(`<html[^>]* lang="${lang}"`))
+    assert.ok(html.includes(`placeholder="${copy['explore.placeholder']}"`), `${path} is not prerendered in ${lang}`)
+  }
   browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?.trim().replace(/^"(.*)"$/, '$1') || undefined,
     args: ['--enable-unsafe-swiftshader'],
@@ -68,8 +79,8 @@ try {
     })
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
-    const view = space ? (phone ? '/?lang=zh' : '/') : phone ? '/en/explore/' : '/explore/'
-    const en = phone !== space
+    const en = phone
+    const view = space ? (en ? '/?lang=en' : '/') : en ? '/en/explore/' : '/explore/'
     const copy = en ? exploreEn : exploreZh
     const selector = '#matches button:first-child'
     const first = page.locator(selector)
@@ -91,6 +102,16 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), phone ? 390 : 1440)
     const searchInput = page.locator('input[name=q]')
     assert.equal(await page.locator('#mode').inputValue(), 'precise')
+    const english = page.locator('#samples button[lang=en]')
+    assert.equal(await english.count(), en ? 0 : englishExamples.length)
+    if (!en) {
+      await english.first().click()
+      await ready()
+      assert.equal(new URL(page.url()).searchParams.get('q'), englishExamples[0])
+      assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN')
+      await page.locator('#clear').click()
+      await page.waitForSelector('#places button:visible')
+    }
     const districts = page.waitForResponse((r) => r.url().includes('/semantic/map/districts/') && r.ok())
     for (let i = 0; i < (phone ? 4 : 3); i++) await page.locator('[data-zoom="1"]').click()
     await districts
@@ -100,7 +121,7 @@ try {
     // Force worker coverage, including the second query for slime. Both languages share a cache.
     await page.route('**/quick/**/*.json', (route) => route.fulfill({ status: 404 }))
     const params = new URLSearchParams({ q: 'slime', mode: 'explore' })
-    if (space && !en) params.set('lang', 'zh')
+    if (space && en) params.set('lang', 'en')
     await page.goto(`${host}${view.split('?')[0]}?${params}`)
     assert.equal(await page.locator('#mode').inputValue(), 'explore')
     await waitForMethod(page, copy['explore.methodVocabulary'])
@@ -197,6 +218,7 @@ try {
     await page.waitForFunction((before) => document.documentElement.lang !== before, en ? 'en' : 'zh-CN')
     await ready()
     assert.equal(await page.locator('[name=q]').inputValue(), '史莱姆')
+    assert.equal(new URL(page.url()).searchParams.get('lang'), space && !en ? 'en' : null)
     await first.click()
     await page.waitForSelector('#detail[open]')
     const target = await checksum()
@@ -249,6 +271,7 @@ try {
   await offline.route(indexAssets, (route) => route.abort('internetdisconnected'))
   await offline.route(subjectsAsset, (route) => route.abort('internetdisconnected'))
   // Explore mode exposes the limited subject fallback even when the query is an exact subject.
+  // Links from when the Space opened in English still carry ?lang=zh.
   await offline.goto(`${host}${space ? '/?lang=zh&' : '/explore/?'}mode=explore`)
   await offline.locator('[name=q]').fill('slime')
   await offline.waitForSelector('#retry:visible')
@@ -267,6 +290,31 @@ try {
   console.log('Offline index fallback and recovery passed.')
   await offline.close()
 
+  // The Chinese page offers an English example at every size, without scrolling its row of examples.
+  for (const [width, height] of [
+    [360, 740],
+    [390, 844],
+    [600, 900],
+    [844, 390],
+    [1024, 768],
+    [1280, 800],
+  ]) {
+    const page = await browser.newPage({ viewport: { width, height }, serviceWorkers: 'block' })
+    await localOnly(page)
+    await page.goto(host + (space ? '/' : '/explore/'))
+    const example = page.locator('#samples button[lang=en]').first()
+    await example.waitFor()
+    await page.evaluate(() => document.fonts.ready.then(() => true))
+    const box = await example.boundingBox()
+    assert.ok(box.x >= 0 && box.x + box.width <= width, `Clipped English example at ${width}×${height}`)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+    if (height > 520) assert.ok(await page.locator('#samples button').last().isVisible(), 'The scene kit is missing')
+    // The map may still be loading.
+    await page.context().unrouteAll({ behavior: 'ignoreErrors' })
+    await page.close()
+  }
+  console.log('Bilingual examples passed.')
+
   const landscape = await browser.newPage({
     viewport: { width: 844, height: 390 },
     isMobile: true,
@@ -274,7 +322,7 @@ try {
     serviceWorkers: 'block',
   })
   await localOnly(landscape)
-  await landscape.goto(host + (space ? '/' : '/en/explore/'))
+  await landscape.goto(host + (space ? '/?lang=en' : '/en/explore/'))
   await landscape.locator('#model-settings').tap()
   await landscape.waitForSelector('#about[open] #choose-model:visible')
   await landscape.locator('#about [data-close]').tap()

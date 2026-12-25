@@ -6,6 +6,7 @@ import { parseHTML } from 'linkedom'
 import { build } from 'vite'
 import { applyMessages } from '../src/i18n/dom.ts'
 import { quickConfig } from './quick-config.mjs'
+import { injectQuickStart } from './quick-start.mjs'
 
 const outDir = resolve('.local/semantic/space')
 const external = process.env.VITE_ATLAS_BASE?.trim()
@@ -75,8 +76,9 @@ await build({
 })
 const source = resolve(outDir, 'explore/index.html')
 const { document } = parseHTML(await readFile(source, 'utf8'))
-applyMessages(document, 'en')
-await writeFile(source, document.toString())
+// The Space opens in Chinese. ?lang=en switches in the browser.
+applyMessages(document, 'zh-CN')
+await writeFile(source, injectQuickStart(document.toString(), quick))
 await rename(source, resolve(outDir, 'index.html'))
 for (const path of ['fonts', 'logo.svg', 'favicon.svg', 'licenses']) await cp(resolve('public', path), resolve(outDir, path), { recursive: true })
 await mkdir(resolve(outDir, 'data'), { recursive: true })

@@ -15,9 +15,11 @@ datasets:
 
 # Pixel Atlas · Semantic Landscape
 
-（**中文速览**　打开试玩页，点 **中文** 后搜「番茄」「土豆」或「地牢宝箱」。可从结果找相似图、切换画风，或导出精灵表。默认在浏览器内用双语词表检索，V3 可选。）
+（**中文速览**　打开就能搜「海洋生物」或 `sea creature`，也可以试试 `something that tells time`。界面默认中文，两种语言都能直接搜。内置词表支持主题和部分描述，想用整句检索可加载 V3。）
 
 [HF Collection](https://huggingface.co/collections/polang233/pixel-atlas) · [Dataset](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual) · [V3 Model](https://huggingface.co/polang233/pixel-atlas-v3) · [Demo Space](https://huggingface.co/spaces/polang233/pixel-atlas-demo)
+
+[Open the demo in English](https://polang233-pixel-atlas-demo.static.hf.space/?lang=en) or select **EN** in the app. Both interfaces accept Chinese and English queries.
 
 Explore **1,409,404 sprites** across five continents and 24 bilingual regions. Try `tomato`, `potato`, or `dungeon chest`. Select a result to find visually similar sprites, pin a subject to compare styles, or search `abandoned mine` for a scene kit. Export individual sprites or a PNG sprite sheet with original dataset IDs.
 
@@ -30,7 +32,7 @@ Try `drgaon` for `dragon`. You can switch back to your original spelling. Precis
 ## Search and optional V3
 
 - **Precise** uses the built-in bilingual vocabulary. Full subjects and recognized aliases stay locked to their label, and styles can rerank those matches. **Explore · more variety** broadens the results. If results update while you inspect a list, click **Apply new results**.
-- **V3 INT8** adds descriptive search. In the Space, open **Model & licences → Load local model** and select all five files from one verified V3 export (`model.int8.onnx`, `model.json`, `config.json`, `tokenizer.json`, and `tokenizer_config.json`). The main website offers V3 on demand. Try `glowing blue mushroom` and look for **Model search**. The browser falls back to vocabulary search if the model is unloaded or fails.
+- **V3 INT8** encodes whole queries in English and Chinese into the same 256-dimensional space as the sprite vectors. It was trained on both languages. Unfamiliar idioms and combinations of attributes can still be difficult. In the Space, open **Model & licences → Load local model** and select all five files from one verified V3 export (`model.int8.onnx`, `model.json`, `config.json`, `tokenizer.json`, and `tokenizer_config.json`). The main website offers V3 on demand. Try `glowing blue mushroom` and look for **Model search**. The browser falls back to vocabulary search if the model is unloaded or fails.
 
 ## Search modes at a glance
 

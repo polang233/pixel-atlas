@@ -1,5 +1,6 @@
 import subjectNames from '../i18n/messages/subjects.zh-CN.json' with { type: 'json' }
 import { subjectTerms, translateQuery } from '../search-zh'
+import { earlyFetch } from './early'
 import { normalizeTerm } from './engine/query'
 import type { SearchHit } from './engine/search'
 import { steadyFetch } from './engine/transfer'
@@ -86,7 +87,7 @@ const groups = new Map<number, Promise<number[][] | undefined>>()
 
 async function readGroup(group: number): Promise<number[][] | undefined> {
   try {
-    const response = await steadyFetch((init) => fetch(`${base}/${group}.json`, init), {}, { answer: 8000, silence: 8000 })
+    const response = await steadyFetch((init) => earlyFetch(`${base}/${group}.json`, init), {}, { answer: 8000, silence: 8000 })
     if (!response.ok) return undefined
     const rows: unknown = await response.json()
     return validGroup(rows) ? rows : undefined

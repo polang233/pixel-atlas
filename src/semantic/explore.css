@@ -336,6 +336,16 @@
   background-size: 512px auto;
   image-rendering: pixelated;
 }
+/* English examples on the Chinese page carry a language badge in place of a sprite. */
+#samples [lang='en'] i {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  font: 14px / 1 var(--pixel);
+  color: var(--gold);
+  background: var(--selected);
+  border: 1px solid var(--rim);
+}
 #zoom {
   position: absolute;
   bottom: 65px;
@@ -724,7 +734,7 @@
     transform: none;
     bottom: max(0px, calc(env(safe-area-inset-bottom) - 6px));
   }
-  #samples button:nth-child(n + 4) {
+  #samples button:nth-child(n + 4):not([lang='en']) {
     display: none;
   }
 }
@@ -763,6 +773,25 @@
   }
   #samples button {
     font-size: 13px;
+  }
+}
+/* The Chinese page makes room for its English examples: one everywhere, both on a wide screen. */
+@media (max-width: 1439px) {
+  #samples [lang='en'] + [lang='en'] {
+    display: none;
+  }
+}
+@media (max-width: 1199px) {
+  :lang(zh) #samples button:nth-child(2) {
+    display: none;
+  }
+}
+@media (max-width: 479px) {
+  :lang(zh) #samples button:nth-child(3) {
+    display: none;
+  }
+  #samples [lang='en'] i {
+    font-size: 12px;
   }
 }
 /* On phones the map fills the width, so the zoom buttons share the ranking row instead of a coast. */

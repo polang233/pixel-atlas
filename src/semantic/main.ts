@@ -3,7 +3,7 @@ import './explore.css'
 import { type CellInfo, cellInfo, hasChineseCaptions, loadMeta, spriteCanvas, useChineseCaptions } from '../atlas'
 import { sound } from '../audio'
 import { formatInt, getLocale, initLocale, t } from '../i18n'
-import { scenes, styles, suggestions } from '../i18n/messages/explore'
+import { englishExamples, scenes, styles, suggestions } from '../i18n/messages/explore'
 import { zhLabel } from '../search-zh'
 import { reducedMotion } from '../types'
 import { suggestedStyles } from './assets'
@@ -46,8 +46,9 @@ const search = createSearch(() => {
   $('#model-info').textContent = t('explore.modelFailed')
 })
 const space = import.meta.env.VITE_SPACE === '1'
-const locale = space ? (new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh-CN' : 'en') : location.pathname.startsWith('/en/') ? 'en' : 'zh-CN'
-initLocale({ locale, keepPath: true })
+// The Space has one page, in Chinese unless ?lang=en asks for English.
+const wantsEnglish = space ? new URLSearchParams(location.search).get('lang') === 'en' : location.pathname.startsWith('/en/')
+initLocale({ locale: wantsEnglish ? 'en' : 'zh-CN', keepPath: true })
 const english = getLocale() === 'en'
 const root = (space ? 'https://pixelatlas.org' : '') + (english ? '/en/' : '/')
 const title = (r: Region) => (english ? r.en : r.zh)
@@ -129,7 +130,7 @@ function syncLinks(push = false) {
   for (const link of document.querySelectorAll<HTMLAnchorElement>('#atlas-link,#planet,[data-world=planet]')) link.href = `${root}?${planet}#hero`
   for (const link of document.querySelectorAll<HTMLAnchorElement>('#continent,[data-world=continent]')) link.href = `${root}?${continent}#hero`
   const alt = new URLSearchParams(params)
-  if (space) (english ? alt : params).set('lang', 'zh')
+  if (space) (english ? params : alt).set('lang', 'en')
   const qs = (p: URLSearchParams) => (p.size ? `?${p}` : '')
   language.href = (space ? location.pathname : english ? '/explore/' : '/en/explore/') + qs(alt)
   $<HTMLAnchorElement>('#detail-language').href = language.href
@@ -490,14 +491,23 @@ function choose(text: string) {
   sound.click()
   update()
 }
-for (const [strip, zh, en] of suggestions) {
+const examples: { text: string; strip?: string }[] = suggestions.map(([strip, zh, en]) => ({ strip, text: english ? en : zh }))
+// The Chinese page shows that English descriptions work too. The scene kit stays last.
+if (!english) examples.splice(-1, 0, ...englishExamples.map((text) => ({ text })))
+for (const { text, strip } of examples) {
   const b = document.createElement('button')
   b.type = 'button'
   const icon = document.createElement('i')
-  icon.style.backgroundImage = `url(/data/ch_${strip}.png)`
-  if (strip === 'workshop') icon.style.backgroundPosition = '53.3333% 0'
-  b.append(icon, english ? en : zh)
-  b.onclick = () => choose(english ? en : zh)
+  if (strip) {
+    icon.style.backgroundImage = `url(/data/ch_${strip}.png)`
+    if (strip === 'workshop') icon.style.backgroundPosition = '53.3333% 0'
+  } else {
+    b.lang = 'en'
+    icon.textContent = 'EN'
+    icon.setAttribute('aria-hidden', 'true')
+  }
+  b.append(icon, text)
+  b.onclick = () => choose(text)
   samples.append(b)
 }
 function paintSelection() {

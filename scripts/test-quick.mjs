@@ -15,15 +15,61 @@ const url = (q) => host + (space ? '/?lang=en&q=' : '/en/explore/?q=') + encodeU
 const first = '#results:not([inert]) #matches button:first-child canvas'
 const more = '**/quick/**/*-more.webp'
 let browser
-try {
-  browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?.trim().replace(/^"(.*)"$/, '$1') || undefined })
+const errors = []
+
+async function open() {
   const page = await browser.newPage({ serviceWorkers: 'block', viewport: { width: 1366, height: 900 } })
-  const errors = []
   const requests = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('request', (r) => requests.push(new URL(r.url()).pathname))
   await page.context().route(/^https?:/, (route) => (new URL(route.request().url()).origin === host ? route.continue() : route.abort()))
   await page.context().routeWebSocket(/.*/, (socket) => socket.close())
+  return { page, requests }
+}
+
+/** With every script and style held back, only the HTML can start a download. The page must then take it over. */
+async function checkStart(address, starts) {
+  const { page, requests } = await open()
+  const assets = Promise.withResolvers()
+  await page.route('**/assets/**', async (route) => {
+    await assets.promise
+    await route.continue()
+  })
+  try {
+    await page.goto(address, { waitUntil: 'commit' })
+    // The styles still block rendering, so there are no animation frames to poll on.
+    await page.waitForFunction(() => document.readyState !== 'loading', null, { polling: 50 })
+    const started = await page.evaluate(() => Object.keys(window.quickStart ?? {}))
+    for (const suffix of ['.json', '.webp'])
+      assert.equal(
+        started.some((url) => url.endsWith(suffix)),
+        starts,
+        `${suffix} at ${address}`,
+      )
+  } finally {
+    assets.resolve()
+  }
+  if (starts) {
+    await page.waitForSelector(first)
+    const packs = requests.filter((p) => /\/quick\/[^/]+\/\d+\.(?:json|webp)$/.test(p))
+    assert.ok(packs.length >= 2)
+    assert.equal(new Set(packs).size, packs.length, `Downloaded twice: ${packs}`)
+  }
+  // Closing cancels requests that the handlers may still be passing on.
+  await page.unrouteAll({ behavior: 'ignoreErrors' })
+  await page.context().unrouteAll({ behavior: 'ignoreErrors' })
+  await page.close()
+}
+
+try {
+  browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?.trim().replace(/^"(.*)"$/, '$1') || undefined })
+  await checkStart(`${host}${space ? '/' : '/explore/'}?q=${encodeURIComponent('番茄')}`, true)
+  await checkStart(url(' Tomato '), true)
+  await checkStart(`${url('tomato')}&mode=explore`, false)
+  await checkStart(`${url('tomato')}&style=dungeon`, false)
+  await checkStart(url('"></>'), false)
+  await checkStart(url(''), false)
+  const { page, requests } = await open()
   const cells = () => page.locator('#matches button[data-cell]').evaluateAll((buttons) => buttons.map((b) => b.dataset.cell))
   const painted = (n) =>
     page.waitForFunction((n) => {
@@ -118,7 +164,7 @@ try {
   await page.waitForSelector(first)
   assert.deepEqual(await allCells(), tomato)
   assert.deepEqual(errors, [])
-  console.log('Passed staged images, spelling, original query, cancellation and full-engine fallback.')
+  console.log('Passed early downloads, staged images, spelling, original query, cancellation and full-engine fallback.')
 } finally {
   await browser?.close()
   await server.close()

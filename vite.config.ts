@@ -3,11 +3,14 @@ import { resolve } from 'node:path'
 import { parseHTML } from 'linkedom'
 import { defineConfig } from 'vite'
 import { quickConfig } from './scripts/quick-config.mjs'
+import { injectQuickStart } from './scripts/quick-start.mjs'
 import { applyMessages } from './src/i18n/dom.ts'
 import { LOCALES, type Locale } from './src/i18n/locales.ts'
 
+const quick = process.env.VITE_QUICK_BASE?.trim()
+
 export default defineConfig({
-  define: quickConfig(process.env.VITE_QUICK_BASE?.trim()),
+  define: quickConfig(quick),
   build: { rollupOptions: { input: { site: resolve('index.html'), explore: resolve('explore/index.html') } } },
   worker: { format: 'es' },
   plugins: [
@@ -67,7 +70,7 @@ export default defineConfig({
           const view = parseHTML(explorer).document
           applyMessages(view, locale)
           await mkdir(resolve(dir, 'explore'), { recursive: true })
-          await writeFile(resolve(dir, 'explore/index.html'), view.toString())
+          await writeFile(resolve(dir, 'explore/index.html'), injectQuickStart(view.toString(), quick))
         }
       },
     },

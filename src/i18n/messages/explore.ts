@@ -4,7 +4,7 @@ export const exploreZh = {
   'explore.description': '在同一张地图上逛遍 140 万张像素素材。输入中文或英文，按事物、场景和画风寻找素材。点开一张，可以找相似图，或锁定它的主题再换画风。',
   'explore.link': '打开搜图工具 ↗',
   'explore.back': '← 颜色星球',
-  'explore.placeholder': '搜素材或场景',
+  'explore.placeholder': '中英文都能搜',
   'explore.map': '主题地图。用方向键平移，加减号缩放，0 回到全图，回车进入中心的大陆或区域，放大后查看素材。',
   'explore.style': '选择画风',
   'explore.ranking': '排序',
@@ -281,6 +281,8 @@ export const suggestions = [
   ['cthulhu', '克苏鲁', 'Eldritch horror'],
   ['workshop', '废弃矿洞', 'Abandoned mine'],
 ] as const
+/** Loose descriptions offered on the Chinese page. Narrow screens only show the first. */
+export const englishExamples = ['cozy cottage', 'glowing blue mushroom'] as const
 
 // Each scene is a set of retrieval intents. The same image can rank for several
 // intents, but is shown only once in the combined sheet.

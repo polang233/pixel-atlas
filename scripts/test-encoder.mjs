@@ -148,7 +148,7 @@ try {
   }
 
   if (precision === 'int8' && hasAtlas) {
-    await page.goto(host + (space ? '/' : '/en/explore/'))
+    await page.goto(host + (space ? '/?lang=en' : '/en/explore/'))
     const input = page.locator('input[name=q]')
     const about = page.locator('#about')
     const picker = about.locator('#model-files')
