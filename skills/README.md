@@ -2,7 +2,13 @@
 
 Try **“Find eight slimes in a consistent palette and arrange them in two rows.”** （试试「帮我找八只配色相近的史莱姆，排成两行，给我精灵表和坐标」。）
 
-From the repository root, copy [pixel-atlas](pixel-atlas/) to your agent’s skills folder. For Codex on macOS or Linux, this keeps an existing installation intact.
+Install from GitHub with the skills CLI. Run this from the project where you want the skill.（在目标项目中执行，按提示选择客户端。）
+
+```sh
+npx skills add polang233/pixel-atlas --skill pixel-atlas
+```
+
+For manual installation, copy [pixel-atlas](pixel-atlas/) to your agent’s skills folder. For Codex on macOS or Linux, this keeps an existing installation intact.
 
 ```sh
 mkdir -p ~/.codex/skills

@@ -4,7 +4,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
 import { DEFAULT_BASE } from '../cli/arguments.mjs'
 import { atlasAssets } from '../cli/assets.mjs'
-import { searchAtlas } from '../cli/semantic-search.mjs'
+import { searchIndex } from '../cli/semantic-search.mjs'
 import { createAtlas, renderSheet } from '../cli/sprites.mjs'
 import pkg from './package.json' with { type: 'json' }
 
@@ -47,7 +47,7 @@ function link(params) {
 
 async function find({ query = '', cell, limit, style = '', subject = '' }) {
   const command = cell === undefined ? 'search' : 'similar'
-  const hits = await searchAtlas(atlas, { command, query, cell, limit, style, subject })
+  const hits = await searchIndex(atlas, { command, query, cell, limit, style, subject })
   const params = query ? { q: query } : { similar: cell }
   if (style) params.style = style
   if (subject) params.subject = subject

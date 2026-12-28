@@ -2,7 +2,15 @@
 
 Open the **Pixel Atlas · 像素星图** sidebar panel. Search in English or Chinese, or choose a collection. The mine opens the website in kit mode. Toggle the language without losing your query.
 
-![Pixel Atlas in the DSH Web sidebar](../../docs/screenshots/dsh-panel.png)
+![Pixel Atlas in the DSH Web sidebar](https://raw.githubusercontent.com/polang233/pixel-atlas/main/docs/screenshots/dsh-panel.png)
+
+## Install from npm（通过 npm 安装）
+
+```sh
+dsh plugin --profile web add dsh-pixel-atlas@0.1.0
+```
+
+Restart the DSH Web profile to load the sidebar.（安装后重启 Web 配置即可使用侧栏。） Choose one installation method per profile.
 
 ## Local installation（本地安装）
 
@@ -23,7 +31,7 @@ The panel embeds 20 sample sprites and needs no Pixel Atlas credentials, model o
 ```sh
 cd dsh/plugin
 node --test test.mjs
-npm pack --ignore-scripts
+npm pack
 ```
 
 Code by polang233 under MPL-2.0. Sample arrangements by Pixel Atlas under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The AI-generated sprites originate from [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m#rights-and-provenance). See [rights and upstream credits](https://github.com/polang233/pixel-atlas#licences).

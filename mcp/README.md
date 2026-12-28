@@ -6,6 +6,21 @@ Search 1,409,404 sprites, choose variants, then return a PNG sheet with coordina
 
 ## Connect（连接）
 
+Use this command in a stdio client. The package includes the search engine. It works outside a repository.（在支持 stdio 的客户端中使用下列配置，无需克隆仓库。）
+
+```json
+{
+  "mcpServers": {
+    "pixel-atlas": {
+      "command": "npx",
+      "args": ["-y", "pixel-atlas-mcp@0.1.0"]
+    }
+  }
+}
+```
+
+## Run from source（从源码运行）
+
 From a full checkout, install both packages. Keep the checkout in place.（在完整仓库根目录安装两个子包的依赖，保留项目目录。）
 
 ```sh
@@ -37,7 +52,7 @@ For clients using an `mcpServers` JSON file, merge the entry below with your exi
 | `pixel_atlas_get` | `{"cell":1001107}` | A 16×16 PNG, original dataset ID, subject and caption |
 | `pixel_atlas_sheet` | `{"cells":[1001107,1025278],"columns":2}` | Ordered PNG and a pixel rectangle for each sprite |
 
-Use the returned `cell` within the same atlas. Both searches accept an optional English subject lock (`subject`), a style ID (`style`) and `limit` from 1 to 24. Images are returned as MCP content. Clients that only show text can use the coordinates and [CLI](../cli/README.md) to save files.
+Use the returned `cell` within the same atlas. Both searches accept an optional English subject lock (`subject`), a style ID (`style`) and `limit` from 1 to 24. Images are returned as MCP content. Clients that only show text can use the coordinates and [CLI](https://github.com/polang233/pixel-atlas/blob/main/cli/README.md) to save files.
 
 （用返回的格位 `cell` 取图，原始数据序号 `id` 用于溯源。可选英文主题锁定、画风和 1–24 条结果。单张与拼图都以内存图片返回，服务不会写入文件。纯文本客户端可用 [CLI](../cli/README.zh-CN.md) 保存文件。）
 
@@ -49,4 +64,4 @@ For a local atlas set the server process environment variable `PIXEL_ATLAS_BASE`
 
 （默认按需下载公开索引与图片，在本地检索。点击公开链接会把其中的查询词和来源标签传给网站。可在服务环境变量 `PIXEL_ATLAS_BASE` 中指定本地图集绝对路径，此时不附官网链接。客户端使用的模型服务也可能收到工具输入和结果。）
 
-Run `npm test --prefix mcp` to connect an SDK client to the server with a tiny offline atlas. See [licences and provenance](../README.md#licences).
+From the source checkout, run `npm test --prefix mcp` to connect an SDK client to the server with a tiny offline atlas. See [licences and provenance](https://github.com/polang233/pixel-atlas#licences).

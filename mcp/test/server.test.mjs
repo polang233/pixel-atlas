@@ -20,7 +20,7 @@ before(async () => {
   }
   await client.connect(new StdioClientTransport({
     command: process.execPath,
-    args: [fileURLToPath(new URL('../server.mjs', import.meta.url))],
+    args: [process.env.PIXEL_ATLAS_TEST_SERVER || fileURLToPath(new URL('../server.mjs', import.meta.url))],
     env: { PIXEL_ATLAS_BASE: base }, cwd: work,
   }))
 })

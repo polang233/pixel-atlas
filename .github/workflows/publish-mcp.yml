@@ -1,0 +1,36 @@
+name: Publish MCP Registry metadata
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.repository == 'polang233/pixel-atlas' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify the public npm package matches the listing
+        run: |
+          set -euo pipefail
+          version=$(jq -er .version server.json)
+          name=$(jq -er .name server.json)
+          curl -fsSL --retry 3 "https://registry.npmjs.org/pixel-atlas-mcp/$version" |
+            jq -e --arg name "$name" --arg version "$version" '.name == "pixel-atlas-mcp" and .mcpName == $name and .version == $version'
+      - name: Publish the verified version with GitHub OIDC
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 'https://github.com/modelcontextprotocol/registry/releases/download/v1.8.45/mcp-publisher_linux_amd64.tar.gz' -o publisher.tar.gz
+          echo 'bc5788bfe84a5766eaed844a17116c12dc4ea1e90d840fa2fa723f7561d05a83  publisher.tar.gz' | sha256sum --check -
+          tar -xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

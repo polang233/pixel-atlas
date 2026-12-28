@@ -1,16 +1,50 @@
 {
   "name": "pixel-atlas-mcp",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "license": "MPL-2.0",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "build": "node build.mjs",
+    "prepack": "npm run build"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "sharp": "0.35.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "Search 1.4 million pixel art sprites in English or Chinese and return PNGs and sprite sheets over MCP.",
+  "author": "polang233",
+  "homepage": "https://pixelatlas.org/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/polang233/pixel-atlas.git",
+    "directory": "mcp"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "pixel-art",
+    "sprite-sheet",
+    "game-assets"
+  ],
+  "mcpName": "io.github.polang233/pixel-atlas",
+  "bin": {
+    "pixel-atlas-mcp": "dist/server.mjs"
+  },
+  "files": [
+    "dist/server.mjs",
+    "dist/LICENSE",
+    "server.json"
+  ],
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

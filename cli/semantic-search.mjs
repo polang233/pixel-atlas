@@ -20,13 +20,17 @@ export async function encodeQuery(directory, text) {
 }
 
 export async function searchAtlas(atlas, options) {
+  const vector = options.encoder ? await encodeQuery(options.encoder, options.query) : undefined
+  return searchIndex(atlas, options, vector)
+}
+
+export async function searchIndex(atlas, options, vector) {
   const base = new URL(SEARCH_PATH, atlas.assets.root).href
   const prefix = `${base}/`
   const engine = new SearchEngine((url, init) => {
     if (!url.startsWith(prefix)) throw new Error('Search asset outside the semantic index base')
     return atlas.assets.response(`${SEARCH_PATH}/${url.slice(prefix.length)}`, init)
   })
-  const vector = options.encoder ? await encodeQuery(options.encoder, options.query) : undefined
   const controller = new AbortController()
   const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(120_000)])
   try {
