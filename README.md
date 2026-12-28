@@ -1,45 +1,44 @@
-# Pixel Atlas · 像素星图
+<p align="center">
+  <a href="https://pixelatlas.org/?utm_source=github"><img src="public/social-card.png" alt="Pixel Atlas · 像素星图" width="100%" /></a>
+</p>
 
-[![打开官网](https://img.shields.io/badge/%E6%89%93%E5%BC%80%E5%AE%98%E7%BD%91-pixelatlas.org-ffcc4d?style=for-the-badge)](https://pixelatlas.org/)
-[![Hugging Face 合集](https://img.shields.io/badge/Hugging_Face-Collection-ffd21e?style=for-the-badge&logo=huggingface&logoColor=000000)](https://huggingface.co/collections/polang233/pixel-atlas)
+<p align="center">
+  <a href="https://pixelatlas.org/?utm_source=github"><img src="docs/links/website.svg" alt="Pixel Atlas 官网" /></a>&nbsp;
+  <a href="https://huggingface.co/collections/polang233/pixel-atlas"><img src="docs/links/hugging-face.svg" alt="Hugging Face 合集" /></a>
+</p>
 
-[简体中文完整指南](README.zh-CN.md) · [English quick start](#quick-start) · [Search in English](https://pixelatlas.org/en/explore/)
+<p align="center">
+  <a href="https://pixelatlas.org/explore/?utm_source=github"><img src="docs/badges/sprites.svg" alt="1,409,404 sprites" /></a>&nbsp;<a href="https://pixelatlas.org/explore/?utm_source=github"><img src="docs/badges/subjects.svg" alt="6,194 subjects" /></a>
+  <a href="https://huggingface.co/collections/polang233/pixel-atlas" title="V3 模型与双语数据集累计下载次数之和"><img src="docs/badges/downloads.svg" alt="Hugging Face 累计下载" /></a>&nbsp;<a href="https://github.com/polang233/pixel-atlas/stargazers"><img src="docs/badges/stars.svg" alt="GitHub Stars" /></a>
+</p>
 
-### 有什么用？
+<p align="center">
+  <a href="README.zh-CN.md">简体中文</a> · <a href="#quick-start">English</a> · <a href="#cli-and-agent-tools">Developer tools</a>
+</p>
 
-做游戏、画图标，或给自己的像素画找参考。在 **1,409,404 张 16×16 素材**里用中文或英文搜图，按颜色、主题和画风挑选，导出 PNG 精灵表和坐标文件。
+**用中文或英文搜 16×16 像素素材。** 挑一张喜欢的图，找相似款、换画风，或导出带坐标的 PNG 精灵表。
 
-### 怎么用？
+试搜 [番茄](https://pixelatlas.org/explore/?q=番茄&utm_source=github)、[地牢宝箱](https://pixelatlas.org/explore/?q=地牢宝箱&utm_source=github)，或点下图打开[废弃矿洞](https://pixelatlas.org/explore/?q=废弃矿洞&kit=1&utm_source=github)，一次挑齐矿车、矿石和照明道具。
 
-1. [打开搜图页](https://pixelatlas.org/explore/)，试试 [番茄](https://pixelatlas.org/explore/?q=番茄)、[土豆](https://pixelatlas.org/explore/?q=土豆) 或 [地牢宝箱](https://pixelatlas.org/explore/?q=地牢宝箱)。
-2. 点一张图找相似款，或锁定主题换画风。想凑齐一套道具，可以试试[废弃矿洞](https://pixelatlas.org/explore/?q=废弃矿洞&kit=1)。
-3. 保存单张 PNG，或选中多张一起导出精灵表和坐标。
-
-**可选模型**　打开即可搜图。想试试[发光的蓝蘑菇](https://pixelatlas.org/explore/?q=发光的蓝蘑菇)这样的描述，可在「模型与许可」里点「下载并缓存」，启用 [V3 双语模型](https://huggingface.co/polang233/pixel-atlas-v3)（约 124 MB）。
-
-![番茄、土豆、地牢宝箱三个中文关键词用命令行默认词表检索的前十张实图，附英文标签](docs/figures/search-examples.png)
+[![官网实拍，废弃矿洞成套搜索和素材导出](docs/screenshots/zh-mine.png)](https://pixelatlas.org/explore/?q=废弃矿洞&kit=1&utm_source=github)
 
 ## Quick start
 
-[Search 1.4 million sprites](https://pixelatlas.org/en/explore/) in English or Chinese. Try [tomato](https://pixelatlas.org/en/explore/?q=tomato), [potato](https://pixelatlas.org/en/explore/?q=potato) or [dungeon chest](https://pixelatlas.org/en/explore/?q=dungeon+chest). Pin a subject, compare styles and export a PNG sprite sheet with its coordinates. The examples above show the top ten CLI vocabulary matches for each Chinese query.
+[Search the atlas](https://pixelatlas.org/en/explore/?utm_source=github) in English or Chinese. Try [dungeon chest](https://pixelatlas.org/en/explore/?q=dungeon+chest&utm_source=github) or [build a mining kit](https://pixelatlas.org/en/explore/?q=abandoned+mine&kit=1&utm_source=github). Choose a sprite, find visual variants and export a sheet with pixel coordinates. The 16×16 sprites are [AI-generated and published by Angais](#licences).
 
-For longer descriptions, try [glowing blue mushroom](https://pixelatlas.org/en/explore/?q=glowing+blue+mushroom) with **Model & licences → Download and save**. The optional V3 encoder runs in your browser.
+For descriptions like [glowing blue mushroom](https://pixelatlas.org/en/explore/?q=glowing+blue+mushroom&utm_source=github), try **Model & licences → Download and save**. The optional [V3 encoder](https://huggingface.co/polang233/pixel-atlas-v3) runs in your browser (124 MB).
 
-[Demo](https://huggingface.co/spaces/polang233/pixel-atlas-demo) · [V3 model](https://huggingface.co/polang233/pixel-atlas-v3) · [Bilingual dataset](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual) · [CLI](#cli-and-agent-tools)
+[Demo](https://huggingface.co/spaces/polang233/pixel-atlas-demo) · [Bilingual dataset with machine translations](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual) · [Python and JavaScript](examples/README.md) · [MCP](mcp/README.md) · [Agent Skill](skills/README.md) · [DSH](dsh/README.md)
 
 ## Two ways to explore
 
 <a id="search"></a>
+<a id="explore-by-meaning-semantic-landscape"></a>
 
-[Color Planet](https://pixelatlas.org/en/) lays out sprites by average color. Try `slime`, `blue chest`, or `#ff4d6d` and click a match to fly to its map location.
-
-<img src="docs/screenshots/en-map.png" alt="Color Planet and its eight color lands with the search panel open" width="100%" />
-
-### Explore by meaning (Semantic Landscape)
-
-[Semantic Landscape](https://pixelatlas.org/en/?v=continent#hero) groups sprites by subject. Hover to see region boundaries, click the land to zoom, or click a region name to search. Pin a subject to compare 17 automated style prompts, or try `abandoned mine` / `废弃矿洞` for a kit with carts, ores and lighting.
-
-![Five continents on the semantic map with search and filters](docs/screenshots/en-explore.png)
+| [Color Planet](https://pixelatlas.org/en/?utm_source=github) | [Semantic Landscape](https://pixelatlas.org/en/explore/?utm_source=github) |
+|---|---|
+| [![Color Planet](docs/screenshots/en-map.png)](https://pixelatlas.org/en/?utm_source=github) | [![Semantic Landscape](docs/screenshots/en-explore.png)](https://pixelatlas.org/en/explore/?utm_source=github) |
+| Search `#ff4d6d` and jump to a sprite on the map. | Pick a region and pin a subject to compare 17 styles. |
 
 **Precise** prioritizes subjects and known aliases. **Explore** widens the search. Try [drgaon](https://pixelatlas.org/en/explore/?q=drgaon) or [purpel poiton](https://pixelatlas.org/en/explore/?q=purpel%20poiton). The web search shows the correction and lets you search the original spelling. Ambiguous words may stay unchanged.
 
@@ -87,18 +86,29 @@ The *dataset index* shown on the site is the sprite's row in the dataset ZIP (`t
 
 ### CLI and agent tools
 
-<details>
-<summary>Export a sprite sheet from the command line</summary>
+| Workflow | Start here |
+|---|---|
+| Search from a sidebar | [DSH plugin and screenshot](dsh/plugin/README.md) |
+| Ask an agent to find and export sprites | [Agent Skill](skills/README.md) · [DSH skill](dsh/README.md) |
+| Get inline PNGs and a sheet of selected cells | [MCP server](mcp/README.md) |
+| Search from a script and save the first match | [Python and JavaScript examples](examples/README.md) |
+
+Run from a checkout with Node.js 24+. Both examples use the CLI. The Python example also needs Python 3.9+.
 
 ```sh
 npm ci --prefix cli
-node cli/pixel-atlas.mjs search "slime" --limit 12
-node cli/pixel-atlas.mjs sheet "地牢宝箱" --out chests.png
+node examples/search.mjs "tomato" --limit 3
+python3 examples/search.py "番茄" --out tomato.png
 ```
 
-See the [CLI reference](cli/README.md), [agent skill](skills/README.md) and [DeepSeek Harness instructions](dsh/README.md). The CLI uses the public v2 atlas and vocabulary search by default. For a local atlas, add `--base public/atlas`. Use `--subject` to lock a label and `--encoder /path/to/web` to opt into V3 for a text search or sheet.
+[CLI reference and optional V3](cli/README.md) · [Local builds](hf/README.md) · [Translation queue](pipeline/translation/README.md) · [Style labels](pipeline/styles/README.md)
 
-[Build and package dataset, model and Space locally](hf/README.md) · [Translation queue](pipeline/translation/README.md) · [Style labels](pipeline/styles/README.md)
+<details>
+<summary>See the DSH panel and CLI results</summary>
+
+[![Abandoned mine kit in the English web app](docs/screenshots/en-mine.png)](https://pixelatlas.org/en/explore/?q=abandoned+mine&kit=1&utm_source=github)
+![Pixel Atlas in DeepSeek Harness Web](docs/screenshots/dsh-panel.png)
+![Top ten CLI matches for tomato, potato and dungeon chest in Chinese](docs/figures/search-examples.png)
 
 </details>
 
@@ -135,7 +145,7 @@ Pixel Atlas is an independent project using upstream sprites from [Angais](https
 
 | What | Licence |
 |---|---|
-| Code in this repo (site, pipelines, CLI and skills) | [MPL-2.0](LICENSE) |
+| Code in this repo (site, pipelines, CLI, MCP, DSH plugin and skills) | [MPL-2.0](LICENSE) |
 | Original Pixel Atlas contributions to the data, including layout, color index, translations and sprite-sheet arrangements | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Optional V3 encoder weights adapted by Pixel Atlas (polang233) | [Apache-2.0](public/licenses/Apache-2.0.txt) · [Model provenance](hf/model/ROUND3.md#provenance) · [Notice](hf/model/NOTICE.txt) |
 | TinyCLIP image vectors by [Tom Aarsen](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt/discussions/1), including reorganized and quantized copies | [Apache-2.0](public/licenses/Apache-2.0.txt) · [Notices](public/licenses/NOTICE.txt) |

@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util'
 
-const DEFAULT_BASE = 'https://cdn.pixelatlas.org/atlas/v2'
+export const DEFAULT_BASE = 'https://cdn.pixelatlas.org/atlas/v2'
 const commands = {
   search: ['encoder', 'limit', 'style', 'subject'],
   similar: ['limit', 'style', 'subject'],

@@ -107,7 +107,7 @@ export async function getSprite(atlas, cell, out) {
   return { ...info, output: out }
 }
 
-export async function writeSheet(atlas, hits, columns, out) {
+export async function renderSheet(atlas, hits, columns) {
   if (!hits.length) throw new Error('No matching sprites. Try search with a known subject or fewer restrictions before exporting a sheet.')
   const [meta, { subjects }] = await Promise.all([atlas.meta(), atlas.subjects()])
   const width = Math.min(columns, hits.length) * SPRITE_SIZE
@@ -137,7 +137,11 @@ export async function writeSheet(atlas, hits, columns, out) {
     )
   }
 
-  const image = await png(pixels, width, height)
+  return { image: await png(pixels, width, height), width, height, sprites }
+}
+
+export async function writeSheet(atlas, hits, columns, out) {
+  const { image, width, height, sprites } = await renderSheet(atlas, hits, columns)
   const manifest = out.replace(/\.png$/i, '.json')
   await mkdir(dirname(resolve(out)), { recursive: true })
   await writeFile(out, image)

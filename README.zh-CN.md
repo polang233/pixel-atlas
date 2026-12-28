@@ -1,25 +1,30 @@
-# 像素星图 · Pixel Atlas
+<p align="center">
+  <a href="https://pixelatlas.org/?utm_source=github"><img src="public/social-card.png" alt="Pixel Atlas · 像素星图" width="100%" /></a>
+</p>
 
-[![打开官网](https://img.shields.io/badge/%E6%89%93%E5%BC%80%E5%AE%98%E7%BD%91-pixelatlas.org-ffcc4d?style=for-the-badge)](https://pixelatlas.org/)
-[![Hugging Face 合集](https://img.shields.io/badge/Hugging_Face-Collection-ffd21e?style=for-the-badge&logo=huggingface&logoColor=000000)](https://huggingface.co/collections/polang233/pixel-atlas)
+<p align="center">
+  <a href="https://pixelatlas.org/?utm_source=github"><img src="docs/links/website.svg" alt="Pixel Atlas 官网" /></a>&nbsp;
+  <a href="https://huggingface.co/collections/polang233/pixel-atlas"><img src="docs/links/hugging-face.svg" alt="Hugging Face 合集" /></a>
+</p>
 
-[English](README.md)
+<p align="center">
+  <a href="https://pixelatlas.org/explore/?utm_source=github"><img src="docs/badges/sprites.svg" alt="1,409,404 sprites" /></a>&nbsp;<a href="https://pixelatlas.org/explore/?utm_source=github"><img src="docs/badges/subjects.svg" alt="6,194 subjects" /></a>
+  <a href="https://huggingface.co/collections/polang233/pixel-atlas" title="V3 模型与双语数据集累计下载次数之和"><img src="docs/badges/downloads.svg" alt="Hugging Face 累计下载" /></a>&nbsp;<a href="https://github.com/polang233/pixel-atlas/stargazers"><img src="docs/badges/stars.svg" alt="GitHub Stars" /></a>
+</p>
 
-### 有什么用？
+<p align="center">
+  <a href="README.md#quick-start">English</a> · <a href="#命令行和技能">开发工具</a> · <a href="#许可">素材许可</a>
+</p>
 
-做游戏、画图标，或给自己的像素画找参考。在 **1,409,404 张 16×16 素材**里用中文或英文搜图，按颜色、主题和画风挑选，导出 PNG 精灵表和坐标文件。
+**用中文或英文搜 16×16 像素素材。** 挑一张喜欢的图，找相似款、换画风，或导出带坐标的 PNG 精灵表。
 
-### 怎么用？
+试搜 [番茄](https://pixelatlas.org/explore/?q=番茄&utm_source=github)、[地牢宝箱](https://pixelatlas.org/explore/?q=地牢宝箱&utm_source=github)，或点下图打开[废弃矿洞](https://pixelatlas.org/explore/?q=废弃矿洞&kit=1&utm_source=github)，一次挑齐矿车、矿石和照明道具。
 
-1. [打开搜图页](https://pixelatlas.org/explore/)，试试 [番茄](https://pixelatlas.org/explore/?q=番茄)、[土豆](https://pixelatlas.org/explore/?q=土豆) 或 [地牢宝箱](https://pixelatlas.org/explore/?q=地牢宝箱)。
-2. 点一张图找相似款，或锁定主题换画风。想凑齐一套道具，可以试试[废弃矿洞](https://pixelatlas.org/explore/?q=废弃矿洞&kit=1)。
-3. 保存单张 PNG，或选中多张一起导出精灵表和坐标。
+[![官网实拍，废弃矿洞成套搜索和素材导出](docs/screenshots/zh-mine.png)](https://pixelatlas.org/explore/?q=废弃矿洞&kit=1&utm_source=github)
 
-**可选模型**　打开即可搜图。想试试[发光的蓝蘑菇](https://pixelatlas.org/explore/?q=发光的蓝蘑菇)这样的描述，可在「模型与许可」里点「下载并缓存」，启用 [V3 双语模型](https://huggingface.co/polang233/pixel-atlas-v3)（约 124 MB）。
+直接打开即可搜索。想试试[发光的蓝蘑菇](https://pixelatlas.org/explore/?q=发光的蓝蘑菇&utm_source=github)这样的描述，可在「模型与许可」里下载并缓存 [V3 双语模型](https://huggingface.co/polang233/pixel-atlas-v3)（约 124 MB）。
 
-![番茄、土豆、地牢宝箱三个中文关键词用命令行默认词表检索的前十张实图，附英文标签](docs/figures/search-examples.png)
-
-[在线演示](https://huggingface.co/spaces/polang233/pixel-atlas-demo) · [双语数据集](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual) · [使用示例](#命令行和技能)
+[在线演示](https://huggingface.co/spaces/polang233/pixel-atlas-demo) · [双语机译数据集](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual) · [AI 生成素材来源与许可](#许可)
 
 <details>
 <summary>6,194 个双语主题 · 17 种画风 · 6 类场景 · 查看全部数据</summary>
@@ -42,16 +47,12 @@
 ## 两种逛法
 
 <a id="搜索"></a>
+<a id="语义大陆"></a>
 
-[颜色星球](https://pixelatlas.org/)按平均颜色排列素材。试搜 `史莱姆`、`蓝色宝箱` 或 `#ff4d6d`，点结果跳到素材在地图上的位置。
-
-<img src="docs/screenshots/zh-map.png" alt="颜色星球的八块色系陆地和搜索面板" width="100%" />
-
-### 语义大陆
-
-[语义大陆](https://pixelatlas.org/?v=continent#hero)按主题分区。悬停查看边界，点区域缩放或点地区名搜该区。锁定主题可以比较 17 种自动风格提示。搜 `废弃矿洞` / `abandoned mine` 可看矿车、矿石和照明等成套素材。
-
-![五片语义大陆、搜索栏和筛选入口](docs/screenshots/zh-explore.png)
+| [按颜色逛星球](https://pixelatlas.org/?utm_source=github) | [按主题逛大陆](https://pixelatlas.org/explore/?utm_source=github) |
+|---|---|
+| [![颜色星球](docs/screenshots/zh-map.png)](https://pixelatlas.org/?utm_source=github) | [![语义大陆](docs/screenshots/zh-explore.png)](https://pixelatlas.org/explore/?utm_source=github) |
+| 输 `#ff4d6d` 找同色系，点素材飞到它的位置。 | 点地名进入分区，锁定主题后比较 17 种画风。 |
 
 精准模式优先匹配主题和别名，探索模式会展示更多关联结果。试试把 `dragon` 拼成 [drgaon](https://pixelatlas.org/explore/?q=drgaon)，或搜 [purpel poiton](https://pixelatlas.org/explore/?q=purpel%20poiton)。网页会提示纠正后的英文，也可以点「仍搜」保留原词。有多种可能的拼法时会尽量保留原文。
 
@@ -107,15 +108,30 @@ sprites = load_dataset("Angais/pixel-art-atlas-1.4m", split="train")
 
 ### 命令行和技能
 
+| 想做什么 | 入口 |
+|---|---|
+| 在 DSH 侧栏选一组素材，打开官网继续搜 | [DSH 插件与实拍](dsh/plugin/README.md) |
+| 让智能体找图、选图和导出 | [Agent Skill](skills/README.md) · [DSH 技能](dsh/README.md) |
+| 在聊天中返回 PNG 和坐标 | [MCP 服务](mcp/README.md) |
+| 在脚本里搜图，保存第一张图片 | [Python 和 JavaScript 示例](examples/README.md) |
+
+在仓库根目录运行，需要 Node.js 24+。Python 示例还需要 Python 3.9+，两者都调用同一个 CLI。
+
 ```sh
 npm ci --prefix cli
-node cli/pixel-atlas.mjs search "史莱姆" --limit 12
-node cli/pixel-atlas.mjs sheet "地牢宝箱" --out chests.png
+node examples/search.mjs "tomato" --limit 3
+python3 examples/search.py "番茄" --out tomato.png
 ```
 
-CLI 默认使用公开的 v2 图集和内置词表。使用本地图集时加上 `--base public/atlas`。用 `--subject` 锁定标签，或给文本检索和精灵表命令加上 `--encoder 模型目录` 试用 V3。[命令行用法](cli/README.zh-CN.md) · [通用智能体技能](skills/README.md) · [DSH 安装说明](dsh/README.md)
+[命令行用法与可选 V3](cli/README.zh-CN.md) · [本地打包](hf/README.md) · [翻译队列](pipeline/translation/README.md) · [风格标签](pipeline/styles/README.md)
 
-[本地构建与打包数据集、模型与 Space](hf/README.md) · [分批翻译](pipeline/translation/README.md) · [风格标签](pipeline/styles/README.md)
+<details>
+<summary>查看 DSH 侧栏和中英文搜图实拍</summary>
+
+![DSH Web 侧栏中的像素星图](docs/screenshots/dsh-panel.png)
+![命令行词表搜番茄、土豆和地牢宝箱的前十张图片](docs/figures/search-examples.png)
+
+</details>
 
 ## 本地运行
 
@@ -150,7 +166,7 @@ python pipeline/build_atlas.py "path/to/extracted-zip" public/atlas .local/chapt
 
 | 内容 | 许可 |
 |---|---|
-| 本仓库的代码（网站、数据管线、CLI 和技能） | [MPL-2.0](LICENSE) |
+| 本仓库的代码（网站、数据管线、CLI、MCP、DSH 插件和技能） | [MPL-2.0](LICENSE) |
 | 像素星图新增的原创数据，包括布局、色彩索引、翻译和精灵表编排 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | 像素星图（polang233）适配的可选 V3 编码器权重 | [Apache-2.0](public/licenses/Apache-2.0.txt) · [模型来源](hf/model/ROUND3.md#provenance) · [声明](hf/model/NOTICE.txt) |
 | [Tom Aarsen 的 TinyCLIP 图像向量](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt/discussions/1)及其重排、量化副本 | [Apache-2.0](public/licenses/Apache-2.0.txt) · [第三方声明](public/licenses/NOTICE.txt) |

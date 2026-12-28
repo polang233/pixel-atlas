@@ -1,29 +1,39 @@
 ---
 name: pixel-atlas
-description: Find Pixel Atlas sprites by description or visual similarity, narrow results by style or subject, and export pixel sprites or sprite sheets.
+description: Search Pixel Atlas for existing 16×16 game sprites in Chinese or English (像素星图、像素素材、精灵表). Find visual variants, compare styles or assemble a PNG sprite sheet with coordinates.
 ---
 
 # Pixel Atlas
 
-Use a full Pixel Atlas checkout and Node.js 24 or newer. From the checkout root, install the CLI with `npm ci --prefix cli` (`npm.cmd ci --prefix cli` in PowerShell). See `cli/README.md` or `cli/README.zh-CN.md` in the checkout for setup and asset preparation.
+Use the route the user requested. For asset retrieval, prefer the configured Pixel Atlas MCP tools, then a local checkout with Node.js 24+. When only a browser is available, offer a clickable search.
 
-## Run the CLI
+## Find and choose sprites
 
-Use the checkout root as the working directory or pass an absolute path to `cli/pixel-atlas.mjs`. Run commands with Node, quoting paths and queries that contain spaces. Resolve relative output destinations against the user's working directory before changing directories.
+- Search a short, concrete subject in the user's language. Try a shorter term or a translation if needed. Explain weak matches. A score ranks candidates and is not a probability.
+- Keep the same atlas throughout. Use the returned `cell` for lookup and similarity. Keep the original dataset `id` for attribution. A cell can be zero.
+- Check the PNG or sheet visually when possible. When the user requests a consistent set, choose matching outlines, palette and perspective. Distinguish variants from actual animation frames.
 
-The CLI defaults to the public v2 atlas with a semantic index. For a local atlas or mirror, pass `--base public/atlas` or the requested directory or HTTP(S) root to every command. Style, subject locks, similarity and the optional encoder need `semantic/search/manifest.json` and its generation files. If the selected atlas lacks the manifest, plain text search and sheets fall back to legacy subject matching.
+## MCP
+
+1. Call `pixel_atlas_search` with `{"query":"地牢宝箱","limit":8}`. Optional `subject` locks an English atlas label and `style` biases ranking.
+2. Pass a returned cell to `pixel_atlas_get` for the original PNG and metadata or `pixel_atlas_similar` for visual variants.
+3. Pass the chosen cells, in order, to `pixel_atlas_sheet` with `columns`. It returns PNG content and a coordinate manifest for up to 24 cells. These tools do not save files. Only claim a file was saved after verifying it.
+
+## CLI
+
+Use the checkout root and its CLI dependencies (`npm ci --prefix cli`). If the user has a local atlas, pass the same `--base` directory on every command. The default reads the public v2 atlas. Parse JSON from stdout and check the exit status.
 
 ```sh
-node cli/pixel-atlas.mjs search "glowing blue mushroom" --limit 12
-node cli/pixel-atlas.mjs search "地牢宝箱" --style dungeon
-node cli/pixel-atlas.mjs search --subject "slime"
-node cli/pixel-atlas.mjs sheet "地牢宝箱" --style dungeon --columns 4 --out "exports/dungeon chests.png"
+node cli/pixel-atlas.mjs search "地牢宝箱" --style dungeon --limit 8
+node cli/pixel-atlas.mjs similar 1001107 --limit 8
+node cli/pixel-atlas.mjs get 1001107 --out tomato.png
+node cli/pixel-atlas.mjs sheet "slime" --subject slime --limit 8 --columns 4 --out slime.png
 ```
 
-- Use the default bilingual vocabulary first. Unknown fragments can be skipped. If results miss the requested subject, try a short English label or its Chinese alias. The active generation's `words.json` lists available style IDs and aliases. Use `--style` to bias the ranking and `--subject` to restrict matches to an English atlas label.
-- For visual similarity, run `node cli/pixel-atlas.mjs similar 123 --limit 8`. Replace `123` with a returned `cell` and keep the same atlas base. The `id` field identifies the original dataset record.
-- For metadata, run `node cli/pixel-atlas.mjs get 123` with the actual cell. Add `--out "exports/sprite.png"` to save a 16×16 PNG. A sheet produces a PNG and an adjacent JSON manifest. Export requires `cap/`, `subjects.json`, and `l2/` in the atlas. Use the user's requested destination and keep the manifest with its sheet. Existing output files are overwritten.
-- If the user provides the local five-file V3 INT8 bundle and wants encoder search, install the checkout root dependencies with `npm ci` (`npm.cmd ci` in PowerShell). Supply `--encoder` followed by the quoted bundle directory on `search` or `sheet`, with a text query.
-- Parse stdout as JSON after a successful exit. On failure, report the CLI error from stderr. Review the checkout's licensing and dataset attribution before using exported assets.
+The example cell is from the public v2 atlas. Substitute actual results. Resolve output paths against the user's working directory. Use new names for both the PNG and adjacent sheet JSON unless replacement was requested. CLI sheets use ranked results. Use MCP for a handpicked order. Only use `--encoder` on search or sheet with a user-provided local V3 bundle and the checkout's root dependencies.
 
-中文使用说明见源码目录下的 `cli/README.zh-CN.md`。
+## Share
+
+Use returned public result URLs when helpful. For a public search link, URL-encode the term in `https://pixelatlas.org/explore/?utm_source=agent-skill&q=...` or use `/en/explore/` for English. Add `&kit=1` for the [abandoned mine kit](https://pixelatlas.org/explore/?utm_source=agent-skill&q=废弃矿洞&kit=1). Keep private queries and local mirror cells out of public links. A link alone does not verify a match.
+
+Identify Pixel Atlas and the [Angais source](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m#rights-and-provenance) when handing off assets. Sprites are AI-generated. Flag recognizable third-party designs and refer to the [licences](https://github.com/polang233/pixel-atlas#licences).

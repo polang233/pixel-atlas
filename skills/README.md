@@ -1,16 +1,16 @@
-# Agent skill installation
+# Pixel Atlas Agent Skill（像素星图技能）
 
-Keep a Pixel Atlas checkout available and install its CLI dependencies with Node.js 24 or newer. From the checkout root:
+Try **“Find eight slimes in a consistent palette and arrange them in two rows.”** （试试「帮我找八只配色相近的史莱姆，排成两行，给我精灵表和坐标」。）
 
-```sh
-npm --cache .local/npm-cache ci --prefix cli
-```
-
-Copy the `skills/pixel-atlas` folder into your agent's personal skills directory. For Codex:
+From the repository root, copy [pixel-atlas](pixel-atlas/) to your agent’s skills folder. For Codex on macOS or Linux, this keeps an existing installation intact.
 
 ```sh
 mkdir -p ~/.codex/skills
-cp -R skills/pixel-atlas ~/.codex/skills/
+test -e ~/.codex/skills/pixel-atlas || cp -R skills/pixel-atlas ~/.codex/skills/
 ```
 
-Start a new agent session or reload skills. Invoke `pixel-atlas` with the checkout path and, for semantic search against a local build, the atlas path `<checkout>/public/atlas`. See the [CLI reference](../cli/README.md) for usage and installation checks.
+Reload skills or start a new session. Invoke `$pixel-atlas` with the task.（将整个技能目录复制到支持 Agent Skills 的客户端，重新加载后说明需求。DSH 可用[文件夹导入](../dsh/README.md)。）
+
+- **Browser** · With just the skill, the agent can provide [search links](https://pixelatlas.org/explore/?q=史莱姆&utm_source=agent-skill).（仅安装技能即可生成搜图链接。）
+- **[MCP](../mcp/README.md)** · Configure the local server to return PNGs, metadata and sheets made from selected sprites.（连接本地 MCP 后可选图并按指定顺序拼图。）
+- **[CLI](../cli/README.md)** · For direct file exports, use Node.js 24+, run `npm ci --prefix cli` from the checkout and give the agent its absolute path. Keep the checkout.（需要写入本地文件时，安装 [CLI 依赖](../cli/README.zh-CN.md)，告诉智能体项目路径与输出目录。）

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pixel Atlas · 像素星图"
+  short_description: "Search bilingual pixel art and assemble PNG sprite sheets"
+  default_prompt: "Use $pixel-atlas to find eight similar slimes and arrange them in a 4×2 sprite sheet with coordinates."

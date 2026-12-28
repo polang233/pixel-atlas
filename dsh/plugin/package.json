@@ -1,0 +1,28 @@
+{
+  "name": "dsh-pixel-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Search Pixel Atlas from the DeepSeek Harness sidebar.",
+  "author": "polang233",
+  "repository": { "type": "git", "url": "git+https://github.com/polang233/pixel-atlas.git", "directory": "dsh/plugin" },
+  "homepage": "https://pixelatlas.org/en/",
+  "license": "MPL-2.0",
+  "keywords": ["dsh-plugin", "deepseek-harness", "pixel-art"],
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "README.md"],
+  "engines": { "dsh": ">=0.3.0-rc.4 <0.4.0" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "inject": ["@deepseek-ai/dsh-client-ui-slots"]
+    }
+  },
+  "scripts": { "test": "node --test test.mjs" }
+}
