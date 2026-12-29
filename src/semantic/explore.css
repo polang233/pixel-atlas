@@ -9,6 +9,15 @@
   inset: 0;
   font: 16px / 1.35 var(--pixel);
 }
+/* Name the full-screen map for heading navigation without covering the canvas. */
+#expedition h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 #expedition [hidden] {
   display: none !important;
 }

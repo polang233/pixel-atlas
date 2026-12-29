@@ -69,6 +69,14 @@ export default defineConfig({
           await writeFile(resolve(dir, 'index.html'), document.toString())
           const view = parseHTML(explorer).document
           applyMessages(view, locale)
+          // The interactive map adds the current search state to these links after startup.
+          const home = LOCALES[locale].path
+          view.querySelector('#atlas-link')!.setAttribute('href', home)
+          for (const link of view.querySelectorAll('[data-world]')) {
+            link.setAttribute('href', `${home}?v=${link.getAttribute('data-world')}#hero`)
+          }
+          const other = locale === 'en' ? 'zh-CN' : 'en'
+          view.querySelector('#language')!.setAttribute('href', `${LOCALES[other].path}explore/`)
           await mkdir(resolve(dir, 'explore'), { recursive: true })
           await writeFile(resolve(dir, 'explore/index.html'), injectQuickStart(view.toString(), quick))
         }

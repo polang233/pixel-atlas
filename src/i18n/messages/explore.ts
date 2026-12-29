@@ -1,6 +1,6 @@
 export const exploreZh = {
   'explore.other': 'EN',
-  'explore.title': '语义大陆 · 像素星图',
+  'explore.title': '像素素材搜索与相似图查找 · 像素星图',
   'explore.description': '在同一张地图上逛遍 140 万张像素素材。输入中文或英文，按事物、场景和画风寻找素材。点开一张，可以找相似图，或锁定它的主题再换画风。',
   'explore.link': '打开搜图工具 ↗',
   'explore.back': '← 颜色星球',
@@ -126,7 +126,7 @@ export const exploreZh = {
 
 export const exploreEn = {
   'explore.other': '中文',
-  'explore.title': 'Explore by meaning · Pixel Atlas',
+  'explore.title': 'Pixel Art Sprite Search and Similar Images · Pixel Atlas',
   'explore.description':
     'Explore 1.4 million sprites by subject, scene and style. Search in English or Chinese. Pick a sprite to find similar images, or pin its subject and change the style.',
   'explore.link': 'Open sprite search ↗',

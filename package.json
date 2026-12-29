@@ -26,7 +26,7 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check .",
-    "ci": "biome ci . && npm run check:i18n && npm run build",
+    "ci": "biome ci . && npm run check:i18n && npm run build && node scripts/check-seo.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "test:explore": "node scripts/check-glossary.mjs && node scripts/test-explore.mjs",
     "test:product": "node scripts/test-product.mjs",

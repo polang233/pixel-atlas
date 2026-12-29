@@ -3,8 +3,8 @@ import type { MessagesShape } from './types.ts'
 
 export const zh = {
   ...exploreZh,
-  'meta.title': 'Pixel Atlas · 像素星图',
-  'meta.description': '像素资源合集，从 140 万张 16×16 素材开始：一张可以搜索的星图，几个能玩的小世界，一间像素画工坊。',
+  'meta.title': '像素星图 Pixel Atlas · 140 万张像素素材与像素画工具',
+  'meta.description': '在颜色星球上浏览 140 万张 16×16 像素素材，按主题和画风搜图，在像素画工坊里换色、放大或旋转，还能试玩像素小游戏。',
   'meta.shareTitle': 'Pixel Atlas · 像素星图',
   'meta.shareDescription': 'Millions of pixel-art resources, in one place. Every pixel a star.',
   'meta.imageAlt': '像素星图 Pixel Atlas：一面像素素材墙，旁边是 logo 和 pixelatlas.org',

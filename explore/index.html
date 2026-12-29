@@ -25,6 +25,7 @@
   </head>
   <body>
     <main id="expedition">
+      <h1 data-i18n="explore.title"></h1>
       <canvas id="world" tabindex="0" data-i18n-attr="aria-label:explore.map"></canvas>
       <div class="land-preview" aria-hidden="true"><img src="/src/assets/continent-preview.webp?inline" width="2272" height="1464" alt=""></div>
       <div id="places"></div>
@@ -41,7 +42,7 @@
           <button id="model-settings" type="button" aria-haspopup="dialog" aria-controls="about" data-i18n="explore.models"></button>
           <button id="saved" type="button" aria-haspopup="dialog" aria-controls="library" data-i18n-attr="aria-label:explore.saved; title:explore.saved">☆</button>
           <button id="sound" type="button"></button>
-          <a id="language" href="/en/explore/">EN</a>
+          <a id="language" href="/en/explore/" data-i18n="explore.other">EN</a>
         </div>
         <form id="find" role="search" autocomplete="off">
           <div class="field">
