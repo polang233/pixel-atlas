@@ -1,0 +1,11 @@
+{
+  "name": "pixel-atlas",
+  "displayName": "Pixel Atlas",
+  "description": "Search your offline library, try sprites in place and create layered sheets.",
+  "version": "1.0.0",
+  "author": { "name": "polang233", "url": "https://pixelatlas.org/en/" },
+  "publisher": "polang233",
+  "license": "MPL-2.0",
+  "categories": ["Scripts"],
+  "contributes": { "scripts": [{ "path": "./main.lua" }] }
+}

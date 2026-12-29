@@ -51,6 +51,8 @@ const wantsEnglish = space ? new URLSearchParams(location.search).get('lang') ==
 initLocale({ locale: wantsEnglish ? 'en' : 'zh-CN', keepPath: true })
 const english = getLocale() === 'en'
 const root = (space ? 'https://pixelatlas.org' : '') + (english ? '/en/' : '/')
+// The same view also ships inside a single-page Hugging Face Space.
+if (space) $<HTMLAnchorElement>('#aseprite-guide').href = `${root}#aseprite`
 const title = (r: Region) => (english ? r.en : r.zh)
 const subjectName = (subject: string) => (english ? subject : zhLabel(subject) || subject)
 const soundButton = $<HTMLButtonElement>('#sound')
@@ -211,7 +213,7 @@ $('#copy-link').onclick = async () => {
     await navigator.clipboard.writeText(shareUrl.value)
     if (id !== previewJob) return
     shareUrl.hidden = true
-    $('#detail-status').textContent = t('explore.copied')
+    $('#detail-status').textContent = t('ext.copied')
   } catch {
     if (id === previewJob) offerLink()
   }

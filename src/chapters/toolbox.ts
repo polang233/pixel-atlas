@@ -104,6 +104,14 @@ function card(item: ToolItem, index: number, variant: 'card' | 'feature' | 'comp
   if (item.aiAssisted) tags.append(aiTag(bind))
 
   const links = h('div', 'tb-links pix')
+  if (item.id === 'aseprite') {
+    const guide = h('a')
+    guide.href = '#aseprite'
+    bind(() => {
+      guide.textContent = t('ext.toolbox')
+    })
+    links.append(guide)
+  }
   if (item.repo) {
     // data-repo is the hook for star counts
     const repo = external(`https://github.com/${item.repo}`, 'tb-repo', `GitHub · ${item.repo}`)

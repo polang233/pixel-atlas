@@ -85,3 +85,126 @@ html.bare .gh-link {
     margin-bottom: 12px;
   }
 }
+
+.ase-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 30px;
+  padding: 0 7px;
+  color: #bdfcef;
+  background: #0b1826;
+  border: 2px solid #446e73;
+  font-size: 12px;
+  text-decoration: none;
+}
+.ase-link:hover,
+.ase-link:focus-visible {
+  background: #234451;
+  border-color: #bdfcef;
+}
+/* Leave the central navigation stationary. On smaller screens reveal
+   the same label below its icon instead of taking space from the nav. */
+.topbar-tools > .tool-link {
+  position: relative;
+  flex: none;
+  justify-content: center;
+  min-width: 32px;
+  padding-inline: 6px;
+  gap: 0;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tool-link > .tool-name {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  max-width: 0;
+  opacity: 0;
+  transition:
+    max-width 0.16s steps(5),
+    margin-left 0.16s steps(5),
+    opacity 0.12s steps(3);
+}
+.tool-name .gh-stars:not(:empty) {
+  margin-left: 6px;
+  max-width: none;
+  opacity: 1;
+  transition: none;
+}
+.tool-link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.tool-link:focus-visible > .tool-name {
+  --reveal: 1;
+}
+@media (hover: hover) {
+  .tool-link:hover > .tool-name {
+    --reveal: 1;
+  }
+  :where(.topbar-tools:has(.tool-link:hover)) > .tool-link:not(:hover) > .tool-name {
+    --reveal: 0;
+  }
+}
+@media (min-width: 1280px) {
+  .tool-link > .tool-name {
+    max-width: calc(var(--reveal, 0) * 11em);
+    margin-left: calc(var(--reveal, 0) * 6px);
+    opacity: var(--reveal, 0);
+  }
+}
+@media (max-width: 1279px) {
+  .tool-link > .tool-name {
+    position: absolute;
+    top: calc(100% + 2px);
+    right: -2px;
+    width: max-content;
+    max-width: none;
+    padding: 6px 8px;
+    background: #0b0f26;
+    border: 2px solid currentColor;
+    color: var(--paper);
+    opacity: var(--reveal, 0);
+    transform-origin: top right;
+    transform: scaleX(var(--reveal, 0));
+    transition:
+      transform 0.12s steps(4),
+      opacity 0.12s steps(2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-link > .tool-name {
+    transition: none;
+  }
+}
+@media (max-width: 640px), (min-width: 821px) and (max-width: 925px) {
+  .topbar .ase-link {
+    display: none;
+  }
+}
+html.bare .ase-link {
+  display: none;
+}
+
+/* At the resource center, leave the three names open when the full row
+   fits beside the centered nav. Keep lazy star counts out of that budget. */
+body[data-area='outro'] .topbar-tools.names-fit > .tool-link > .tool-name {
+  --reveal: 1;
+}
+body[data-area='outro'] .names-fit .gh-link .gh-stars {
+  display: none;
+}
+body[data-area='outro'] .names-fit .gh-link.is-open .gh-stars:not(:empty) {
+  display: block;
+  position: absolute;
+  right: -2px;
+  top: 100%;
+  margin: 0;
+  font-size: 12px;
+  padding: 6px 8px;
+  background: #0b0f26;
+  border: 2px solid var(--gold);
+  color: var(--gold);
+}

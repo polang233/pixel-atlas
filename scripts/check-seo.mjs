@@ -28,10 +28,14 @@ for (const [lang, { path }] of Object.entries(LOCALES)) {
     }
     if (section) {
       assert.equal(href('#atlas-link'), path)
+      assert.equal(href('#aseprite-guide'), `${path}#aseprite`)
       assert.equal(href('#language'), lang === 'en' ? '/explore/' : '/en/explore/')
       assert.equal(document.querySelector('#language').textContent, lang === 'en' ? '中文' : 'EN')
       for (const view of ['planet', 'continent']) assert.equal(href(`[data-world="${view}"]`), `${path}?v=${view}#hero`)
     } else {
+      assert.equal(href('.ase-link'), '#aseprite')
+      assert.equal(href('.outro-ase'), '#aseprite')
+      assert.ok(document.querySelector('#ase-guide [data-ase-lesson]')?.textContent.trim())
       assert.equal(href('.explore-link'), `${path}explore/`)
     }
     console.log('OK', url, document.title)

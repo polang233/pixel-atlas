@@ -42,15 +42,19 @@ export function fetchStars(repo: string): Promise<number | null> {
   return p
 }
 
-/** The header's repo link: hovering or focusing it pops a pixel tag with the star count under it. */
+/** Keep the header name available even when the on-demand star count fails. */
 export function initRepoStars(link: HTMLAnchorElement, repo: string) {
   const tag = document.createElement('span')
   tag.className = 'gh-stars pix'
   tag.setAttribute('aria-hidden', 'true')
-  link.append(tag)
+  const name = link.querySelector('.tool-name')
+  const container = name ?? link
+  container.append(tag)
   let stars: number | null | undefined
   const paint = () => {
-    tag.textContent = stars === undefined ? '★ …' : stars === null ? t('gh.stars.unknown') : t('gh.stars', { n: formatInt(stars) })
+    if (stars === undefined) tag.textContent = '★ …'
+    else if (stars === null) tag.textContent = name ? '' : t('gh.stars.unknown')
+    else tag.textContent = t('gh.stars', { n: formatInt(stars) })
   }
   const show = () => {
     link.classList.add('is-open')

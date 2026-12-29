@@ -12,6 +12,7 @@ import { createOutro } from './chapters/outro'
 import { createToolbox } from './chapters/toolbox'
 import { createWorkshop } from './chapters/workshop'
 import { createWorkshopLayers, type Layer } from './chapters/workshop-layers'
+import { createExtensionGuide } from './extension'
 import { initRepoStars } from './gh-stars'
 import { initLocale, type MessageKey, onLocaleChange, t } from './i18n'
 import { initLanguageSwitch } from './i18n/switch'
@@ -31,6 +32,35 @@ type Area = 'hero' | 'worlds' | 'workshop' | 'outro'
 
 if (new URLSearchParams(location.search).has('bare')) document.documentElement.classList.add('bare')
 
+// Measure the actual gap to the centered nav. The lazy GitHub count is
+// intentionally excluded, so loading it never shifts the other controls.
+function watchToolNames() {
+  const bar = $('.topbar-tools')
+  const nav = $('.topnav')
+  const links = [...bar.querySelectorAll<HTMLElement>('.tool-link')]
+  const other = [...bar.querySelectorAll<HTMLElement>('.lang-switch, .snd-btn')]
+  const range = document.createRange()
+  function measure() {
+    if (!matchMedia('(min-width: 1280px)').matches) {
+      bar.classList.remove('names-fit')
+      return
+    }
+    const available = bar.getBoundingClientRect().right - nav.getBoundingClientRect().right
+    let width = Number.parseFloat(getComputedStyle(bar).columnGap) * (bar.childElementCount - 1)
+    for (const control of other) width += control.offsetWidth
+    for (const link of links) {
+      range.selectNodeContents(link.querySelector('.tool-name')!.firstChild!)
+      width += Number.parseFloat(getComputedStyle(link).minWidth) + 6 + Math.ceil(range.getBoundingClientRect().width)
+    }
+    bar.classList.toggle('names-fit', width + 12 <= available)
+  }
+  const resize = new ResizeObserver(measure)
+  for (const el of [$('.topbar'), nav, ...other]) resize.observe(el)
+  document.fonts.ready.then(measure)
+  measure()
+}
+watchToolNames()
+
 async function boot() {
   // Share the metadata request with the hero while the chapter sprites decode.
   void loadMeta().catch(() => {})
@@ -45,7 +75,7 @@ async function boot() {
   opening.catch(() => {})
   const strips = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await loadStrip(n)] as const))) as Record<(typeof names)[number], Sprite[]>
 
-  let goTo: (i: number, layer?: Layer) => Promise<void> = async () => {}
+  let goTo: (i: number, layer?: Layer, guide?: boolean) => Promise<void> = async () => {}
   // The workshop chapter is two stacked sheets, the workbench and the toolbox. The toolbox scrolls
   // its own panel; a drag past either end comes back here as ordinary scroll input.
   const coCreate = section('workshop')
@@ -90,6 +120,7 @@ async function boot() {
     if (query !== undefined) hero.submitSearch(query)
     hero.focusSearch?.()
   })
+  const extension = createExtensionGuide(outro.el)
   const chapters: Chapter[] = [hero, ...worlds, workshop, outro]
   const areaOf = (c: Chapter): Area => (worlds.includes(c) ? 'worlds' : (c.id as Area))
 
@@ -111,6 +142,17 @@ async function boot() {
   let index = 0
   let lastWorld = 1
   let busy = false
+  // A back/forward gesture can land between the chapter swap and the end of its fade.
+  let queuedHash: string | null = null
+  function finishTransition() {
+    busy = false
+    cooldownUntil = performance.now() + 650
+    if (queuedHash !== null) {
+      const hash = queuedHash
+      queuedHash = null
+      followHash(hash)
+    }
+  }
   let cooldownUntil = 0
   let edgeAcc = 0
   let consuming = false
@@ -203,8 +245,11 @@ async function boot() {
     document.body.dataset.chapter = c.id
     document.body.dataset.area = area
     // the toolbox sheet keeps the address it had as a chapter of its own
-    const hash = onToolbox ? 'toolbox' : c.id
-    if (location.hash.slice(1) !== hash) history.replaceState(null, '', `#${hash}`)
+    const onGuide = c === outro && extension.active
+    if (onGuide) $('.ase-link').setAttribute('aria-current', 'location')
+    else $('.ase-link').removeAttribute('aria-current')
+    const hash = onGuide ? 'aseprite' : onToolbox ? 'toolbox' : c.id
+    if (queuedHash === null && location.hash.slice(1) !== hash) history.replaceState(null, '', `#${hash}`)
   }
 
   onLocaleChange(() => {
@@ -320,12 +365,13 @@ async function boot() {
     )
   }
 
-  function activate(i: number, dir: 1 | -1) {
+  function activate(i: number, dir: 1 | -1, guide: boolean) {
     chapters[index].leave?.()
     chapters[index].el.classList.remove('is-active')
     index = i
     if (areaOf(chapters[i]) === 'worlds') lastWorld = i
     chapters[index].el.classList.add('is-active')
+    extension.show(chapters[index] === outro && guide)
     chapters[index].enter?.(dir)
     sound.ambience(chapters[index].ambience ?? null)
     updateHud()
@@ -334,8 +380,16 @@ async function boot() {
     nextbar.hidden = true
   }
 
-  goTo = async (i: number, layer?: Layer) => {
-    if (busy || i === index || i < 0 || i >= chapters.length) return
+  goTo = async (i: number, layer?: Layer, guide = false) => {
+    if (busy || i < 0 || i >= chapters.length) return
+    if (i === index) {
+      if (chapters[i] === outro && extension.active !== guide) {
+        extension.show(guide)
+        if (!guide) $('.outro-ase').focus({ preventScroll: true })
+        updateHud()
+      }
+      return
+    }
     busy = true
     const dir: 1 | -1 = i > index ? 1 : -1
     const target = chapters[i]
@@ -347,11 +401,10 @@ async function boot() {
       dir,
       oldEl: chapters[index].el,
       newEl: () => target.el,
-      swap: () => activate(i, dir),
+      swap: () => activate(i, dir, guide),
     })
-    busy = false
     edgeAcc = 0
-    cooldownUntil = performance.now() + 650
+    finishTransition()
   }
 
   /**
@@ -453,7 +506,7 @@ async function boot() {
     }
     const area = areaOf(chapters[index])
     if (area === 'hero') return
-    if (area === 'outro' && t.closest('.outro-box') && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(e.key)) return
+    if (area === 'outro' && t.closest('.outro-box, .ase-guide') && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(e.key)) return
     if (['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && area === 'worlds' && !(t instanceof HTMLButtonElement))) {
       e.preventDefault()
       keyStep(1)
@@ -467,29 +520,32 @@ async function boot() {
     e.preventDefault()
     goTo(0)
   })
-  // #toolbox is the workshop chapter with its toolbox sheet in front; #workshop is its workbench
-  const hashLayer = (): Layer | null => (location.hash === '#toolbox' ? 'toolbox' : location.hash === '#workshop' ? 'bench' : null)
-  window.addEventListener('hashchange', () => {
-    const layer = hashLayer()
+  function destination(hash: string) {
+    const guide = hash === '#aseprite'
+    const layer: Layer | undefined = hash === '#toolbox' ? 'toolbox' : hash === '#workshop' ? 'bench' : undefined
+    const id = guide ? 'outro' : layer ? 'workshop' : hash.slice(1)
+    return { area: chapters.findIndex((c) => c.id === id), layer, guide }
+  }
+  function followHash(hash: string) {
+    if (busy) {
+      queuedHash = hash
+      return
+    }
+    const { area, layer, guide } = destination(hash)
     if (layer) return openWorkshop(layer)
-    const i = chapters.findIndex((c) => c.id === location.hash.slice(1))
-    if (i >= 0) goTo(i)
-  })
-
-  const startLayer = hashLayer()
+    if (area >= 0) void goTo(area, undefined, guide)
+  }
+  window.addEventListener('hashchange', () => followHash(location.hash))
+  const { area, layer: startLayer, guide: startGuide } = destination(location.hash)
   if (startLayer) workshop.place(startLayer)
-  const start = startLayer
-    ? chapters.indexOf(workshop)
-    : Math.max(
-        0,
-        chapters.findIndex((c) => c.id === location.hash.slice(1)),
-      )
+  const start = Math.max(0, area)
   index = start
   if (areaOf(chapters[start]) === 'worlds') lastWorld = start
   chapters.forEach((c, i) => {
     i !== start && c.leave?.()
   })
   chapters[start].el.classList.add('is-active')
+  extension.show(startGuide)
   chapters[start].enter?.(1)
   sound.ambience(chapters[start].ambience ?? null)
   updateHud()

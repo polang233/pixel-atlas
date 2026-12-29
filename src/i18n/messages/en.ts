@@ -1,10 +1,12 @@
 import { exploreEn } from './explore.ts'
+import { extensionEn } from './extension.ts'
 import { defineMessages, type MessageParams } from './types.ts'
 
 const plural = (n: string | number, word: string) => (String(n) === '1' ? word : `${word}s`)
 
 export const en = defineMessages({
   ...exploreEn,
+  ...extensionEn,
   'meta.title': 'Pixel Atlas · 1.4 million pixel-art sprites',
   'meta.description':
     'A growing collection of pixel-art resources. First up: 1.4 million 16×16 sprites on a searchable map, with small retro games and a pixel-art workshop.',
@@ -163,15 +165,16 @@ export const en = defineMessages({
   'outro.copied': 'Copied',
   'outro.copyFailed': 'Copy failed',
   'outro.guide.title': 'Developer tools',
-  'outro.guide.intro': 'Run from the project root with Node.js 24+. Search uses the CDN by default. For a local semantic index, add --base public/atlas.',
+  'outro.guide.intro': 'Use Node.js 24+ at the project root. For a local index instead of the CDN, add --base public/atlas.',
   'outro.guide.skills': 'Agent Skills',
-  'outro.guide.model':
-    'Have the V3 INT8 bundle (~124.1 MB)? In Explore, open Model & licences → Load local model. Select all 5 files and search “glowing blue mushroom”. Vocabulary search works without V3.',
+  'outro.guide.model': 'In Explore, choose Model & licences → Load local model and select all 5 V3 files.',
+  'outro.guide.setup': 'Model & Python setup',
+  'outro.guide.example': 'V3 INT8 is about 124.1 MB. Try “glowing blue mushroom”. Vocabulary search works without V3.',
   'outro.guide.copyModel': 'Copy the inference command',
   'outro.guide.copyInstall': 'Copy the install command',
   'outro.guide.copySearch': 'Copy the search command',
   'outro.guide.skillInstall':
-    'Install the CLI dependencies first. Copy skills/pixel-atlas into your agent’s skills folder and reload, or import and enable dsh/pixel-atlas in DeepSeek Harness settings. Give the agent your project path.',
+    'Install CLI dependencies. Copy skills/pixel-atlas to your skills folder and reload, or enable dsh/pixel-atlas in DeepSeek Harness settings. Give the agent your project path.',
   'outro.guide.explore': 'Open sprite search ↗',
   'outro.guide.explorePath': '/en/explore/',
   'outro.licence.vectors': 'TinyCLIP PixelArt vectors by Tom Aarsen · Apache-2.0. Keep the licence and notices.',

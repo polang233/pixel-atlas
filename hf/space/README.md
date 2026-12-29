@@ -29,6 +29,8 @@ Try `drgaon` for `dragon`. You can switch back to your original spelling. Precis
 
 ![Overview of the semantic landscape in the Pixel Atlas website](../../docs/screenshots/en-explore.png)
 
+Working in Aseprite? [Preview the offline extension](https://pixelatlas.org/en/?utm_source=huggingface#aseprite) or import a downloaded sheet as editable layers.（[在 Aseprite 里离线搜图、取色和分层导入](https://pixelatlas.org/?utm_source=huggingface#aseprite)）
+
 ## Search and optional V3
 
 - **Precise** uses the built-in bilingual vocabulary. Full subjects and recognized aliases stay locked to their label, and styles can rerank those matches. **Explore · more variety** broadens the results. If results update while you inspect a list, click **Apply new results**.

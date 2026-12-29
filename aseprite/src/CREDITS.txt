@@ -1,0 +1,30 @@
+Pixel Atlas for Aseprite • 1.0.0
+https://pixelatlas.org/en/
+Independent extension by polang233. Aseprite is a product of Igara Studio S.A.
+
+Source and license
+The extension code is MPL 2.0. See LICENSE and the corresponding sources at
+https://github.com/polang233/pixel-atlas/tree/main/aseprite
+
+Images
+The starter set and the full 1,409,404-sprite library are drawn from
+the Angais dataset, generated with Krea 2.
+https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m#rights-and-provenance
+Angais offers CC0 to the extent of the rights they can waive. Review the Krea 2
+Community License, acceptable use policy, and any third-party rights before
+using the images commercially. Some sprites may resemble protected designs.
+https://www.krea.ai/krea-2-licensing
+https://www.krea.ai/krea-2-use-policy
+
+Catalog
+Original Pixel Atlas indexing, translations, color and layout contributions
+by polang233 are licensed under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/polang233/pixel-atlas#licences
+
+The text embedding table is a repackaged and quantized derivative of TinyCLIP.
+The style labels and rankings use image vectors by Tom Aarsen. See NOTICE.txt
+and Apache-2.0.txt. No encoder weights are included.
+
+Chinese bitmap glyph subset generated from Fusion Pixel Font by TakWolf,
+distributed under the SIL Open Font License. See OFL-fusion-pixel.txt.

@@ -1,0 +1,10 @@
+{
+  "name": "pixel-atlas-library",
+  "displayName": "Pixel Atlas — Full Library",
+  "description": "Optional offline library of 1,409,404 sprites for Pixel Atlas, plus the Atlas Night palette. Install Pixel Atlas first.",
+  "version": "1.0.0",
+  "author": { "name": "polang233", "url": "https://pixelatlas.org/en/" },
+  "publisher": "polang233",
+  "categories": ["Palettes"],
+  "contributes": { "palettes": [{ "id": "Atlas Night", "path": "./atlas-night.gpl" }] }
+}

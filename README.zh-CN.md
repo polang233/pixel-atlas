@@ -4,7 +4,8 @@
 
 <p align="center">
   <a href="https://pixelatlas.org/?utm_source=github"><img src="docs/links/website.svg" alt="Pixel Atlas 官网" /></a>&nbsp;
-  <a href="https://huggingface.co/collections/polang233/pixel-atlas"><img src="docs/links/hugging-face.svg" alt="Hugging Face 合集" /></a>
+  <a href="https://huggingface.co/collections/polang233/pixel-atlas"><img src="docs/links/hugging-face.svg" alt="Hugging Face 合集" /></a>&nbsp;
+  <a href="aseprite/README.zh-CN.md"><img src="docs/links/aseprite.svg" alt="Pixel Atlas for Aseprite" /></a>
 </p>
 
 <p align="center">
@@ -43,6 +44,18 @@
 | **256** | 颜色星球单批最多导出 256 张，拼成 PNG 精灵表并附带 `manifest.json` |
 
 </details>
+
+## 在 Aseprite 里搜图
+
+想看看哪只宝箱更适合这间地牢？深色面板右侧显示 **7 倍素材大图**，底部显示当前图层和帧的画布局部。金色角标框住将要替换的 16×16 区域。
+
+单击缩略图，按 **R** 开始原位试换。按 **F** 留下最多三个候选，用 **1、2、3** 在画布上切换，空格看原图。回车保留眼前的效果，Esc 取消。确认后一次撤销就能复原。
+
+**11.8 MiB** 基础包自带 53,648 张离线素材，覆盖 6,194 个主题。需要全部 1,409,404 张时再加装完整图库。通过「关于 → 查看更新」下载新版，直接覆盖可保留收藏和显示比例。
+
+[安装与更新](aseprite/README.zh-CN.md) · [宝箱示例](public/aseprite-shots/vault.aseprite) · [交互教程](https://pixelatlas.org/?utm_source=github&lesson=swap#aseprite)
+
+[![在 Aseprite 的同一图层上比较不同宝箱](docs/screenshots/aseprite/zh-swap.gif)](aseprite/README.zh-CN.md)
 
 ## 两种逛法
 
@@ -166,7 +179,7 @@ python pipeline/build_atlas.py "path/to/extracted-zip" public/atlas .local/chapt
 
 | 内容 | 许可 |
 |---|---|
-| 本仓库的代码（网站、数据管线、CLI、MCP、DSH 插件和技能） | [MPL-2.0](LICENSE) |
+| 本仓库的代码（网站、数据管线、CLI、MCP、Aseprite 与 DSH 插件和技能） | [MPL-2.0](LICENSE) |
 | 像素星图新增的原创数据，包括布局、色彩索引、翻译和精灵表编排 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | 像素星图（polang233）适配的可选 V3 编码器权重 | [Apache-2.0](public/licenses/Apache-2.0.txt) · [模型来源](hf/model/ROUND3.md#provenance) · [声明](hf/model/NOTICE.txt) |
 | [Tom Aarsen 的 TinyCLIP 图像向量](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt/discussions/1)及其重排、量化副本 | [Apache-2.0](public/licenses/Apache-2.0.txt) · [第三方声明](public/licenses/NOTICE.txt) |

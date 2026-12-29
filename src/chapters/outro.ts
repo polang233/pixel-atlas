@@ -34,6 +34,15 @@ export function createOutro(el: HTMLElement, sprites: Sprite[], toSearch: (query
     card.addEventListener('pointerenter', () => sound.tick(1200 + i * 220, 0.02))
   })
 
+  const credits = el.querySelector<HTMLDialogElement>('#outro-credits')!
+  el.querySelector<HTMLButtonElement>('.outro-rights button')!.onclick = () => credits.showModal()
+  credits.onkeydown = (event) => event.stopPropagation()
+  credits.onclick = (event) => {
+    if (event.target !== credits) return
+    const box = credits.getBoundingClientRect()
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) credits.close()
+  }
+
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const well = el.querySelector<HTMLButtonElement>('.outro-sprite')!
   const one = well.querySelector('img')!
@@ -210,6 +219,7 @@ with open("captions.json", "rb") as f:
     enter: start,
     leave() {
       active = false
+      credits.close()
       copy.reset()
       guide.reset()
       hovering = false

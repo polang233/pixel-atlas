@@ -4,7 +4,8 @@
 
 <p align="center">
   <a href="https://pixelatlas.org/?utm_source=github"><img src="docs/links/website.svg" alt="Pixel Atlas 官网" /></a>&nbsp;
-  <a href="https://huggingface.co/collections/polang233/pixel-atlas"><img src="docs/links/hugging-face.svg" alt="Hugging Face 合集" /></a>
+  <a href="https://huggingface.co/collections/polang233/pixel-atlas"><img src="docs/links/hugging-face.svg" alt="Hugging Face 合集" /></a>&nbsp;
+  <a href="aseprite/README.md"><img src="docs/links/aseprite.svg" alt="Pixel Atlas for Aseprite" /></a>
 </p>
 
 <p align="center">
@@ -29,6 +30,18 @@
 For descriptions like [glowing blue mushroom](https://pixelatlas.org/en/explore/?q=glowing+blue+mushroom&utm_source=github), try **Model & licences → Download and save**. The optional [V3 encoder](https://huggingface.co/polang233/pixel-atlas-v3) runs in your browser (124 MB).
 
 [Demo](https://huggingface.co/spaces/polang233/pixel-atlas-demo) · [Bilingual dataset with machine translations](https://huggingface.co/datasets/polang233/pixel-atlas-bilingual) · [Python and JavaScript](examples/README.md) · [MCP](mcp/README.md) · [Agent Skill](skills/README.md) · [DSH](dsh/README.md)
+
+## Pixel Atlas for Aseprite
+
+Try three treasure chests in the same scene. The dark browser keeps a **7× preview** beside the grid and shows the current layer and frame below. Gold corners mark the 16×16 area you can replace.
+
+Click a thumbnail and press **R** to try it on the canvas. Press **F** to pin up to three choices, then **1**, **2** or **3** to switch between them. Space shows the original. Enter keeps the visible result, Esc cancels and one undo restores the previous artwork.
+
+The **11.8 MiB** extension includes 53,648 offline sprites across 6,194 subjects. Add the optional library for all 1,409,404 sprites. **About → Releases** opens the manual update page. Install new versions over the old extension to keep your favorites and thumbnail size.
+
+[Install and update](aseprite/README.md) · [Try the vault scene](public/aseprite-shots/vault.aseprite) · [Interactive guide](https://pixelatlas.org/en/?utm_source=github&lesson=swap#aseprite)
+
+[![Comparing treasure chests on the same layer in Aseprite](docs/screenshots/aseprite/en-swap.gif)](aseprite/README.md)
 
 ## Two ways to explore
 
@@ -145,7 +158,7 @@ Pixel Atlas is an independent project using upstream sprites from [Angais](https
 
 | What | Licence |
 |---|---|
-| Code in this repo (site, pipelines, CLI, MCP, DSH plugin and skills) | [MPL-2.0](LICENSE) |
+| Code in this repo (site, pipelines, CLI, MCP, Aseprite and DSH plugins, and skills) | [MPL-2.0](LICENSE) |
 | Original Pixel Atlas contributions to the data, including layout, color index, translations and sprite-sheet arrangements | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Optional V3 encoder weights adapted by Pixel Atlas (polang233) | [Apache-2.0](public/licenses/Apache-2.0.txt) · [Model provenance](hf/model/ROUND3.md#provenance) · [Notice](hf/model/NOTICE.txt) |
 | TinyCLIP image vectors by [Tom Aarsen](https://huggingface.co/tomaarsen/TinyCLIP-39M-PixelArt/discussions/1), including reorganized and quantized copies | [Apache-2.0](public/licenses/Apache-2.0.txt) · [Notices](public/licenses/NOTICE.txt) |

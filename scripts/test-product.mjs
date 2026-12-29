@@ -85,6 +85,45 @@ async function openTool(page, root, q, sprite) {
   if (sprite) assert.equal(await page.locator('#detail canvas').evaluate((canvas) => canvas.toDataURL()), sprite.image)
 }
 
+async function checkToolLinks(page, expanded = false) {
+  const tools = page.locator('.topbar-tools .tool-link')
+  assert.equal(await tools.count(), 3)
+  const nav = page.locator('.topnav')
+  const position = await nav.boundingBox()
+  const hover = await page.evaluate(() => matchMedia('(hover: hover)').matches)
+  const waitForLabel = (active) =>
+    page.waitForFunction(
+      (index) =>
+        [...document.querySelectorAll('.topbar-tools .tool-name')].every((label, i) => {
+          const rect = label.getBoundingClientRect()
+          return i === index || index === -2 ? rect.width >= label.scrollWidth - 1 && Number(getComputedStyle(label).opacity) === 1 : rect.width === 0
+        }),
+      expanded ? -2 : active,
+    )
+  await page.mouse.move(5, 100)
+  await waitForLabel(-1)
+  for (const [i, title] of ['GitHub', 'Hugging Face', 'Aseprite'].entries()) {
+    const link = tools.nth(i)
+    assert.ok((await link.getAttribute('aria-label'))?.includes(title))
+    if (!(await link.isVisible()) || !hover) continue
+    await link.hover()
+    await waitForLabel(i)
+    assert.deepEqual(await nav.boundingBox(), position)
+    await page.mouse.move(5, 100)
+    await waitForLabel(-1)
+  }
+  if (hover) {
+    await nav.locator('button').last().focus()
+    for (let i = 0; i < 3; i++) {
+      if (!(await tools.nth(i).isVisible())) continue
+      await page.keyboard.press('Tab')
+      await waitForLabel(i)
+    }
+    await page.keyboard.press('Tab')
+    await waitForLabel(-1)
+  }
+}
+
 async function checkOutro(page, root) {
   const en = root === '/en/'
   const open = async () => {
@@ -92,6 +131,91 @@ async function checkOutro(page, root) {
     await page.waitForSelector('body.is-ready .ch-outro.is-active')
     assert.equal(await page.locator('html').getAttribute('lang'), locale(root))
   }
+  await open()
+  const wide = page.viewportSize().width === 1440
+  await checkToolLinks(page, wide)
+  if (wide) {
+    const nav = page.locator('.topnav')
+    const tools = page.locator('.topbar-tools')
+    const gap = async () => (await tools.boundingBox()).x - (await nav.boundingBox()).x - (await nav.boundingBox()).width
+    assert.ok((await gap()) > 0)
+    await page.setViewportSize({ width: 1280, height: 760 })
+    await checkToolLinks(page)
+    assert.ok((await gap()) > 0)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.locator('.topbar-tools.names-fit').waitFor()
+  }
+  const rights = page.locator('#outro-credits')
+  await page.locator('.outro-rights button').click()
+  await rights.waitFor()
+  assert.equal(await rights.locator('li').count(), 4)
+  assert.equal(await rights.locator('a').count(), 2)
+  await page.keyboard.press('Escape')
+  await rights.waitFor({ state: 'hidden' })
+  const picks = page.locator('.vault-picks button')
+  assert.equal(await picks.count(), 4)
+  await picks.first().click()
+  await picks.first().press('3')
+  assert.equal(await picks.last().getAttribute('aria-pressed'), 'true')
+  assert.equal(await page.locator('.vault-download').getAttribute('href'), await page.locator('[data-ase-download]').getAttribute('href'))
+  await page.locator('.outro-ase').click()
+  const guide = page.locator('#ase-guide')
+  await guide.waitFor()
+  await guide.locator('#ase-swap').waitFor()
+  assert.equal(await guide.locator('.ase-screen').getAttribute('src'), `/aseprite-shots/${en ? 'en' : 'zh'}-swap-third.png`)
+  checkUrl(page.url(), root, {}, '#aseprite')
+  assert.equal(await page.locator('.outro-box').isVisible(), false)
+  for (const [attribute, name] of [
+    ['download', 'Pixel-Atlas'],
+    ['library', 'Pixel-Atlas-Library'],
+  ]) {
+    const href = await guide.locator(`[data-ase-${attribute}]`).getAttribute('href')
+    assert.ok(href.endsWith(`/${name}.aseprite-extension`))
+  }
+  for (const [key, images] of [
+    ['swap', ['target', 'swap-before', 'swap', 'swap-next', 'swap-third']],
+    ['keys', ['dense', 'adventure', 'large']],
+    ['update', ['about']],
+  ]) {
+    await guide.locator(`[data-ase-lesson=${key}]`).click()
+    for (const [i, name] of images.entries()) {
+      if (images.length > 1) await guide.locator('.ase-examples button').nth(i).click()
+      await guide.locator('.ase-screen').evaluate((img) => img.decode())
+      assert.equal(await guide.locator('.ase-screen').getAttribute('src'), `/aseprite-shots/${en ? 'en' : 'zh'}-${name}.png`)
+    }
+    if (key === 'swap') {
+      const buttons = guide.locator('.ase-examples button')
+      await buttons.last().press('1')
+      assert.equal(await buttons.nth(2).getAttribute('aria-pressed'), 'true')
+      await buttons.nth(2).press('ArrowLeft')
+      assert.equal(await buttons.nth(1).getAttribute('aria-pressed'), 'true')
+      await buttons.nth(1).press('3')
+      assert.equal(await buttons.last().getAttribute('aria-pressed'), 'true')
+    }
+    assert.equal(await guide.locator('.ase-vault').isVisible(), key === 'swap')
+  }
+  await guide.locator('[data-ase-lesson=search]').click()
+  await guide.locator('.ase-screen').evaluate((img) => img.decode())
+  assert.equal(await guide.locator('.ase-screen').getAttribute('src'), `/aseprite-shots/${en ? 'en' : 'zh'}-slime.png`)
+  await guide.locator('[data-ase-mode=make]').click()
+  const tray = guide.locator('.ase-tray button')
+  await tray.first().click()
+  await guide.locator('[data-kit="1"]').click()
+  await tray.nth(4).click()
+  assert.equal(await guide.locator('.ase-chosen button').count(), 2)
+  assert.equal(await guide.evaluate((el) => el.scrollWidth <= el.clientWidth), true)
+  const download = page.waitForEvent('download')
+  await guide.locator('.ase-export').click()
+  assert.equal((await download).suggestedFilename(), 'pixel-atlas-2-sprites.png')
+  await guide.locator('.ase-back').click()
+  await page.locator('.outro-ase').waitFor()
+  await page.goBack()
+  await guide.waitFor()
+  assert.equal(await guide.locator('.ase-chosen button').count(), 2)
+  await guide.locator('.ase-count button').click()
+  assert.equal(await guide.locator('.ase-export').isDisabled(), true)
+  await page.locator('[data-go=outro]').click()
+  await page.locator('.outro-ase').waitFor()
   for (const [action, query] of [
     ['search', ''],
     ['example', en ? 'blue chest' : '蓝色宝箱'],
@@ -213,7 +337,9 @@ try {
     // The home language switch above persists its choice even for subsequent visits to /.
     await checkOutro(page, phone ? '/' : '/en/')
     assert.deepEqual(errors, [])
-    console.log(`${phone ? 'Mobile' : 'Desktop'} passed: ${root} view switching, sprite links, language, search examples and scene kits.`)
+    console.log(
+      `${phone ? 'Mobile' : 'Desktop'} passed: ${root} view switching, sprite links, language, Aseprite guide and sheet, search examples and scene kits.`,
+    )
     await page.close()
   }
 } finally {

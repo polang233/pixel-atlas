@@ -38,12 +38,6 @@
 html.bare .hf-link {
   display: none !important;
 }
-/* The top bar has room for the name on wide screens only, and for nothing more on phones. */
-@media (max-width: 1279px) {
-  .topbar .hf-link b {
-    display: none;
-  }
-}
 @media (min-width: 821px) and (max-width: 920px) {
   .topbar {
     padding-inline: 10px;

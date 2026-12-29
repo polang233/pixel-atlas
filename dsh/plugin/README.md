@@ -4,6 +4,8 @@ Open the **Pixel Atlas · 像素星图** sidebar panel. Search in English or Chi
 
 ![Pixel Atlas in the DSH Web sidebar](https://raw.githubusercontent.com/polang233/pixel-atlas/main/docs/screenshots/dsh-panel.png)
 
+To continue drawing, [open the Aseprite extension guide](https://pixelatlas.org/en/?utm_source=dsh#aseprite). Import a downloaded PNG sheet and pick a sprite to add as a layer.（[在 Aseprite 中继续编辑](https://pixelatlas.org/?utm_source=dsh#aseprite)）
+
 ## Install from npm（通过 npm 安装）
 
 ```sh

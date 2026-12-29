@@ -1,8 +1,10 @@
 import { exploreZh } from './explore.ts'
+import { extensionZh } from './extension.ts'
 import type { MessagesShape } from './types.ts'
 
 export const zh = {
   ...exploreZh,
+  ...extensionZh,
   'meta.title': '像素星图 Pixel Atlas · 140 万张像素素材与像素画工具',
   'meta.description': '在颜色星球上浏览 140 万张 16×16 像素素材，按主题和画风搜图，在像素画工坊里换色、放大或旋转，还能试玩像素小游戏。',
   'meta.shareTitle': 'Pixel Atlas · 像素星图',
@@ -153,15 +155,16 @@ export const zh = {
   'outro.copied': '已复制',
   'outro.copyFailed': '复制失败',
   'outro.guide.title': '开发者工具',
-  'outro.guide.intro': '在项目根目录用 Node.js 24+ 运行。默认从 CDN 读取数据，已有本地语义索引可加 --base public/atlas。',
+  'outro.guide.intro': '在项目根目录用 Node.js 24+ 运行。默认读 CDN，本地索引可加 --base public/atlas。',
   'outro.guide.skills': 'Agent 技能',
-  'outro.guide.model':
-    '已有 V3 INT8 包（约 124.1 MB）？进入语义大陆，在「模型与许可 → 加载本机模型」选齐 5 个文件，试搜「发光的蓝色蘑菇」。没有模型也能用词表搜索。',
+  'outro.guide.model': '在搜图工具的「模型与许可 → 加载本机模型」中选齐 5 个 V3 文件。',
+  'outro.guide.setup': '模型与 Python 环境',
+  'outro.guide.example': 'V3 INT8 约 124.1 MB。试搜“发光的蓝色蘑菇”。未加载时仍可用词表搜索。',
   'outro.guide.copyModel': '复制模型推理命令',
   'outro.guide.copyInstall': '复制安装命令',
   'outro.guide.copySearch': '复制搜索命令',
   'outro.guide.skillInstall':
-    '先安装 CLI 依赖。把 skills/pixel-atlas 复制到智能体技能目录并重载，或在 DeepSeek Harness 设置中导入并启用 dsh/pixel-atlas。告诉智能体项目路径。',
+    '先安装 CLI 依赖。复制 skills/pixel-atlas 到技能目录并重载，或在 DeepSeek Harness 设置中导入并启用 dsh/pixel-atlas。告诉智能体项目路径。',
   'outro.guide.explore': '打开搜图工具 ↗',
   'outro.guide.explorePath': '/explore/',
   'outro.licence.vectors': 'TinyCLIP PixelArt 图像向量来自 Tom Aarsen，须保留 Apache-2.0 许可与声明。',
