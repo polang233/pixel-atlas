@@ -1,6 +1,6 @@
 # 像素星图 for Aseprite
 
-[English](README.md) · [切换三个候选看实拍](https://pixelatlas.org/?utm_source=github&lesson=swap#aseprite) · [Aseprite 官方安装说明](https://aseprite.org/docs/extensions/)
+[English](README.md) · [Aseprite 官方社区讨论](https://community.aseprite.org/t/pixel-atlas-for-aseprite-free-offline-sprite-search-in-english-and-chinese/29399) · [切换三个候选看实拍](https://pixelatlas.org/?utm_source=github&lesson=swap#aseprite) · [Aseprite 官方安装说明](https://aseprite.org/docs/extensions/)
 
 画地牢时搜“宝箱”，套用当前画布的调色板，双击放进新图层。基础包与可选的完整图库都能离线使用。无需注册账号、下载模型、安装 Node.js 或配置密钥。
 

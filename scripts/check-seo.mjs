@@ -35,6 +35,10 @@ for (const [lang, { path }] of Object.entries(LOCALES)) {
     } else {
       assert.equal(href('.ase-link'), '#aseprite')
       assert.equal(href('.outro-ase'), '#aseprite')
+      assert.equal(
+        href('#ase-guide .ase-community'),
+        'https://community.aseprite.org/t/pixel-atlas-for-aseprite-free-offline-sprite-search-in-english-and-chinese/29399',
+      )
       for (const area of ['.vault-links', '.ase-release']) {
         const link = document.querySelector(`${area} .itch-link`)
         assert.equal(link?.getAttribute('href'), 'https://polang233.itch.io/pixel-atlas-for-aseprite')

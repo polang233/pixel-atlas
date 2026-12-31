@@ -1,6 +1,6 @@
 # Pixel Atlas for Aseprite
 
-[简体中文](README.zh-CN.md) · [Compare the three picks](https://pixelatlas.org/en/?utm_source=github&lesson=swap#aseprite) · [Aseprite extension guide](https://aseprite.org/docs/extensions/)
+[简体中文](README.zh-CN.md) · [Discuss on Aseprite Community](https://community.aseprite.org/t/pixel-atlas-for-aseprite-free-offline-sprite-search-in-english-and-chinese/29399) · [Compare the three picks](https://pixelatlas.org/en/?utm_source=github&lesson=swap#aseprite) · [Aseprite extension guide](https://aseprite.org/docs/extensions/)
 
 Find a treasure chest, preview it with the colors of your scene, and double-click to add it to a new layer. The starter set and the optional full library work offline. No helper app, account, Node.js or API key is required.
 

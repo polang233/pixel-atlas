@@ -83,6 +83,7 @@ export const extensionZh = {
   'ext.retry': '示例加载失败，重新加载',
   'ext.notice': '独立社区插件。原图由 Angais 用 Krea 2 生成，商用前请核查素材许可和第三方权利。',
   'ext.source': '素材来源与许可',
+  'ext.community': 'Aseprite 官方社区讨论 ↗',
 } as const
 export const extensionEn = {
   'ext.lead': 'Compare three chests in the same scene. The starter set includes 53,648 sprites across 6,194 subjects.',
@@ -182,4 +183,5 @@ export const extensionEn = {
   'ext.retry': 'Samples unavailable. Retry',
   'ext.notice': 'Independent community extension. Angais generated the sprites with Krea 2. Check the terms and third-party rights before commercial use.',
   'ext.source': 'Source and licences',
+  'ext.community': 'Aseprite Community ↗',
 } as const

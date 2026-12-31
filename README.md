@@ -40,7 +40,7 @@ Click a thumbnail and press **R** to try it on the canvas. Press **F** to pin up
 
 The **11.8 MiB** extension includes 53,648 offline sprites across 6,194 subjects. Add the optional library for all 1,409,404 sprites. **About → Releases** opens the manual update page. Install new versions over the old extension to keep your favorites and thumbnail size.
 
-[Download free on itch.io](https://polang233.itch.io/pixel-atlas-for-aseprite) · [Install and update](aseprite/README.md) · [Try the vault scene](public/aseprite-shots/vault.aseprite) · [Interactive guide](https://pixelatlas.org/en/?utm_source=github&lesson=swap#aseprite)
+[Download free on itch.io](https://polang233.itch.io/pixel-atlas-for-aseprite) · [Install and update](aseprite/README.md) · [Discuss on Aseprite Community](https://community.aseprite.org/t/pixel-atlas-for-aseprite-free-offline-sprite-search-in-english-and-chinese/29399) · [Try the vault scene](public/aseprite-shots/vault.aseprite) · [Interactive guide](https://pixelatlas.org/en/?utm_source=github&lesson=swap#aseprite)
 
 [![Comparing treasure chests on the same layer in Aseprite](docs/screenshots/aseprite/en-swap.gif)](aseprite/README.md)
 

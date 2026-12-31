@@ -54,7 +54,7 @@
 
 **11.8 MiB** 基础包自带 53,648 张离线素材，覆盖 6,194 个主题。需要全部 1,409,404 张时再加装完整图库。通过「关于 → 查看更新」下载新版，直接覆盖可保留收藏和显示比例。
 
-[在 itch.io 免费下载](https://polang233.itch.io/pixel-atlas-for-aseprite) · [安装与更新](aseprite/README.zh-CN.md) · [宝箱示例](public/aseprite-shots/vault.aseprite) · [交互教程](https://pixelatlas.org/?utm_source=github&lesson=swap#aseprite)
+[在 itch.io 免费下载](https://polang233.itch.io/pixel-atlas-for-aseprite) · [安装与更新](aseprite/README.zh-CN.md) · [Aseprite 官方社区讨论](https://community.aseprite.org/t/pixel-atlas-for-aseprite-free-offline-sprite-search-in-english-and-chinese/29399) · [宝箱示例](public/aseprite-shots/vault.aseprite) · [交互教程](https://pixelatlas.org/?utm_source=github&lesson=swap#aseprite)
 
 [![在 Aseprite 的同一图层上比较不同宝箱](docs/screenshots/aseprite/zh-swap.gif)](aseprite/README.zh-CN.md)
 
