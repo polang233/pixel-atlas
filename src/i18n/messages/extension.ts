@@ -1,7 +1,7 @@
 export const extensionZh = {
   'ext.lead': '把三个宝箱放在同一场景里比较。基础包自带 53,648 张素材，覆盖 6,194 个主题。',
-  'ext.download': '下载插件 · 11.8 MiB',
-  'ext.size': '免费 · 含精选库 · v1.0.0',
+  'ext.download': '下载插件',
+  'ext.size': '免费 · 11.8 MiB · v1.0.0',
   'ext.full': '可选完整图库 · 230 MiB ↓',
   'ext.installTitle': '安装后即可离线使用',
   'ext.install1': '已有 Aseprite 的话，双击下载的 Pixel-Atlas.aseprite-extension，确认安装。无需解压或配置环境，安装后约占 22 MiB。',
@@ -41,7 +41,8 @@ export const extensionZh = {
   'ext.scene': '地牢中原位试换的宝箱',
   'ext.compare': '对比原图和三个宝箱候选',
   'ext.resource': '用法与安装 →',
-  'ext.base': '下载基础包 · 11.8 MiB ↓',
+  'ext.base': '下载基础包',
+  'ext.itch': '在 itch.io 下载 Pixel Atlas 插件',
   'ext.creditLine': 'Angais 原图与英文描述采用 CC0，素材由 Krea 2 生成。商用前请核查 Krea 2 条款与第三方权利。',
   'ext.back': '← 素材资源中心',
   'ext.title': '在 Aseprite 里用星图',
@@ -85,8 +86,8 @@ export const extensionZh = {
 } as const
 export const extensionEn = {
   'ext.lead': 'Compare three chests in the same scene. The starter set includes 53,648 sprites across 6,194 subjects.',
-  'ext.download': 'Get extension · 11.8 MiB',
-  'ext.size': 'Free · Starter included · v1.0.0',
+  'ext.download': 'Download',
+  'ext.size': 'Free · 11.8 MiB · v1.0.0',
   'ext.full': 'Optional full library · 230 MiB ↓',
   'ext.installTitle': 'Start with the small download',
   'ext.install1':
@@ -135,7 +136,8 @@ export const extensionEn = {
   'ext.scene': 'Chest preview in the dungeon',
   'ext.compare': 'Compare the original chest and three alternatives',
   'ext.resource': 'Guide & setup →',
-  'ext.base': 'Get starter · 11.8 MiB ↓',
+  'ext.base': 'Get starter',
+  'ext.itch': 'Download Pixel Atlas on itch.io',
   'ext.creditLine': 'CC0 images and captions by Angais. Check Krea 2 terms and third-party rights before commercial use.',
   'ext.back': '← Resource center',
   'ext.title': 'Pixel Atlas for Aseprite',

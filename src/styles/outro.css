@@ -533,6 +533,7 @@
   outline-offset: -3px;
 }
 .vault-use {
+  container-type: inline-size;
   display: grid;
   min-width: 0;
   gap: 12px;
@@ -572,7 +573,37 @@
   background: #414765;
 }
 .vault-links {
-  gap: 8px 14px;
+  gap: 8px 12px;
+}
+@container (max-width: 448px) {
+  .vault-size {
+    display: none;
+  }
+}
+@container (max-width: 355px) {
+  .vault-links {
+    justify-content: space-evenly;
+  }
+  .vault-links .outro-ase {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+.ch-outro .itch-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  color: #902332;
+  font-size: 15px;
+  white-space: nowrap;
+  text-underline-offset: 4px;
+}
+.ch-outro .itch-link:is(:hover, :focus-visible) {
+  background: #ffd9cd;
 }
 .outro-ase {
   display: inline-block;

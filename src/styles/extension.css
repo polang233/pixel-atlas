@@ -65,7 +65,7 @@
 .ase-guide .ase-back:hover {
   color: #0a6555;
 }
-.ase-head img {
+.ase-head h2 img {
   width: 38px;
   height: 38px;
   padding: 6px;
@@ -88,6 +88,22 @@
   flex: none;
   text-align: center;
   gap: 8px;
+}
+.ase-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ase-downloads > a {
+  flex: auto;
+  text-align: center;
+}
+.ase-downloads .itch-link {
+  padding: 4px 10px;
+  background: var(--paper);
+  border: 3px solid var(--navy);
+  box-shadow: 4px 4px var(--navy);
+  text-decoration: none;
 }
 .ase-release small {
   font: 15px var(--pixel);
@@ -446,8 +462,11 @@
     max-width: 100%;
     text-align: left;
   }
+  .ase-downloads {
+    width: 100%;
+  }
   .ase-guide .ase-download {
-    padding-inline: 12px;
+    padding-inline: 8px;
   }
   .ase-guide .ase-switch button {
     padding-inline: 7px;
@@ -462,6 +481,9 @@
   }
 }
 @media (max-width: 400px) {
+  .ase-downloads .itch-link {
+    padding-inline: 5px;
+  }
   .ase-release small {
     font-size: 13px;
   }

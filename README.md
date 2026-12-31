@@ -5,7 +5,8 @@
 <p align="center">
   <a href="https://pixelatlas.org/?utm_source=github"><img src="docs/links/website.svg" alt="Pixel Atlas 官网" /></a>&nbsp;
   <a href="https://huggingface.co/collections/polang233/pixel-atlas"><img src="docs/links/hugging-face.svg" alt="Hugging Face 合集" /></a>&nbsp;
-  <a href="aseprite/README.md"><img src="docs/links/aseprite.svg" alt="Pixel Atlas for Aseprite" /></a>
+  <a href="aseprite/README.md"><img src="docs/links/aseprite.svg" alt="Pixel Atlas for Aseprite" /></a>&nbsp;
+  <a href="https://polang233.itch.io/pixel-atlas-for-aseprite"><img src="docs/links/itch.svg" alt="Download free on itch.io" /></a>
 </p>
 
 <p align="center">
@@ -39,7 +40,7 @@ Click a thumbnail and press **R** to try it on the canvas. Press **F** to pin up
 
 The **11.8 MiB** extension includes 53,648 offline sprites across 6,194 subjects. Add the optional library for all 1,409,404 sprites. **About → Releases** opens the manual update page. Install new versions over the old extension to keep your favorites and thumbnail size.
 
-[Install and update](aseprite/README.md) · [Try the vault scene](public/aseprite-shots/vault.aseprite) · [Interactive guide](https://pixelatlas.org/en/?utm_source=github&lesson=swap#aseprite)
+[Download free on itch.io](https://polang233.itch.io/pixel-atlas-for-aseprite) · [Install and update](aseprite/README.md) · [Try the vault scene](public/aseprite-shots/vault.aseprite) · [Interactive guide](https://pixelatlas.org/en/?utm_source=github&lesson=swap#aseprite)
 
 [![Comparing treasure chests on the same layer in Aseprite](docs/screenshots/aseprite/en-swap.gif)](aseprite/README.md)
 

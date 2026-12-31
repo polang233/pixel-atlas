@@ -8,6 +8,8 @@
 
 ## 安装
 
+也可以在 [itch.io](https://polang233.itch.io/pixel-atlas-for-aseprite) 免费下载。先装 **Starter extension**，需要完整图库时再加装 **Full library**。
+
 1. 下载 [Pixel-Atlas.aseprite-extension](https://github.com/polang233/pixel-atlas/releases/download/aseprite-v1.0.0/Pixel-Atlas.aseprite-extension)，约 11.8 MiB，安装后约 22 MiB。精选库有 53,648 张素材，覆盖全部 6,194 个主题。建议使用近期的 Aseprite 1.3 版本，已在 macOS Apple Silicon 上用 1.3.18.7 源码构建版实测。
 2. 双击文件并确认安装。系统没有关联文件时，在 Aseprite 的 **编辑 → 首选项 → 扩展 → 添加扩展** 中选择文件，无需解压。
 3. 在 **文件 → Pixel Atlas…** 打开。首次使用按提示允许读取随包的 `atlas.dat`，可以记住这项选择，无需勾选完全信任。界面为英文时，点右上角的「中文」。

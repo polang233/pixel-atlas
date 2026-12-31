@@ -8,6 +8,8 @@ Find a treasure chest, preview it with the colors of your scene, and double-clic
 
 ## Install
 
+Both files are free on [itch.io](https://polang233.itch.io/pixel-atlas-for-aseprite). Install **Starter extension** first. **Full library** is an optional add-on.
+
 1. Download [Pixel-Atlas.aseprite-extension](https://github.com/polang233/pixel-atlas/releases/download/aseprite-v1.0.0/Pixel-Atlas.aseprite-extension) (11.8 MiB, about 22 MiB installed). It includes 53,648 sprites across all 6,194 subjects. Use a recent Aseprite 1.3 release. Tested with a macOS arm64 build of 1.3.18.7.
 2. Double-click the file and confirm installation. If the system does not recognize it, choose **Edit → Preferences → Extensions → Add Extension** and select the file. Keep it compressed.
 3. Choose **File → Pixel Atlas…**. Allow read access to the extension’s own `atlas.dat` when prompted. You can remember that choice. Full trust and command execution are unnecessary.
